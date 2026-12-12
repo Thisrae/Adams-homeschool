@@ -163,7 +163,7 @@ onAuthStateChanged(auth,async u=>{
   try{const r=await getDoc(doc(fs,'roles',em));if(r.exists())role=r.data()}catch(e){}
   if(!role){try{await getDocs(query(collection(fs,'roles'),limit(1)));role={role:'mom'}}catch(e){}}
   if(!role){show(`<h1>Not set up yet</h1><p>${esc(em)} isn't on the family list. Ask Mom to add you.</p><button id="so">Use a different account</button>`);document.getElementById('so').onclick=()=>signOut(auth);return}
-  window.ROLE=role;started=true;gate.style.display='none';
+  window.ROLE=role;if(role.role==='mom')window.MOMEMAIL=em;started=true;gate.style.display='none';
   const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=async()=>{b.disabled=true;b.textContent='Saving...';try{await Promise.race([waitForPendingWrites(fs),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{await signOut(auth)}catch(e){}try{await terminate(fs);await clearIndexedDbPersistence(fs)}catch(e){}location.reload()};const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
   const db={
     collection(c){return {onSnapshot(cb,err){
@@ -190,13 +190,13 @@ onAuthStateChanged(auth,async u=>{
     const cl=await g('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader');const cals=(cl.items||[]).filter(c=>c.selected!==false&&!/holiday|#contacts@|#weather/i.test(c.id));
     const tmin=new Date(from+'T00:00:00').toISOString(),tmax=new Date(to+'T23:59:59').toISOString();const out=[];
     await Promise.all(cals.map(async c=>{try{const ev=await g('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(c.id)+'/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(tmin)+'&timeMax='+encodeURIComponent(tmax));
-      (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({mine:!!c.primary,cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
+      (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({org:((e.organizer||{}).email||(e.creator||{}).email||'').toLowerCase(),mine:!!c.primary,cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
     out.sort((a,b)=>(a.start<b.start?-1:a.start>b.start?1:(b.mine-a.mine)));const seen=new Set();const uniq=out.filter(e=>{const k=e.title.trim().toLowerCase()+'|'+e.start;if(seen.has(k))return false;seen.add(k);return true});return uniq}}}
   window.__resolveReady({db,downloads});
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=24"></script>
+<script src="plan.js?v=25"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -720,6 +720,7 @@ onAuthStateChanged(auth,async u=>{
     if (dec.length) out.push("<li>Still to decide: ".concat(dec.map((x) => h(x[0])).join(", "), "</li>"));
     return '<div class="card sec" style="border-left:6px solid #9b2f2f"><h3 style="margin-top:0">Needs me</h3>'.concat(out.length ? '<ul style="margin:0;padding-left:18px;display:grid;gap:6px">'.concat(out.join(""), "</ul>") : '<p class="mut" style="margin:0">Nothing waiting on you.</p>', "</div>");
   }, gcat2 = function(e) {
+    if (e.org && !famEmails().has(String(e.org).toLowerCase()) && !/calendar\.google\.com$/.test(e.org)) return { n: "Invited", c: "#d03b3b" };
     const L = GCATS();
     for (const g of L) if (g.cal && g.cal.test(e.cal || "")) return g;
     for (const g of L) if (g.t.test(e.title || "")) return g;
@@ -756,7 +757,7 @@ onAuthStateChanged(auth,async u=>{
       }
       body += "</div>";
       const used = [...new Set(GCAL.ev.filter((e) => [0, 1, 2, 3, 4, 5, 6].some((i) => onDay(e, addD(from, i)))).map((e) => gcat2(e).n))];
-      const cats = [...GCATS(), { n: "Other", c: "#8a8f98" }].filter((g) => used.includes(g.n));
+      const cats = [{ n: "Invited", c: "#d03b3b" }, ...GCATS(), { n: "Other", c: "#8a8f98" }].filter((g) => used.includes(g.n));
       body += '<div class="row" style="gap:12px;margin-top:8px;font-size:13px">'.concat(cats.map((g) => '<span><i class="sq" style="background:'.concat(g.c, '"></i> ').concat(h(g.n), "</span>")).join(""), "</div>");
     }
     const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><button class="sm" data-gauto="off" style="margin-top:6px">Turn off automatic</button></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
@@ -2353,7 +2354,7 @@ onAuthStateChanged(auth,async u=>{
     return (H % 12 || 12) + ":" + m[2] + (H < 12 ? " am" : " pm");
   };
   let GCAL = { ev: null, busy: false, err: "", wk: null };
-  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k])return;seen[k]=1;\n    list.push({title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()});\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
+  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k])return;seen[k]=1;\n    list.push({org:(ev.getCreators()[0]||'').toLowerCase(),title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()});\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
   const GCATS = () => [
     { n: "Afton", c: K.afton.c, t: /\bafton\b/i },
     { n: "Chloe", c: K.chloe.c, t: /\bchloe\b/i },
@@ -2364,6 +2365,7 @@ onAuthStateChanged(auth,async u=>{
     { n: "Birth work", c: "#c2477a", t: /client|prenatal|postpartum|birth|doula|\bmbs\b|consult|labor|\bdue\b/i },
     { n: "School", c: "#5b7fa6", t: /school|class|co-?op|lesson|recital|performance|skate|drum|bass|practice|concert/i }
   ];
+  const famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
   const gAuto = () => S.private && S.private.gcal || null;
   async function loadGcal() {
     const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
