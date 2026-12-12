@@ -81,11 +81,12 @@ const SOAP=['Scripture: write down one verse that stood out to you.','Observatio
 const HOLI=['2026-12-28','2026-12-29','2026-12-30','2026-12-31'];
 function bible(d){const w=dow(d);const book=d>='2026-12-01'&&d<='2026-12-31'?'Advent reading':'Bible reading: ______________';return {subject:'Bible',title:'Bible: '+book,steps:w===5?['Listen to today\'s reading with Mom.',"Talk as a family about this week's reading.",'Practice the memory verse.']:['Listen to today\'s reading with Mom.','In your Bible notebook, write these four things. You may draw a picture instead of writing the observation.'].concat(SOAP)}}
 function music(k){return k==='afton'?{subject:'Music',title:'Drums, 20 minutes',steps:['Play along with the drum video Mom assigned: youtu.be/WlmRf8alZb4','Practice drums for the rest of your 20 minutes.']}:k==='chloe'?{subject:'Music',title:'Guitar or piano practice',steps:['Practice your guitar or piano lesson for 20 minutes.']}:{subject:'Music',title:'Bass practice',steps:['Practice bass for 20 minutes.']}}
+function worldWatch(k){return {subject:'Electives',title:'WORLD Watch News, 15 minutes',steps:['Watch today\'s WORLD Watch episode together (about 10 minutes). Close every other screen while it plays.',k==='hazel'?'Tell Mom one story you heard and why it matters.':'Tell Mom one story from it: who, what, where, and why it matters.']}}
 function daily(k,d){const w=dow(d);const o=[bible(d),{subject:'PE/Sports',title:'Exercise, 30 minutes',steps:[(k==='hazel'?EX_H:EX_OLD)[w]+' Do this before math.']}];
   if(w===2)o.push({subject:'Language',title:'Writing class with Grandma',steps:['Go to writing class.','Write down this week\'s homework so Mom can add it to your plan.']});
   else o.push({subject:'Language',title:'Writing, 30 minutes',steps:["Work on this week's writing assignment from Grandmama for 30 minutes: ______________________________"]});
   o.push({subject:'Reading',title:'Reading, 20 to 30 minutes',steps:['Read your book for 20 to 30 minutes: ______________','Then tell Mom in one sentence what happened and what you think will happen next.']});
-  if(k==='afton')o.push({subject:'Electives',title:'WORLD Watch News, 15 minutes',steps:['Watch the WORLD Watch episode for today (about 10 minutes). Close every other screen while it plays.','Tell Mom one story from it: who, what, where, and why it matters.']});
+  o.push(worldWatch(k));
   o.push({subject:'Typing',title:'Typing on TypeLit.io, 15 minutes',steps:['Type a classic on TypeLit.io for 15 minutes. The book Mom picked: ______________','Match each word as you go. Keep your eyes on the screen, not your hands.']},music(k));
   if(k==='chloe')o.push({subject:'Chores',title:'Walk the dog, 10 am',steps:['Walk Blitz at 10 am.']});
   return o}
@@ -93,5 +94,5 @@ function holiday(k,d){return [bible(d),{subject:'Math',title:'Math facts, 20 min
 
 function queues(k){const q={ng:ngItems(k),sci:sciItems(k),sh:k==='hazel'?sh6Items():sh7Items()};if(k==='chloe')q.math=saxItems();return q}
 function zoneOf(k,d){return ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3]}
-return {deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
+return {worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
 })();
