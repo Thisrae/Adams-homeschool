@@ -154,7 +154,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function signInScreen(note){show(`<h1>Our Homeschool</h1><p>Sign in with your Google account.</p><button id="gsi">Sign in with Google</button>${note?`<p>${esc(note)}</p>`:''}`);
   document.getElementById('gsi').onclick=async()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(e&&/popup/.test(e.code||''))await signInWithRedirect(auth,p);else signInScreen('Sign in did not finish. Try again.')}}}
 getRedirectResult(auth).catch(()=>{});
-const KIDQ=['days','grades','courses','focus','plans','digests','comments'],IDQ=['attendance','queues','spell'],SHARED=['events','links','settings','meta'];
+const KIDQ=['days','grades','courses','focus','plans','digests','comments','cycles'],IDQ=['attendance','queues','spell'],SHARED=['events','links','settings','meta'];
 let started=false;
 onAuthStateChanged(auth,async u=>{
   if(!u){if(started)location.reload();signInScreen();return}
@@ -375,6 +375,12 @@ function cyStat(k){const L=cyc(k),td=today();if(!L.length)return null;const last
   lens.forEach((n,i)=>{if(n>=90)flags.push(`${n} days passed between periods starting ${sfmt(L[i].start)} and ${sfmt(L[i+1].start)}.`);else if(n<21)flags.push(`Only ${n} days passed between periods starting ${sfmt(L[i].start)} and ${sfmt(L[i+1].start)}.`)});
   if(!open&&dBetween(last.start,td)>=90)flags.push(`It has been ${dBetween(last.start,td)} days since her last period started.`);
   return {L,last,lens,open,day,lo,hi,note,flags}}
+const CYCLE_GIRLS=['afton'];
+function myCycleBox(k){if(!CYCLE_GIRLS.includes(k))return '';const s2=cyStat(k),td=today();
+  let body='';
+  if(s2&&s2.open)body=`<p style="margin:0 0 8px">Day <b>${s2.day}</b> of your period.</p><button class="pri" data-mycyend="${h(s2.last.id)}">My period ended today</button>`;
+  else body=`${s2?`<p class="mut" style="margin:0 0 8px">Last one started ${fmt(s2.last.start,{month:'short',day:'numeric'})}.</p>`:''}<label class="mut" style="display:block;margin-bottom:6px">Started on<input type="date" id="mycyS" value="${td}" max="${td}"></label><button class="pri" data-mycystart="${k}">My period started</button>`;
+  return `<div class="card" style="margin-bottom:12px;border-left:6px solid #c24a76"><h3 style="margin:0 0 6px">My cycle</h3>${body}<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Add a note for Mom</summary><textarea id="mycyN" placeholder="Cramps, tired, need supplies..."></textarea><button class="sm" data-mycynote="${k}" style="margin-top:6px">Save note</button></details><p class="mut" style="font-size:12px;margin:8px 0 0">Only you and Mom can see this.</p></div>`}
 function cySide(){const lines=GIRLS.map(k=>{const s=cyStat(k);if(!s)return '';const td=today();
     if(s.open)return `<li><b>${K[k].n}</b>: day ${s.day} of her period</li>`;
     if(td>=addD(s.lo,-3)&&td<=s.hi)return `<li><b>${K[k].n}</b>: next period could come any day</li>`;return ''}).join('');
@@ -769,7 +775,7 @@ function workView(k){const td=today();if(!wd)wd=td;if(!wm)wm=td.slice(0,8)+'01';
   const sg=(name,opts,cur)=>`<div class="sgm" role="group">${opts.map(([v,l])=>`<button data-${name}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   let html=`<div class="wbar">${sg('wv',[['day','Day'],['week','Week'],['month','Month']],wv)}${sg('wl',[['list','List'],['cal','Calendar']],wl)}<div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">‹</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">›</button></div><b class="wrange">${range}</b><button class="pri" data-add="${k}|${wv==='day'?wd:(week<=td&&td<=addD(week,4)?td:week)}">+ Add task</button>${sg('wf',[['all','All'],['me','Just me'],['others','With others']],wf)}<button class="sm" data-wshow="1" aria-pressed="${wshow}">${wshow?'Hide completed':'Show completed'}</button></div>`;
   html+=`${lessonsMissing()?`<p class="tip">Step-by-step lessons for the ${h(Y().label)} curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>`:''}`;
-  const side=(k!=='mom'&&GIRLS.includes(k))?planBar(k)+girlSnap(k)+zoneCard(k,week):'';const cut=html.length;
+  const side=(k!=='mom'&&GIRLS.includes(k))?planBar(k)+girlSnap(k)+myCycleBox(k)+zoneCard(k,week):'';const cut=html.length;
   if(wv==='week'&&tasks(k,trayOf(week)).length)html+=trayHtml(k);
   const days=wv==='week'?[0,1,2,3,4,5,6].map(i=>addD(week,i)):wv==='day'?[wd]:null;
   if(days){
@@ -1054,6 +1060,9 @@ document.addEventListener('click',e=>{
   if(ds.pgrm){const[w,i]=ds.pgrm.split('|');(w==='f'?PG.files:PG.keys).splice(+i,1);render(true);return}
   if(ds.pgm){const[i,v]=ds.pgm.split('|');PG.res.items[+i].mark=v;render(true);return}
   if(ds.pgfrom){const[k,d,id]=ds.pgfrom.split('|');const t=tasks(k,d).find(x=>x.id===id);PG={...PG,k,subject:subj(t.subject),title:t.title,date:d,ref:{k,d,id},res:null,files:[],keys:[],err:''};momSec='grading';view='mom';history.replaceState(null,'','#mom');render(true);const c=$('#pgCard');if(c)c.scrollIntoView({block:'start'});return}
+  if(ds.mycystart){const k=ds.mycystart,st=($('#mycyS')||{}).value||today();if(st>today()){toast('Pick today or an earlier day.');return}const id=k+'_'+st;if(S.cycles[id]){toast('That day is already logged.');return}const doc={id,kid:k,start:st,end:'',flow:'',symptoms:[],notes:'Logged by '+K[k].n};S.cycles[id]=doc;save('cycles/'+id,doc);render(true);toast('Logged. Mom can see it.');return}
+  if(ds.mycyend){const c=S.cycles[ds.mycyend];if(!c)return;const u={...c,end:today()<c.start?c.start:today()};S.cycles[c.id]=u;save('cycles/'+c.id,u);render(true);toast('Thanks. Logged.');return}
+  if(ds.mycynote){const k=ds.mycynote,n=($('#mycyN')||{}).value||'';if(!n.trim())return;const s2=cyStat(k);if(!s2){toast('Log when your period starts first.');return}const c=s2.last;const u={...c,notes:(c.notes?c.notes+'\n':'')+fmt(today(),{month:'short',day:'numeric'})+': '+n.trim()};S.cycles[c.id]=u;save('cycles/'+c.id,u);render(true);toast('Note saved for Mom.');return}
   if(ds.cyk){cyk=ds.cyk;cyEdit=null;render(true);return}
   if(ds.cysave){cySave(ds.cysave);return}
   if(ds.cycancel){cyEdit=null;render(true);return}
