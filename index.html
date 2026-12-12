@@ -191,12 +191,12 @@ onAuthStateChanged(auth,async u=>{
     const tmin=new Date(from+'T00:00:00').toISOString(),tmax=new Date(to+'T23:59:59').toISOString();const out=[];
     await Promise.all(cals.map(async c=>{try{const ev=await g('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(c.id)+'/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(tmin)+'&timeMax='+encodeURIComponent(tmax));
       (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({org:((e.organizer||{}).email||(e.creator||{}).email||'').toLowerCase(),mine:!!c.primary,cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
-    out.sort((a,b)=>(a.start<b.start?-1:a.start>b.start?1:(b.mine-a.mine)));const seen=new Set();const uniq=out.filter(e=>{const k=e.title.trim().toLowerCase()+'|'+e.start;if(seen.has(k))return false;seen.add(k);return true});return uniq}}}
+    out.sort((a,b)=>(a.start<b.start?-1:a.start>b.start?1:(b.mine-a.mine)));const seen=new Map();const uniq=out.filter(e=>{const k=e.title.trim().toLowerCase()+'|'+e.start;if(seen.has(k)){seen.get(k).dup=true;return false}seen.set(k,e);return true});return uniq}}}
   window.__resolveReady({db,downloads});
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=29"></script>
+<script src="plan.js?v=30"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -719,11 +719,15 @@ onAuthStateChanged(auth,async u=>{
     const dec = [["January Bible plan", "2027-01-04"], ["Spring science", "2027-01-04"], ["History after Notgrass", "2027-03-01"]].filter((x) => td < x[1]);
     if (dec.length) out.push("<li>Still to decide: ".concat(dec.map((x) => h(x[0])).join(", "), "</li>"));
     return '<div class="card sec" style="border-left:6px solid #9b2f2f"><h3 style="margin-top:0">Needs me</h3>'.concat(out.length ? '<ul style="margin:0;padding-left:18px;display:grid;gap:6px">'.concat(out.join(""), "</ul>") : '<p class="mut" style="margin:0">Nothing waiting on you.</p>', "</div>");
+  }, isInvite2 = function(e) {
+    return !!e.dup && !!e.org && !famEmails().has(String(e.org).toLowerCase()) && !/calendar\.google\.com$/.test(e.org);
   }, gcat2 = function(e) {
-    if (e.org && !famEmails().has(String(e.org).toLowerCase()) && !/calendar\.google\.com$/.test(e.org)) return { n: "Invited", c: "#d03b3b" };
+    if (isInvite2(e)) return { n: "Invited", c: "#c0504d" };
     const L = GCATS();
     for (const g of L) if (g.cal && g.cal.test(e.cal || "")) return g;
     for (const g of L) if (g.t.test(e.title || "")) return g;
+    if (e.org && String(e.org).toLowerCase() === String(window.MOMEMAIL || "").toLowerCase()) return { n: "Rae", c: "#e07a2e" };
+    if (e.mine) return { n: "Rae", c: "#e07a2e" };
     return { n: "Other", c: "#8a8f98" };
   }, gRange2 = function() {
     if (!ga) ga = addD(curWeek(), -1);
@@ -772,10 +776,10 @@ onAuthStateChanged(auth,async u=>{
       }
       body += "</div>";
       const used = [...new Set(GCAL.ev.filter((e) => Array.from({ length: nd }, (_, i) => i).some((i) => onDay(e, addD(from, i)))).map((e) => gcat2(e).n))];
-      const cats = [{ n: "Invited", c: "#d03b3b" }, ...GCATS(), { n: "Other", c: "#8a8f98" }].filter((g) => used.includes(g.n));
+      const cats = [{ n: "Invited", c: "#c0504d" }, ...GCATS(), { n: "Rae", c: "#e07a2e" }, { n: "Other", c: "#8a8f98" }].filter((g) => used.includes(g.n));
       body += '<div class="row" style="gap:12px;margin-top:8px;font-size:13px">'.concat(cats.map((g) => '<span><i class="sq" style="background:'.concat(g.c, '"></i> ').concat(h(g.n), "</span>")).join(""), "</div>");
     }
-    const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><p style="margin:8px 0 6px;font-size:14px">To update your calendar script: copy the code, paste it over everything in your script.google.com project and save, then click <b>Deploy</b>, <b>Manage deployments</b>, the pencil, <b>Version: New version</b>, and <b>Deploy</b>. The web address stays the same.</p><div class="row" style="gap:6px"><button class="pri sm" data-gcopy="1">Copy the code</button><button class="sm" data-gauto="off">Turn off automatic</button></div></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
+    const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><p style="margin:8px 0 6px;font-size:14px">To update your calendar script: copy the code, paste it over everything in your script.google.com project and save, then click <b>Deploy</b>, <b>Manage deployments</b>, the pencil, <b>Version: New version</b>, and <b>Deploy</b>. The web address stays the same.</p><div class="row" style="gap:6px"><button class="pri sm" data-gcopy="1">Copy the code</button><button class="sm" data-gschool="1">Send girls\' schedule now</button><button class="sm" data-gauto="off">Turn off automatic</button></div><p class="mut" style="font-size:13px;margin:6px 0 0">Each time you open your dashboard (once a day), the girls\' next three weeks go to a Google calendar called Adams School, one item per girl per day. Skylight can show that calendar.</p></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
     return '<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">My calendar, '.concat(gv === "week" ? fmt(from, { month: "short", day: "numeric" }) + " to " + fmt(to, { month: "short", day: "numeric" }) : pd(ga).toLocaleDateString(void 0, { month: "long", year: "numeric" }), '</h3><div class="row" style="gap:6px"><div class="sgm" role="group">').concat([["week", "Week"], ["month", "Month"]].map(([v, l]) => '<button data-gv="'.concat(v, '" aria-pressed="').concat(gv === v, '">').concat(l, "</button>")).join(""), '</div><button class="sm" data-gnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-gnav="0">Today</button><button class="sm" data-gnav="1" aria-label="Next">\u203A</button></div></div>').concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
   }, momToday2 = function() {
     const d = md;
@@ -2224,7 +2228,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
@@ -2374,7 +2378,7 @@ onAuthStateChanged(auth,async u=>{
     return (H % 12 || 12) + ":" + m[2] + (H < 12 ? " am" : " pm");
   };
   let GCAL = { ev: null, busy: false, err: "", wk: null };
-  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k])return;seen[k]=1;\n    list.push({org:(ev.getCreators()[0]||'').toLowerCase(),title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()});\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
+  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&c.getName()!=='Adams School'&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k]){seen[k].dup=true;return}\n    const it={mine:c.getId()===mine,org:(ev.getCreators()[0]||'').toLowerCase(),title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()};seen[k]=it;list.push(it);\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction doPost(e){\n  let b;try{b=JSON.parse(e.postData.contents)}catch(err){return out({error:'Bad request'})}\n  if(b.key!==KEY)return out({error:'Wrong key'});\n  let cal=CalendarApp.getCalendarsByName('Adams School')[0];if(!cal){cal=CalendarApp.createCalendar('Adams School');cal.setColor('#3b6fb6')}\n  const tz=Session.getScriptTimeZone(),from=new Date(b.from+'T00:00:00'),to=new Date(b.to+'T23:59:59');\n  cal.getEvents(from,to).forEach(ev=>ev.deleteEvent());\n  const C={afton:CalendarApp.EventColor.BLUE,chloe:CalendarApp.EventColor.GREEN,hazel:CalendarApp.EventColor.MAUVE};\n  (b.items||[]).forEach(x=>{const d=new Date(x.date+'T00:00:00');const ev=cal.createAllDayEvent(x.title,d,{description:x.desc||''});if(C[x.kid])ev.setColor(C[x.kid])});\n  return out({ok:true,count:(b.items||[]).length});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
   const GCATS = () => [
     { n: "Afton", c: K.afton.c, t: /\bafton\b/i },
     { n: "Chloe", c: K.chloe.c, t: /\bchloe\b/i },
@@ -2388,7 +2392,38 @@ onAuthStateChanged(auth,async u=>{
   const famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
   const gAuto = () => S.private && S.private.gcal || null;
   let gv = "week", ga = null;
+  async function syncSchool(force) {
+    const A = gAuto();
+    if (!A || !A.url) return;
+    const td = today();
+    let last = "";
+    try {
+      last = localStorage.getItem("schoolSync") || "";
+    } catch (e) {
+    }
+    if (!force && last === td) return;
+    const from = td, to = addD(td, 20), items = [];
+    for (let d = from; d <= to; d = addD(d, 1)) GIRLS.forEach((k) => {
+      const L = tasks(k, d);
+      if (!L.length) return;
+      const left = L.filter((t) => !t.done);
+      items.push({ date: d, kid: k, title: K[k].n + ": " + L.length + " task" + (L.length > 1 ? "s" : "") + (L.length && !left.length ? " (all done)" : ""), desc: L.map((t) => (t.done ? "\u2713 " : "\u2022 ") + (t.time ? fmtTime(t.time) + " " : "") + t.title).join("\n") });
+    });
+    try {
+      const r = await fetch(A.url, { method: "POST", body: JSON.stringify({ key: A.key, from, to, items }) });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      try {
+        localStorage.setItem("schoolSync", td);
+      } catch (e) {
+      }
+      if (force) toast2("Girls' schedule sent to the Adams School calendar.");
+    } catch (e) {
+      if (force) toast2("Could not update the Adams School calendar. Update your calendar script first.");
+    }
+  }
   async function loadGcal() {
+    setTimeout(() => syncSchool(false), 2e3);
     const [from, to] = gRange2();
     GCAL = { ev: GCAL.ev, busy: true, err: "", wk: from + to };
     render2(true);
@@ -2899,6 +2934,10 @@ onAuthStateChanged(auth,async u=>{
     }
     if (ds.gcal) {
       loadGcal();
+      return;
+    }
+    if (ds.gschool) {
+      syncSchool(true);
       return;
     }
     if (ds.gv) {
