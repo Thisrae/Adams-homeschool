@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adams Homeschool</title>
+<meta name="claude:search" content="A homeschool dashboard for a mother teaching three daughters. It has a Mom tab with today's tasks for every child, a to-do list, a grading queue, the academic calendar and quick links, plus a tab per child with a weekly task board, gradebook, report card and course plans. It works like a simple Asana-style board and school planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ok:light-dark(#2f7a3a,#7fc98a);--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#a3a6b8);--line:light-dark(#e3e4ea,#272a3d);--card:light-dark(#f6f7fa,#151829);--acc:#24242c;--acc2:light-dark(#24242c,#d6d6e0);--a:light-dark(#3f6fb0,#8fb0e0);--c:light-dark(#5f8a3a,#a9c97e);--h:light-dark(#7b5ba8,#bba3e0);--brk:light-dark(#b42318,#ff8a80);--m:light-dark(#9b2f2f,#e0958c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:26px;margin-bottom:12px}h3{font-size:19px;margin-bottom:8px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+a{color:var(--acc2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:#fff;padding:24px 0 0}
+header h1{font-size:clamp(32px,6vw,48px)}
+header .sub{opacity:.85;margin:6px 0 18px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;border:0;color:#fff;border-radius:10px 10px 0 0;padding:10px 18px;font-weight:600;display:flex;align-items:center;gap:8px;flex:none}
+nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}nav button:hover{filter:brightness(1.12)}nav button[aria-selected=true]{background:var(--tc);color:#fff;box-shadow:inset 0 -5px 0 #fff;padding-bottom:13px;margin-top:-3px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+#status{font-size:14px;padding:8px 0;color:var(--mut)}
+</style>
+<header><div class="wrap">
+<h1>Adams Homeschool</h1>
+<p class="sub" id="sub">Loading your school year</p>
+<nav role="tablist" id="tabs">
+<button role="tab" data-v="mom" style="--tc:#9b2f2f">Mom</button>
+<button role="tab" data-v="afton" style="--tc:#3f6fb0">Afton</button>
+<button role="tab" data-v="chloe" style="--tc:#5f8a3a">Chloe</button>
+<button role="tab" data-v="hazel" style="--tc:#7b5ba8">Hazel</button>
+</nav>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+button:disabled{opacity:.45;cursor:not-allowed}
+body.kidrole .dsel,body.kidrole [data-dg],body.kidrole [data-dc],body.kidrole [data-cg],body.kidrole #gAdd,body.kidrole .momonly{display:none!important}
+body.kidrole textarea[data-cm]{pointer-events:none;border-color:transparent;background:transparent}
+#signout{margin-inline-start:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);font-size:14px;min-height:34px}
+body[data-v=afton]{--pc:var(--a)}body[data-v=chloe]{--pc:var(--c)}body[data-v=hazel]{--pc:var(--h)}
+body[data-v=afton],body[data-v=chloe],body[data-v=hazel]{background:color-mix(in srgb,var(--pc) 16%,var(--bg))}
+body[data-v=afton] .card,body[data-v=chloe] .card,body[data-v=hazel] .card{background:color-mix(in srgb,var(--pc) 5%,var(--bg));border-color:color-mix(in srgb,var(--pc) 30%,var(--line))}
+body[data-v=afton] .ktabs,body[data-v=chloe] .ktabs,body[data-v=hazel] .ktabs{border-bottom-color:color-mix(in srgb,var(--pc) 40%,var(--line))}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.big{font-family:Spectral,serif;font-size:44px;line-height:1}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:4px 0 20px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%}
+.task{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--acc)}
+.task .tt{flex:1;cursor:pointer;background:none;border:0;padding:0;min-height:0;text-align:start;border-radius:4px}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.chip{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--line);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sec{margin-top:32px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.col.today{border-color:var(--kc);box-shadow:0 0 0 2px var(--kc) inset}
+.col .acts{margin-top:auto;padding-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:500}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+.form label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.lg{font-family:Spectral,serif;font-size:30px;font-weight:600}
+.ev{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.ev b{min-width:7.5em;font-weight:600}
+.brk{color:var(--brk)}
+.steps summary{cursor:pointer;font-size:13px;color:var(--mut);padding:2px 0}.steps ol{margin:4px 0 0;padding-left:18px;font-size:14px}.steps li{margin:2px 0}
+.task[data-drag]{cursor:grab;user-select:none;-webkit-user-select:none}.grip{touch-action:none;cursor:grab;color:var(--mut);font-size:18px;line-height:22px;padding:0 2px;margin-inline-start:-4px;letter-spacing:-3px}.ghost{position:fixed;z-index:20;pointer-events:none;opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.25);background:var(--card);border-radius:8px}.dragging{opacity:.4}.col.over{outline:2px dashed var(--kc);outline-offset:2px}.tb{flex:1}
+.khead{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px}.av{width:64px;height:64px;border-radius:50%;color:#fff;display:grid;place-items:center;font:600 30px Spectral,serif;flex:none}.with{margin-inline-start:auto;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.ktabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}.ktabs button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-size:17px;color:var(--mut);flex:none}.ktabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.wbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.sgm{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.sgm button{border:0;border-radius:0;min-height:40px;padding:6px 14px}.sgm button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}.wrange{font-size:20px;font-family:Spectral,serif}
+.wcal{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:var(--bg)}.wcol{border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:10px;min-height:300px}.wcol:last-child{border-right:0}.wcol.today{box-shadow:inset 0 3px 0 var(--kc)}.whd{display:flex;gap:6px;align-items:baseline;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px}.whd b{font-size:20px}.dsel{min-height:32px;font-size:13px;padding:2px 6px;margin-bottom:8px}
+.tcard{display:block;border:0!important;border-radius:10px;padding:10px 10px 8px!important;margin-bottom:8px}.tcard .tc1{display:flex;gap:8px;align-items:flex-start}.tcard .tt{color:inherit;font-weight:500;font-size:16px;line-height:1.3}.tcard .grip{color:inherit;opacity:.6}.tcard.done{opacity:.55}.tcard.stk-a{margin-bottom:2px;border-bottom-left-radius:3px;border-bottom-right-radius:3px}.tcard.stk-b{border-top-left-radius:3px;border-top-right-radius:3px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}.tcard.done .tt{text-decoration:line-through}
+.circ{appearance:none;-webkit-appearance:none;width:22px!important;height:22px!important;min-height:0!important;border:2px solid currentColor!important;border-radius:50%;flex:none;margin:1px 0 0;padding:0;background:transparent!important;opacity:.8;cursor:pointer}.circ:checked{background:currentColor!important}
+.tc2{display:flex;gap:6px;align-items:center;margin-top:6px}.vid{background:#111;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}.lockt{font-size:11px;opacity:.75}.dots{margin-inline-start:auto;display:inline-flex}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.9);margin-left:-4px}.arrow{min-height:28px;width:30px;padding:0;border-radius:7px;background:rgba(255,255,255,.92);color:#222;border:0;font-size:15px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mcell{min-height:96px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:start;padding:4px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}.mcell.om{opacity:.35}.mcell.td{outline:2px solid var(--ink)}.mcell.bk b{color:var(--brk)}.mchip{font-size:11px;border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ycal{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.tile{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px 36px 12px 12px;background:var(--bg)}.tile a{text-decoration:none;color:var(--ink)}.clist{border:1px solid var(--line);border-radius:12px;overflow:hidden}.crow{border-bottom:1px solid var(--line)}.crow summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none}.crow summary::-webkit-details-marker{display:none}.crow[open] summary{background:var(--card)}.csq{width:30px;height:30px;border-radius:7px;flex:none}.cbody{padding:4px 16px 16px 58px}.sw{border-radius:9px!important;width:40px!important;height:40px!important}.mhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}.badge{background:var(--brk);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-inline-start:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}.side{display:grid;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.grp{margin-top:14px}.ghead{display:flex;gap:10px;align-items:center;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:4px}.gbar{display:inline-flex;width:30px;height:12px;border-radius:3px;overflow:hidden}.gbar i{flex:1}
+.trow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.trow input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--ink)}.trow.done .tb>div:first-child,.trow.done .tb>button{text-decoration:line-through;color:var(--mut)}.trow.od .tb>div:first-child{color:var(--brk);font-weight:600}
+.sq{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:8px;vertical-align:-1px}.pill{display:inline-block;border:1.5px solid var(--kc);color:var(--kc);border-radius:12px;padding:0 9px;font-size:13px;font-weight:600;min-height:0;line-height:22px;background:none}.pill.on{background:var(--kc);color:#fff}button.pill{cursor:pointer}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.mcal span{font-size:12px;color:var(--mut)}.cd{min-height:34px;padding:0;border:0;background:none;border-radius:6px;font-size:14px}.cd.sd{background:color-mix(in srgb,var(--a) 20%,transparent);font-weight:600}.cd.bk{color:var(--brk)}.cd.om{opacity:.3}.cd.sel{outline:2px solid var(--ink)}.cd.td{text-decoration:underline}.traygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:16px}.tray{background:var(--bg);border-style:dashed}.sw{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.lock{font-size:12px;color:var(--mut)}
+</style>
+<main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(10,10,30,.45)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
+</style>
+<dialog id="dlg"><form id="tf" method="dialog">
+<h3 id="dlgT">Task</h3>
+<div class="form" style="grid-template-columns:1fr 1fr">
+<label style="grid-column:1/-1">Task<input id="fTitle" required></label>
+<label>Who<select id="fKid"><option value="afton">Afton</option><option value="chloe">Chloe</option><option value="hazel">Hazel</option><option value="all">All three girls</option><option value="mom">Mom</option></select></label>
+<label>Subject or category<select id="fSub"></select></label>
+<label>Day<select id="fDay"></select></label>
+<label>Or pick a date<input type="date" id="fDate"></label>
+<label>Time (optional)<input type="time" id="fTime"></label>
+<label>Repeat each weekday through<input type="date" id="fRep"></label>
+<label style="grid-column:1/-1;flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="fGrade" style="width:22px;min-height:0">Needs a grade when done</label>
+<label style="grid-column:1/-1">Steps, one per line<textarea id="fSteps" style="min-height:110px"></textarea></label>
+<label style="grid-column:1/-1">Notes<textarea id="fNotes"></textarea></label>
+<div id="fQA" style="grid-column:1/-1"></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="pri" id="fSave" type="submit">Save</button><button type="button" id="fCancel">Cancel</button><button type="button" id="fDel" style="margin-inline-start:auto">Delete</button></div>
+</form></dialog>
+<dialog id="qdlg"><form method="dialog" id="qf"><h3 id="qT" style="margin-top:0">Ask Mom</h3><p class="mut" id="qS" style="margin:0 0 8px"></p><label class="mut" style="display:block">What are you stuck on?<textarea id="qQ" style="min-height:110px" placeholder="I don't understand number 12 because..."></textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="qSend" type="submit">Send to Mom</button><button type="button" id="qCancel">Cancel</button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+window.SITE=true;
+window.__ready=new Promise(r=>window.__resolveReady=r);
+window.claude={use:async n=>{const x=await window.__ready;return x[n]||null}};
+</script>
+<style>
+#gate{position:fixed;inset:0;background:var(--bg,#fff);z-index:50;display:grid;place-items:center;padding:24px}
+#gate .box{max-width:420px;text-align:center}
+#gate h1{font:600 36px Spectral,Georgia,serif;margin:0 0 8px}
+#gate button{font-size:18px;padding:12px 22px;border-radius:12px;border:0;background:#24262f;color:#fff;cursor:pointer}
+#gate p{color:#666}
+</style>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,reauthenticateWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,query,where,limit,onSnapshot,doc,setDoc,deleteDoc,getDoc,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyAHSagTExcyBgqYRQjVYUhv4l5G1wC-ct4",authDomain:"adams-household-management.firebaseapp.com",projectId:"adams-household-management",storageBucket:"adams-household-management.firebasestorage.app",messagingSenderId:"1006939912842",appId:"1:1006939912842:web:b979728c3e04e477e80b73"});
+const auth=getAuth(app);
+const fs=initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const gate=document.createElement('div');gate.id='gate';document.body.appendChild(gate);
+const show=(html)=>{gate.innerHTML=`<div class="box">${html}</div>`;gate.style.display='grid'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function signInScreen(note){show(`<h1>Our Homeschool</h1><p>Sign in with your Google account.</p><button id="gsi">Sign in with Google</button>${note?`<p>${esc(note)}</p>`:''}`);
+  document.getElementById('gsi').onclick=async()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(e&&/popup/.test(e.code||''))await signInWithRedirect(auth,p);else signInScreen('Sign in did not finish. Try again.')}}}
+getRedirectResult(auth).catch(()=>{});
+const KIDQ=['days','grades','courses','focus','plans','digests','comments'],IDQ=['attendance','queues','spell'],SHARED=['events','links','settings','meta'];
+let started=false;
+onAuthStateChanged(auth,async u=>{
+  if(!u){if(started)location.reload();signInScreen();return}
+  const em=(u.email||'').toLowerCase();show('<p>Loading...</p>');
+  let role=null;
+  try{const r=await getDoc(doc(fs,'roles',em));if(r.exists())role=r.data()}catch(e){}
+  if(!role){try{await getDocs(query(collection(fs,'roles'),limit(1)));role={role:'mom'}}catch(e){}}
+  if(!role){show(`<h1>Not set up yet</h1><p>${esc(em)} isn't on the family list. Ask Mom to add you.</p><button id="so">Use a different account</button>`);document.getElementById('so').onclick=()=>signOut(auth);return}
+  window.ROLE=role;started=true;gate.style.display='none';
+  const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=()=>signOut(auth);const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
+  const db={
+    collection(c){return {onSnapshot(cb,err){
+      if(role.role==='mom')return onSnapshot(collection(fs,c),cb,err);
+      if(KIDQ.includes(c))return onSnapshot(query(collection(fs,c),where('kid','==',role.kid)),cb,err);
+      if(IDQ.includes(c))return onSnapshot(doc(fs,c,role.kid),ds=>cb({docs:ds.exists()?[{id:ds.id,data:()=>ds.data()}]:[],metadata:ds.metadata}),err);
+      if(SHARED.includes(c))return onSnapshot(collection(fs,c),cb,err);
+      setTimeout(()=>cb({docs:[],metadata:{fromCache:false}}),0);return ()=>{}}}},
+    doc(path){const r=doc(fs,...path.split('/'));return {set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}}};
+  const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
+  if(role.role==='mom')window.siteDrive={async backup(docTitle,html,jsonName,json){
+    const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/drive.file');p.setCustomParameters({login_hint:u.email});
+    let tok;try{const res=await reauthenticateWithPopup(u,p);tok=GoogleAuthProvider.credentialFromResult(res).accessToken}catch(e){throw new Error('Google did not give permission to save to Drive. Try again and allow Drive.')}
+    const up=async(meta,body,type)=>{const bd='b'+Math.random().toString(36).slice(2);const payload=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: ${type}\r\n\r\n${body}\r\n--${bd}--`;
+      const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'multipart/related; boundary='+bd},body:payload});
+      if(!r.ok){const t=await r.text();throw new Error(/has not been used|disabled/i.test(t)?'The Google Drive API is not turned on for this project yet.':'Google Drive refused the backup ('+r.status+').')}return r.json()};
+    const d=await up({name:docTitle,mimeType:'application/vnd.google-apps.document'},html,'text/html; charset=UTF-8');let jsonOk=false;try{await up({name:jsonName,mimeType:'application/json'},json,'application/json');jsonOk=true}catch(e){}
+    return {docUrl:d.webViewLink||('https://docs.google.com/document/d/'+d.id+'/edit'),jsonOk}}};
+  window.__resolveReady({db,downloads});
+  if(typeof fromHash==='function')fromHash();
+});
+</script>
+<script src="plan.js"></script>
+<script>
+{
+const K={afton:{n:'Afton',c:'var(--a)'},chloe:{n:'Chloe',c:'var(--c)'},hazel:{n:'Hazel',c:'var(--h)'},mom:{n:'Mom',c:'var(--m)'}};
+const GIRLS=['afton','chloe','hazel'];
+const COL={'Bible':'#8b3c86','Math':'#2a3f8f','Language':'#d64a2a','History':'#a5483f','Reading':'#b07a78','Science':'#4b7b2f','Foreign language':'#2d82b5','Art':'#e9b93f','Music':'#8e6aa8','PE/Sports':'#eb9a3e','Typing':'#55509a','Life skills':'#a9b553','Electives':'#7f9fb4','Chores':'#b9a24f','Teacher tasks':'#4a1c1f'};
+const LIGHT=new Set(['Art','PE/Sports','Life skills','Chores','Electives','Reading']);
+const ALIAS={Grammar:'Language',Writing:'Language',Spelling:'Language',Exercise:'PE/Sports'};
+const subj=s=>ALIAS[s]||s;
+const SUBJ=Object.keys(COL).filter(x=>x!=='Teacher tasks');
+const MOMCAT=['Teacher tasks','Personal','Appointments','School prep','Grading','Printing','Ordering','Errands','Business'];
+const subSet=()=>(S.settings.subjects&&S.settings.subjects.list)||{};
+const colOf=n=>(subSet()[n]&&subSet()[n].color)||COL[n];
+const lum=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return 0;const v=parseInt(m[1],16);return(0.299*(v>>16)+0.587*((v>>8)&255)+0.114*(v&255))/255};
+const SWATCH=[['Art, music and electives','pinks',['#f7d3df','#f0afc4','#e88aa9','#d9668e','#c24a76']],['History','beiges and browns',['#e5d7bb','#d6c29f','#c9ad7e','#b08a5c','#8c6b4e','#5f4636']],['Language arts and reading','oranges',['#f0d0b0','#eabd8e','#e6aa63','#dd9a42','#e08a46','#d67a4a','#c96a3c','#b65e38','#a9552f']],['Math','reds',['#d9644f','#c64b35','#b33427','#8f3a33','#5e2522']],['Science','greens',['#b5b57c','#9e9e5c','#8a8a3d','#6e7e40','#4a5a2e']],['Typing and life skills','blues',['#a8b0b4','#8fa7bf','#5c7b99','#637085','#23355c','#333652']],['Bible','purples',['#a897b8','#94687f','#8a6687','#7f4466','#625e82','#644a6c']],['Chores and service','yellows',['#ead88c','#dcc26e','#e6b34a','#c8ad62','#b89032']],['PE and sports','green-blues',['#a6cac6','#8cbfb2','#4f8c8a','#3a7a6a','#2e5f5a']],['Foreign language','gray-greens',['#a8b5a2','#8f9a88','#7f8a76','#646e66']],['Teacher tasks and breaks','grays',['#d2d2d6','#a0a0a8','#8a8478','#52525a']]];
+const FAM={Art:0,Music:0,Electives:0,History:1,Language:2,Reading:2,Math:3,Science:4,Typing:5,'Life skills':5,Bible:6,Chores:7,'PE/Sports':8,'Foreign language':9,'Teacher tasks':10};
+const kidCol=k=>((S.settings.kidcolors||{}).map||{})[k]||{};
+const sc=(s,k)=>{const n=subj(s);return (k&&k!=='mom'&&kidCol(k)[n])||colOf(n)||(k==='mom'?colOf('Teacher tasks'):'#8a8a94')};
+const chip=(s,k)=>{const n=subj(s);return `<span class="chip" style="background:${sc(n,k)};color:${lum(sc(n,k))>0.6?'#1a1712':'#fff'}">${h(n)}</span>`};
+const Y=()=>({label:'2026-27',start:'2026-08-03',end:'2027-05-14',s1end:'2026-12-31',...((typeof S!=='undefined'&&S.settings&&S.settings.year)||{})});
+const yrText=()=>{const[a,b]=Y().label.split('-');return a+' to '+a.slice(0,2)+b};
+const nextLabel=()=>{const a=+Y().label.slice(0,4)+1;return a+'-'+String(a+1).slice(2)};
+const addDays=(s0,n)=>{const[y,m,d]=s0.split('-').map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const TERMS=()=>{const y=Y(),e2=addDays(y.end,47);return {s1:[y.start,y.s1end,'Semester 1'],s2:[addDays(y.s1end,1),e2,'Semester 2'],yr:[y.start,e2,'Full year']}};
+const S={days:{},grades:{},courses:{},events:{},links:{},comments:{},meta:{},attendance:{},queues:{},settings:{},focus:{},cycles:{},plans:{},spell:{},supplies:{},templates:{},shelf:{},digests:{},roles:{}};
+let db=null,mcp=null,loaded=false,pending=false;
+let ofk=new Set(),ofType='sick',spk='afton',spTest=null,shF='all',qAns={},hwk='afton',HW=null,retNote={},PG={k:'afton',subject:'Math',title:'',type:'Daily work',date:'',key:'',files:[],keys:[],busy:false,err:'',res:null,ref:null,focus:true},cyEdit=null,cyDel=null,nyOpen=false,wv='week',wl='cal',wf='all',wshow=false,wd=null,wm=null,md=null,cpk='afton',rpk='afton',planSec='week',psk='afton',momSec='today',gk='afton',view='mom',kidSec='week',week=null,term='s1',edit=null,gradeFrom=null;
+const $=s=>document.querySelector(s);
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const fmt=(s,o={weekday:'short',month:'short',day:'numeric'})=>pd(s).toLocaleDateString(undefined,o);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const letter=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+week=monday(today());if(pd(today()).getDay()===6||pd(today()).getDay()===0)week=addD(week,7);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function status(t){$('#status').textContent=t}
+
+let q=Promise.resolve();
+function save(path,data){
+  if(!db){toast('Still connecting. Try again in a moment.');return}
+  q=q.then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{toast(e.code==='quota_exceeded'?'Storage is full.':'Could not save ('+(e.code||'error')+').')});
+}
+const tasks=(k,d)=>(S.days[k+'_'+d]?.tasks)||[];
+function setTasks(k,d,list){const id=k+'_'+d;const doc={kid:k,date:d,tasks:list};if(list.length)S.days[id]=doc;else delete S.days[id];save('days/'+id,list.length?doc:null);render(true)}
+
+// calendar helpers
+const evs=()=>Object.entries(S.events).map(([id,v])=>({id,...v})).sort((a,b)=>a.date<b.date?-1:1);
+function isBreak(d){return evs().some(e=>e.kind==='break'&&d>=e.date&&d<=(e.end||e.date))}
+function schoolDays(upto){let n=0;for(let d=Y().start;d<=upto;d=addD(d,1)){const w=pd(d).getDay();if(w&&w<6&&!isBreak(d))n++}return n}
+// attendance: a starting count (days before tracking began) + days Mom logged + any other day with a finished task
+const DAYTYPES=[['','Not logged'],['school','School day'],['light','Light day'],['trip','Learning trip'],['sick','Sick'],['off','Day off']];
+const COUNTS={school:1,light:1,trip:1};
+const att=k=>S.attendance[k]||{};
+function attendance(k,from,to){const A=att(k),log=A.days||{},th=A.baselineThrough||'';let n=(A.baselineDays&&from<=th)?A.baselineDays:0;const seen=new Set();
+  for(const d in log){if(d>th&&d>=from&&d<=to&&d<=today()&&COUNTS[log[d]])n++;seen.add(d)}
+  Object.values(S.days).forEach(x=>{if(x.kid===k&&x.date>th&&x.date>=from&&x.date<=to&&!seen.has(x.date)&&(x.tasks||[]).some(t=>t.done))n++});return n}
+function setDayType(k,d,v){const A={...att(k)};A.days={...(A.days||{})};if(v)A.days[d]=v;else delete A.days[d];S.attendance[k]=A;save('attendance/'+k,A);render(true)}
+
+// grades: retakes of the same assignment are averaged together; then tests 50%, quizzes 30%, daily work 20%
+const GTYPES=['Test','Quiz','Daily work'];const GW={Test:50,Quiz:30,'Daily work':20};
+const gtype=t=>GTYPES.includes(t)?t:(t==='Exam'?'Test':'Daily work');
+function gradeRows(k){return Object.entries(S.grades).map(([id,v])=>({id,...v})).filter(x=>x.kid===k).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.attempt||1)-(b.attempt||1))}
+function avgs(k,from,to){
+  const by={};gradeRows(k).filter(x=>!x.practice&&x.max>0&&x.date>=from&&x.date<=to).forEach(x=>{const key=subj(x.subject)+'|'+String(x.title).trim().toLowerCase();(by[key]=by[key]||{t:gtype(x.type),a:[]}).a.push(x.score/x.max*100)});
+  const sub={};for(const key in by){const s=key.split('|')[0],g=by[key];const T=(sub[s]=sub[s]||{n:0});(T[g.t]=T[g.t]||[]).push(g.a.reduce((p,c)=>p+c,0)/g.a.length);T.n++}
+  const out={};for(const s in sub){let w=0,t=0;GTYPES.forEach(y=>{const a=sub[s][y];if(a){t+=a.reduce((p,c)=>p+c,0)/a.length*GW[y];w+=GW[y]}});out[s]={pct:t/w,n:sub[s].n}}return out;
+}
+const courses=k=>Object.entries(S.courses).map(([id,v])=>({id,...v})).filter(c=>c.kid===k).sort((a,b)=>(a.order||0)-(b.order||0));
+
+const fmtTime=t=>{const[H,M]=String(t).split(':').map(Number);if(isNaN(H))return t;return (H%12||12)+':'+String(M||0).padStart(2,'0')+(H<12?' am':' pm')};
+// lesson planning: each subject pulls the next lesson in order, with step-by-step instructions
+const FIXED=new Set(['Bible','Typing','Music','PE/Sports']);
+const isFixed=t=>!!t.fixed||FIXED.has(subj(t.subject))||/^Spelling/i.test(t.title||'');
+const fixedPlan=x=>FIXED.has(subj(x.subject))||['Chores','Life skills'].includes(x.subject)||/^Spelling|^Writing class/.test(x.title);
+const trayOf=m=>'tray-'+m;const isTray=d=>String(d).startsWith('tray-');
+const qs=k=>S.queues[k]||{};
+const QC={};const Qs=k=>QC[k]||(QC[k]=window.PLAN?PLAN.queues(k):{});
+function qNext(k,q){const list=Qs(k)[q];if(!list)return -1;const st=Math.max(0,list.findIndex(x=>x.id===qs(k)[q]));let mx=-1;
+  Object.values(S.days).forEach(x=>{if(x.kid===k)(x.tasks||[]).forEach(t=>{if(t.qid){const i=list.findIndex(y=>y.id===t.qid);if(i>mx)mx=i}})});return Math.max(st,mx+1)}
+const toTask=x=>({id:uid(),title:x.title,subject:x.subject,steps:x.steps||[],gradable:!!x.graded,qid:x.id||null,done:false,notes:'',planned:true,...(fixedPlan(x)?{fixed:true}:{})});
+function buildDay(k,d){
+  if(!window.PLAN){toast('Lesson plans did not load. Reload the page.');return null}
+  const w=pd(d).getDay();if(w===0||w===6||isBreak(d))return null;const ty=(att(k).days||{})[d];if(ty==='sick'||ty==='off')return null;
+  if(tasks(k,d).some(t=>t.planned)||tasks(k,trayOf(monday(d))).some(t=>t.planDate===d))return null;
+  let L=[];
+  if(PLAN.HOLI.includes(d))L=PLAN.holiday(k,d);
+  else{
+    const take=q=>{if(PLAN.year&&PLAN.year!==Y().label)return null;const list=Qs(k)[q];if(!list)return null;const i=qNext(k,q);return i>=0&&i<list.length?list[i]:null};
+    const dl=PLAN.daily(k,d);
+    L.push(dl[0],{subject:'Language',title:'Spelling, 10 minutes',steps:['Study your spelling words for 10 minutes: say each word, spell it out loud, then write it.']},dl[1]);
+    const m=k==='chloe'?take('math'):(PLAN.year&&PLAN.year!==Y().label)?null:PLAN.mus(k,k==='afton'?'Epsilon':'Delta',qs(k).mathLesson);if(m)L.push(m);
+    if(w!==2){const x=take('sh');if(x)L.push(x)}
+    const n=take('ng');if(n)L.push(n);
+    const sc2=take('sci');if(sc2)L.push(sc2);
+    L.push(...dl.slice(2),...PLAN.chores(k,d));
+  }
+  return {L:L.map(toTask),holi:PLAN.HOLI.includes(d)}}
+function planDay(k,d){const r=buildDay(k,d);if(!r)return 0;setTasks(k,d,tasks(k,d).concat(r.L));return 1}
+function lessonsMissing(){return window.PLAN&&PLAN.year&&PLAN.year!==Y().label}
+function planWeek(k){let n=0;const tk=trayOf(week);
+  for(let i=0;i<5;i++){const d=addD(week,i),r=buildDay(k,d);if(!r)continue;n++;
+    const fx=r.holi?r.L:r.L.filter(t=>t.fixed),mv=r.holi?[]:r.L.filter(t=>!t.fixed).map(t=>({...t,planDate:d}));
+    setTasks(k,d,tasks(k,d).concat(fx));if(mv.length)setTasks(k,tk,tasks(k,tk).concat(mv))}
+  toast(n?`Planned ${n} day${n>1?'s':''}. Movable assignments are in this week's menu.`:'Those days are already planned, or are break days.')}
+// keep same-subject work together on a day: each subject's items sit together where that subject first appears
+function stackDay(L,k){const out=[],seen=new Set();L.forEach(t=>{const n=subj(t.subject);if(seen.has(n))return;seen.add(n);let G=L.filter(x=>subj(x.subject)===n);if(k){const o=G.map(x=>ordOf(k,x));if(o.filter(Boolean).length>1){const pos=G.map((x,i)=>o[i]?i:-1).filter(i=>i>=0);const sorted=pos.map(i=>G[i]).sort((a,b)=>ordOf(k,a).i-ordOf(k,b).i);G=G.slice();pos.forEach((p,j)=>G[p]=sorted[j])}}out.push(...G)});return out}
+function autoFill(k){if(k!=='mom')planTouched(k,week);const tk=trayOf(week),T=tasks(k,tk);const stay=[];let n=0;const by={};
+  T.forEach(t=>{const d=t.planDate&&t.planDate>=week&&t.planDate<=addD(week,4)?t.planDate:null;if(d){(by[d]=by[d]||[]).push(t);n++}else stay.push(t)});
+  setTasks(k,tk,stay);for(const d in by){const cur=tasks(k,d),fi=cur.findIndex(t=>!t.fixed);const pos=cur.length&&cur[0].fixed?cur.length:0;
+    // put lessons after the morning fixed tasks (Bible, spelling, exercise) and before the rest
+    const lead=cur.filter((t,i)=>i<3&&t.fixed);const rest=cur.slice(lead.length);setTasks(k,d,k==='mom'?lead.concat(by[d],rest):stackDay(lead.concat(by[d],rest),k))}
+  toast(n?`Placed ${n} assignment${n>1?'s':''} on their planned days.`:(stay.length?'Those have no planned day. Drag them where you want.':'The menu is empty.'))}
+// ---------- Monday plan check ----------
+const planId=(k,m)=>k+'_'+m;const planOf=(k,m)=>S.plans[planId(k,m)]||{status:'draft'};
+function setPlan(k,m,p){const id=planId(k,m),doc={kid:k,week:m,...p};S.plans[id]=doc;save('plans/'+id,doc)}
+function planTouched(k,m){const p=planOf(k,m);if(p.status==='approved'||p.status==='sent')setPlan(k,m,{...p,status:'draft',changed:true})}
+function dayLoad(k,m){return [0,1,2,3,4].map(i=>tasks(k,addD(m,i)).length)}
+function planBar(k){const m=week,p=planOf(k,m),left=tasks(k,trayOf(m)).length;
+  const msg={draft:left?`Place the ${left} assignment${left>1?'s':''} still in your menu, then send your plan to Mom.`:`Your week is laid out. Look it over, then send it to Mom.`,sent:'Your plan is with Mom. Waiting for her OK.',approved:'Mom approved your plan. Work your plan!',returned:'Mom sent your plan back. Read her note, fix it, and send it again.'}[p.status]||'';
+  const col={draft:'var(--line)',sent:'#c99a2e',approved:'var(--ok)',returned:'var(--brk)'}[p.status];
+  return `<div class="card" style="border-left:6px solid ${col};margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:10px"><div><b>My plan for this week</b><div class="mut">${msg}${p.changed&&p.status==='draft'?' You changed your plan after sending it, so it needs Mom\'s OK again.':''}</div>${p.status==='returned'&&p.note?`<p style="margin:6px 0 0"><b>Mom says:</b> ${h(p.note)}</p>`:''}</div>${p.status==='draft'||p.status==='returned'?`<button class="pri" data-psend="${k}" ${left?'disabled':''}>Send my plan to Mom</button>`:p.status==='sent'?'<span class="mut">Sent</span>':'<b style="color:var(--ok)">&#10003; Approved</b>'}</div></div>`}
+function planCheck(d){const w0=pd(d).getDay(),m=(w0===0||w0===6)?addD(monday(d),7):monday(d);const rows=GIRLS.map(k=>{const p=planOf(k,m),L=dayLoad(k,m),left=tasks(k,trayOf(m)).length;
+    const st={draft:left?`Still planning (${left} to place)`:'Still planning',sent:'<b style="color:#a87a12">Waiting for your OK</b>',approved:'<b style="color:var(--ok)">&#10003; Approved</b>',returned:'Sent back'}[p.status];
+    return `<div class="trow" style="flex-wrap:wrap;gap:8px"><span class="dot" style="background:${K[k].c};margin-top:8px"></span><div class="tb"><div><b>${K[k].n}</b> · ${st}</div><div class="mut" style="font-size:13px">${['Mon','Tue','Wed','Thu','Fri'].map((x,i)=>`${x} ${L[i]}`).join(' · ')}</div>
+    ${p.status==='sent'?`<div class="row" style="gap:6px;margin-top:6px"><button class="pri sm" data-pok="${k}|${m}">Approve</button><input data-retn="${k}" value="${h(retNote[k]||'')}" placeholder="Note if sending back, like: too much on Thursday" style="flex:1;min-width:180px"><button class="sm" data-pret="${k}|${m}">Send back</button></div>`:''}</div><button class="sm" data-v2="${k}">Look at her week</button></div>`}).join('');
+  return `<div class="card" style="margin-bottom:14px"><h2 style="margin-bottom:4px">Monday plan check <span class="mut" style="font-weight:400;font-size:15px">week of ${fmt(m,{month:'short',day:'numeric'})}</span></h2><p class="mut" style="margin:0 0 6px">Each girl lays out her week, then sends it to you. Numbers are tasks per day.</p>${rows}</div>`}
+// ---------- edit homework in one place ----------
+function hwHtml(){const k=hwk,m=week;const days=[trayOf(m),0,1,2,3,4].map(x=>typeof x==='number'?addD(m,x):x);
+  const L=[];days.forEach(d=>tasks(k,d).forEach(t=>{if(!isFixed(t))L.push({d,t})}));const by={};L.forEach(x=>{const n=subj(x.t.subject);(by[n]=by[n]||[]).push(x)});
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Edit homework</h2><div class="row" style="gap:6px">${GIRLS.map(x=>pill(x,hwk===x,`data-hwk="${x}"`)).join('')}</div></div><div class="row" style="gap:6px;margin:10px 0"><button class="sm" data-hwnav="-1" aria-label="Previous week">‹</button><b>Week of ${fmt(m,{month:'short',day:'numeric'})}</b><button class="sm" data-hwnav="1" aria-label="Next week">›</button></div><p class="mut" style="margin:0">Change pages, cut problems, swap or rewrite an assignment. She sees the new version wherever it sits, marked "Updated by Mom." Extra work goes into her menu for her to place.</p></div>`;
+  if(!L.length)return html+`<p class="mut" style="margin-top:12px">Nothing assigned to ${K[k].n} this week yet. Plan her week first.</p>`;
+  html+=`<div class="grid" style="margin-top:12px">${Object.keys(by).sort().map(n=>`<div class="card" style="border-left:6px solid ${sc(n,k)}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${h(n)}</h3><button class="sm" data-hwadd="${k}|${h(n)}">+ Add extra work</button></div>${by[n].map(({d,t})=>`<div class="trow${t.done?' done':''}"><div class="tb"><div>${h(t.title)}</div><div class="mut" style="font-size:13px">${isTray(d)?'In her menu':fmt(d,{weekday:'long'})}${t.done?' · done':''}${t.upd?' · updated '+fmt(t.upd.at.slice(0,10),{month:'short',day:'numeric'}):''}</div></div><button class="sm" data-hwed="${k}|${h(d)}|${h(t.id)}">Edit homework</button></div>`).join('')}</div>`).join('')}</div>`;
+  return html}
+function hwDialog(){if(!HW)return '';const {k,d,id,subject}=HW,t=id?tasks(k,d).find(x=>x.id===id):null;const sis=t?GIRLS.filter(x=>x!==k).map(x=>{for(const dd of [trayOf(week),0,1,2,3,4].map(i=>typeof i==='number'?addD(week,i):i)){const y=tasks(x,dd).find(z=>tkey(z)===tkey(t));if(y)return {x,dd,id:y.id}}return null}).filter(Boolean):[];
+  return `<div class="card" id="hwBox" style="border:2px solid var(--ink);margin-top:14px"><h3 style="margin-top:0">${t?'Edit homework for '+K[k].n:'Extra '+h(subject)+' work for '+K[k].n}</h3><div class="form" style="grid-template-columns:1fr"><label>Assignment<input id="hwT" value="${h(t?t.title:'')}"></label><label>Steps, one per line<textarea id="hwS" style="min-height:120px">${h(t?(t.steps||[]).join('\n'):'')}</textarea></label><label>What changed (she sees this)<input id="hwN" placeholder="Only odd problems 1 to 15" value=""></label>${t?'':`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="hwG" style="width:22px;min-height:0">Needs a grade when done</label>`}${sis.length?`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="hwSis" style="width:22px;min-height:0">Make the same change for ${sis.map(z=>K[z.x].n).join(' and ')} (same lesson this week)</label>`:''}</div><div class="row" style="margin-top:10px"><button class="pri" data-hwsave="1">${t?'Save change':'Add to her menu'}</button><button data-hwcancel="1">Cancel</button></div></div>`}
+function hwSave(){const {k,d,id,subject}=HW;const title=$('#hwT').value.trim();if(!title){toast('Type the assignment.');return}const steps=$('#hwS').value.split('\n').map(x=>x.trim()).filter(Boolean),note=$('#hwN').value.trim();const upd={at:new Date().toISOString(),note,seen:false};
+  if(id){const t=tasks(k,d).find(x=>x.id===id);const key=tkey(t);const apply=(kk,dd,tid)=>setTasks(kk,dd,tasks(kk,dd).map(x=>x.id===tid?{...x,title,steps,upd}:x));apply(k,d,id);
+    if($('#hwSis')&&$('#hwSis').checked)GIRLS.filter(x=>x!==k).forEach(x=>{for(const dd of [trayOf(week),0,1,2,3,4].map(i=>typeof i==='number'?addD(week,i):i)){const y=tasks(x,dd).find(z=>tkey(z)===key);if(y){apply(x,dd,y.id);break}}});toast('Homework updated.')}
+  else{const tk=trayOf(week);setTasks(k,tk,tasks(k,tk).concat({id:uid(),title,subject,steps,notes:'',gradable:$('#hwG').checked,done:false,upd}));const p=planOf(k,week);if(p.status!=='draft')setPlan(k,week,{...p,status:'draft',changed:true});toast(`Added to ${K[k].n}'s menu.`)}
+  HW=null;render(true)}
+function moveTask(k,from,to,id,before){if(k!=='mom'&&from!==to){const tt=tasks(k,from).find(x=>x.id===id);const ob=orderBlock(k,tt,to);if(ob){toast(ob);render(true);return}}if(k!=='mom'&&from!==to)planTouched(k,monday(isTray(from)?from.slice(5):from));const t=tasks(k,from).find(x=>x.id===id);if(!t||(isFixed(t)&&from!==to))return;const src=tasks(k,from).filter(x=>x.id!==id);
+  if(from===to){const i=before?src.findIndex(x=>x.id===before):-1;src.splice(i<0?src.length:i,0,t);setTasks(k,from,src);return}
+  setTasks(k,from,src);let dst=tasks(k,to).slice();const i=before?dst.findIndex(x=>x.id===before):-1;dst.splice(i<0?dst.length:i,0,t);if(k!=='mom'&&!isTray(to)){const n=subj(t.subject),sib=dst.filter(x=>x.id!==t.id&&subj(x.subject)===n);if(sib.length){dst=dst.filter(x=>x.id!==t.id);const j=dst.lastIndexOf(sib[sib.length-1]);dst.splice(j+1,0,t);toast(`Stacked with her other ${n} work.`)}dst=stackDay(dst,k)}setTasks(k,to,dst)}
+
+// ---------- task list markup ----------
+function taskLi(k,d,t,drag){const fx=k!=='mom'&&isFixed(t),dr=drag&&!fx;const st=t.steps||[];
+  return `<div class="task${t.done?' done':''}"${dr?` data-drag="${h(k)}|${h(d)}|${h(t.id)}"`:''} style="border-left:4px solid ${sc(t.subject,k)};padding-left:8px">${dr?'<span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>':''}<input type="checkbox" data-tog="${h(k)}|${h(d)}|${h(t.id)}" ${t.done?'checked':''} aria-label="Done: ${h(t.title)}"><div class="tb"><button class="tt" data-ed="${h(k)}|${h(d)}|${h(t.id)}">${t.time?`<b>${h(fmtTime(t.time))}</b> `:''}${h(t.title)}${t.gradable?' <span class="chip" title="Needs a grade">graded</span>':''}</button>${t.notes?`<div class="mut">${h(t.notes)}</div>`:''}${st.length?`<details class="steps"><summary>Steps (${st.length})</summary><ol>${st.map(x=>`<li>${h(x)}</li>`).join('')}</ol></details>`:''}${drag&&fx?'<div class="lock">Daily, stays on this day</div>':''}</div>${chip(t.subject||'',k)}</div>`}
+
+// ---------- MOM ----------
+const TEACH=new Set(['Bible','Math','Language','History','Science','Foreign language','Art','Electives']);
+function renderMom(){
+  if(!md)md=today();if(!['today','grading','friday','planning'].includes(momSec))momSec='today';
+  const nG=gradeQueue().filter(x=>x.date<md||x.done).length;
+  let html=`<div class="mhead"><div class="seg" role="group" style="margin:0">${[['today','Today'],['grading','Grading'],['friday','Friday check'],['planning','Planning']].map(([v,l])=>`<button data-msec="${v}" aria-pressed="${momSec===v}">${l}${v==='grading'&&nG?` <span class="badge">${nG}</span>`:''}</button>`).join('')}</div><div class="row"><button class="sm" data-md="-1" aria-label="Previous day">‹</button><b style="min-width:8.5em;text-align:center">${fmt(md)}</b><button class="sm" data-md="1" aria-label="Next day">›</button>${md!==today()?'<button class="sm" data-md="0">Today</button>':''}</div></div>`;
+  if(momSec==='grading')return html+gradingHtml();
+  if(momSec==='friday')return html+fridayHtml();
+  if(momSec==='planning'){html+=`<div class="seg">${[['week','My week'],['calendar','Year calendar'],['courses','Course plans'],['reports','Report cards'],['links','Quick links and backup'],['subjects','Subject colors'],['homework','Edit homework'],['snap','Weekly snapshots'],['rules','Rules'],['spelling','Spelling lists'],['supplies','Supply list'],['templates','Week templates'],['shelf','Curriculum shelf'],['cycles','Cycles']].map(([v,l])=>`<button data-psec="${v}" aria-pressed="${planSec===v}">${l}</button>`).join('')}</div>`;return html+({homework:()=>hwHtml()+hwDialog(),snap:snapMomAll,rules:rulesHtml,spelling:spellHtml,supplies:suppliesHtml,templates:tplHtml,shelf:shelfHtml,cycles:cyclesHtml,subjects:subjectsHtml,calendar:yearCal,courses:courseTable,reports:reportsMom,links:calHtml}[planSec]||(()=>weekBoard('mom')))()}
+  return html+momToday();
+}
+const subjBtns=(k,mode,L)=>{const c={};L.forEach(t=>{const n=subj(t.subject);c[n]=(c[n]||0)+1});const ks=Object.keys(c).sort();return ks.length>1?`<div class="row" style="gap:6px;margin:6px 0"><span class="mut" style="font-size:13px">Mark done by subject:</span>${ks.map(n=>`<button class="sm" style="min-height:32px;border-left:4px solid ${sc(n,k)}" data-alldone="${k}|${mode}|${h(n)}">${h(n)} (${c[n]})</button>`).join('')}</div>`:''};
+const pill=(k,on,attr)=>`<${attr?'button':'span'} class="pill${on?' on':''}" style="--kc:${K[k].c}" ${attr||''}>${K[k].n}</${attr?'button':'span'}>`;
+const sq=(s,k)=>`<i class="sq" style="background:${sc(s,k)}"></i>`;
+const taughtMap=()=>((S.settings.taught||{}).map)||{};
+// ---------- cycles (Mom only; never shown on the girls' tabs) ----------
+const FLOWS=[['','Not noted'],['light','Light'],['medium','Medium'],['heavy','Heavy'],['vheavy','Very heavy (soaking a pad in 1 to 2 hours)']];
+const SYMS=['Cramps','Headache','Tired','Moody','Bloating','Acne','Back pain','Breast tenderness','Nausea'];
+const cyc=k=>Object.values(S.cycles).filter(c=>c.kid===k).sort((a,b)=>a.start<b.start?-1:1);
+const dBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const sfmt=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
+function cyStat(k){const L=cyc(k),td=today();if(!L.length)return null;const last=L[L.length-1],lens=[];for(let i=1;i<L.length;i++)lens.push(dBetween(L[i-1].start,L[i].start));
+  const open=!last.end&&dBetween(last.start,td)<=10,day=dBetween(last.start,td)+1;let lo,hi,note;
+  if(lens.length<2){lo=addD(last.start,21);hi=addD(last.start,45);note='Too early to predict. In the first year or two, cycles anywhere from 21 to 45 days are common, so this is a wide window.'}
+  else{const r=lens.slice(-6),avg=Math.round(r.reduce((a,b)=>a+b,0)/r.length);lo=addD(last.start,Math.max(21,Math.min(...r)));hi=addD(last.start,Math.max(...r));note=`Rough guess from her last ${r.length} cycles (average ${avg} days). Early cycles often wander, so keep supplies on hand.`}
+  const flags=[];L.forEach(c=>{if(c.end&&dBetween(c.start,c.end)+1>7)flags.push(`The period starting ${sfmt(c.start)} lasted ${dBetween(c.start,c.end)+1} days (more than 7).`);if(c.flow==='vheavy')flags.push(`Very heavy flow was noted on the period starting ${sfmt(c.start)}.`)});
+  lens.forEach((n,i)=>{if(n>=90)flags.push(`${n} days passed between periods starting ${sfmt(L[i].start)} and ${sfmt(L[i+1].start)}.`);else if(n<21)flags.push(`Only ${n} days passed between periods starting ${sfmt(L[i].start)} and ${sfmt(L[i+1].start)}.`)});
+  if(!open&&dBetween(last.start,td)>=90)flags.push(`It has been ${dBetween(last.start,td)} days since her last period started.`);
+  return {L,last,lens,open,day,lo,hi,note,flags}}
+function cySide(){const lines=GIRLS.map(k=>{const s=cyStat(k);if(!s)return '';const td=today();
+    if(s.open)return `<li><b>${K[k].n}</b>: day ${s.day} of her period</li>`;
+    if(td>=addD(s.lo,-3)&&td<=s.hi)return `<li><b>${K[k].n}</b>: next period could come any day</li>`;return ''}).join('');
+  return lines?`<div class="card sec"><h3 style="margin-top:0">Cycles</h3><ul style="margin:0;padding-left:18px">${lines}</ul><button class="sm" data-psec="cycles" data-goplan="1" style="margin-top:8px">Open cycles</button></div>`:''}
+function cyclesHtml(){const k=cyk,s=cyStat(k),td=today();const e=cyEdit&&S.cycles[cyEdit]&&S.cycles[cyEdit].kid===k?S.cycles[cyEdit]:null;
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cycles</h2><div class="row" style="gap:6px">${GIRLS.map(x=>pill(x,cyk===x,`data-cyk="${x}"`)).join('')}</div></div><p class="mut" style="margin:6px 0 0">This lives on your side only. The girls' tabs never show it.</p></div>`;
+  if(s){html+=`<div class="grid" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Now</h3>${s.open?`<p style="font-size:20px;margin:0 0 8px"><b>Day ${s.day}</b> of her period</p><p class="mut">Started ${sfmt(s.last.start)}.</p><div class="row"><label class="mut">Ended on<input type="date" id="cyEnd" value="${td}" min="${s.last.start}"></label><button class="pri" data-cyend="${h(s.last.id)}">Mark ended</button></div>`:`<p style="margin:0">Last period started <b>${sfmt(s.last.start)}</b>, ${dBetween(s.last.start,td)} days ago${s.last.end?`, and lasted ${dBetween(s.last.start,s.last.end)+1} days`:''}.</p>`}</div>
+    <div class="card"><h3 style="margin-top:0">Next period</h3><p style="margin:0 0 6px"><b>${sfmt(s.lo)}</b> to <b>${sfmt(s.hi)}</b></p><p class="mut" style="margin:0">${s.note}</p></div></div>`;
+    if(s.flags.length)html+=`<div class="card" style="margin-top:12px;border-left:6px solid var(--brk)"><h3 style="margin-top:0">Worth mentioning to her pediatrician</h3><ul>${s.flags.map(f=>`<li>${h(f)}</li>`).join('')}</ul><p class="mut" style="margin:0">Doctors generally want to hear about periods longer than 7 days, soaking a pad every 1 to 2 hours, cycles shorter than 21 or longer than 45 days, or 90 days with no period. This is a note to raise, not a diagnosis.</p></div>`}
+  else html+=`<div class="card" style="margin-top:12px"><p class="mut" style="margin:0">Nothing logged for ${K[k].n} yet.</p></div>`;
+  const v=e||{start:td,end:'',flow:'',symptoms:[],notes:''};
+  html+=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${e?'Edit period':'Log a period'}</h3><div class="row" style="gap:12px;flex-wrap:wrap"><label class="mut">Started<input type="date" id="cyS" value="${h(v.start)}"></label><label class="mut">Ended (leave blank if still going)<input type="date" id="cyE" value="${h(v.end||'')}"></label><label class="mut">Flow<select id="cyF">${FLOWS.map(([a,b])=>`<option value="${a}" ${v.flow===a?'selected':''}>${b}</option>`).join('')}</select></label></div>
+    <fieldset style="border:0;padding:0;margin:10px 0"><legend class="mut">Symptoms</legend><div class="row" style="gap:12px;flex-wrap:wrap">${SYMS.map(x=>`<label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" class="cysym" style="width:18px;height:18px;min-height:0;flex:none;margin:0" value="${x}" ${(v.symptoms||[]).includes(x)?'checked':''}>${x}</label>`).join('')}</div></fieldset>
+    <label class="mut" style="display:block">Notes<textarea id="cyN">${h(v.notes||'')}</textarea></label><div class="row" style="margin-top:8px"><button class="pri" data-cysave="${e?h(e.id):'new'}">${e?'Save changes':'Save'}</button>${e?'<button data-cycancel="1">Cancel</button>':''}</div></div>`;
+  if(s)html+=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">History</h3><div class="scroll"><table class="stack"><thead><tr><th>Started</th><th>Ended</th><th>Days</th><th>Cycle</th><th>Flow</th><th>Symptoms</th><th>Notes</th><th></th></tr></thead><tbody>${s.L.slice().reverse().map(c=>{const i=s.L.indexOf(c),cl=i>0?dBetween(s.L[i-1].start,c.start):null;return `<tr><td>${sfmt(c.start)}</td><td>${c.end?sfmt(c.end):'<span class="mut">going</span>'}</td><td>${c.end?dBetween(c.start,c.end)+1:''}</td><td>${cl?cl+' days':'<span class="mut">first</span>'}</td><td>${h((FLOWS.find(f=>f[0]===c.flow)||['',''])[1].split(' (')[0])}</td><td>${h((c.symptoms||[]).join(', '))}</td><td style="white-space:pre-wrap">${h(c.notes||'')}</td><td><div class="row" style="gap:4px"><button class="sm" data-cyed="${h(c.id)}">Edit</button><button class="sm" data-cydel="${h(c.id)}">${cyDel===c.id?'Tap again to delete':'Delete'}</button></div></td></tr>`}).join('')}</tbody></table></div></div>`;
+  return html}
+function cySave(id){const st=$('#cyS').value,en=$('#cyE').value;if(!st){toast('Pick the start date.');return}if(en&&en<st){toast('The end date is before the start.');return}
+  const k=cyk,nid=id==='new'?k+'_'+st:id;if(id==='new'&&S.cycles[nid]){toast('There is already a period logged starting that day.');return}
+  const doc={id:nid,kid:k,start:st,end:en||'',flow:$('#cyF').value,symptoms:[...document.querySelectorAll('.cysym:checked')].map(x=>x.value),notes:$('#cyN').value};
+  S.cycles[nid]=doc;save('cycles/'+nid,doc);cyEdit=null;render(true);toast('Saved.')}
+function momToday(){const d=md;
+  const map={};GIRLS.forEach(k=>tasks(k,d).forEach(t=>{if(!TEACH.has(subj(t.subject)))return;const key=subj(t.subject)+'|'+t.title.trim().toLowerCase();(map[key]=map[key]||{key,title:t.title,subject:t.subject,items:[]}).items.push({k,t})}));
+  const groups={};Object.values(map).forEach(g=>{const ks=GIRLS.filter(k=>g.items.some(x=>x.k===k));const n=ks.length===3?'Everyone':ks.map(k=>K[k].n).join(' + ');(groups[n]=groups[n]||{ks,list:[]}).list.push(g)});
+  const names=Object.keys(groups).sort((a,b)=>groups[b].ks.length-groups[a].ks.length||a.localeCompare(b));
+  const tm=taughtMap(),isDone=g=>!!tm[d+'|'+g.key]||g.items.every(x=>x.t.done);
+  const all=Object.values(map),nd=all.filter(isDone).length;
+  const mine=tasks('mom',d).slice().sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:1);
+  let main=`<div class="card"><h2 style="margin-bottom:4px">What I'm teaching</h2><p class="mut" style="margin:0 0 10px">Check a lesson when you've taught it. The name tags show which girls have checked off their own work; tap one to mark hers done.</p><p><b>${all.length-nd} left</b> <span class="mut">${nd} of ${all.length} done</span></p>`;
+  if(!all.length)main+=`<p class="mut">Nothing planned for this day yet. Use Plan this week on each girl's tab.</p>`;
+  names.forEach(n=>{const G=groups[n];const gd=G.list.filter(isDone).length;
+    main+=`<div class="grp"><div class="ghead"><span class="gbar">${G.ks.map(k=>`<i style="background:${K[k].c}"></i>`).join('')}</span><b>${h(n)}</b><span class="mut">${gd} of ${G.list.length} done</span></div>${G.list.map(g=>`<div class="trow${isDone(g)?' done':''}"><input type="checkbox" data-taught="${h(d)}|${h(g.key)}" ${isDone(g)?'checked':''} aria-label="Taught: ${h(g.title)}"><div class="tb"><div>${sq(g.subject)}${h(g.title)}</div><div class="row" style="gap:6px;margin-top:4px"><span class="mut" style="font-size:13px">${h(subj(g.subject))}</span>${g.items.map(x=>pill(x.k,x.t.done,`data-kt="${x.k}|${h(d)}|${h(x.t.id)}" aria-label="${K[x.k].n} done: ${h(x.t.title)}"`)).join('')}</div></div></div>`).join('')}</div>`});
+  main+=`<div class="grp"><div class="ghead"><span class="gbar"><i style="background:var(--m)"></i></span><b>Just me</b><span class="mut">${mine.filter(t=>t.done).length} of ${mine.length} done</span></div>${mine.map(t=>taskLi('mom',d,t)).join('')||'<p class="mut">Nothing on your list for this day.</p>'}</div></div>`;
+  // overdue
+  const lo=addD(d,-30),od={};GIRLS.forEach(k=>Object.values(S.days).forEach(x=>{if(x.kid!==k||isTray(x.date)||x.date>=d||x.date<lo)return;(x.tasks||[]).forEach(t=>{if(!t.done&&!isFixed(t))(od[k]=od[k]||[]).push({...t,date:x.date})})}));
+  const nOd=Object.values(od).flat().length;
+  main+=`<div class="card sec"><h2 style="margin-bottom:4px">Kids' overdue work</h2><p class="mut" style="margin:0 0 8px">${nOd?nOd+' unfinished from earlier days (last 30 days)':'Nothing overdue.'}</p>${GIRLS.filter(k=>od[k]).map(k=>`<div class="grp"><div class="ghead"><span class="gbar"><i style="background:${K[k].c}"></i></span><b>${K[k].n}</b><span class="mut">${od[k].length} overdue</span><button class="sm" style="margin-inline-start:auto" data-alldone="${k}|od">Select all as done</button></div>${subjBtns(k,'od',od[k])}${od[k].sort((a,b)=>a.date<b.date?-1:1).map(t=>`<div class="trow od"><input type="checkbox" data-tog="${k}|${h(t.date)}|${h(t.id)}" aria-label="Done: ${h(t.title)}"><div class="tb"><div>${sq(t.subject,k)}${h(t.title)}</div><div class="mut" style="font-size:13px">${fmt(t.date)}</div></div></div>`).join('')}</div>`).join('')}</div>`;
+  // sidebar
+  const todo=Object.values(S.days).filter(x=>x.kid==='mom'&&x.date<=d).flatMap(x=>(x.tasks||[]).filter(t=>!t.done).map(t=>({...t,date:x.date}))).sort((a,b)=>a.date<b.date?-1:1);
+  const Q=((S.settings.quick||{}).items)||[];
+  let side=`<div class="card"><h3>My to-dos <span class="mut" style="font-weight:400;font-size:14px">due this day or past due</span></h3>${todo.map(t=>`<div class="trow${t.date<d?' od':''}"><input type="checkbox" data-tog="mom|${h(t.date)}|${h(t.id)}" aria-label="Done: ${h(t.title)}"><div class="tb"><button class="tt" data-ed="mom|${h(t.date)}|${h(t.id)}">${t.time?`<b>${h(fmtTime(t.time))}</b> `:''}${h(t.title)}</button><div class="mut" style="font-size:13px">${fmt(t.date)}${t.subject&&t.subject!=='Teacher tasks'?' · '+h(t.subject):''}</div></div></div>`).join('')||'<p class="mut">All caught up.</p>'}<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tdIn" placeholder="Add a to-do for ${fmt(d)}"><button class="sm pri" id="tdBtn">Add</button></div></div>`;
+  side+=monthCal(d);
+  side+=`<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}, with boxes to check off and every step.</p><div class="row" style="gap:6px">${GIRLS.map(k=>pill(k,psk===k,`data-psk="${k}"`)).join('')}</div><button class="pri" style="margin-top:10px" data-pday="${psk}">Download to print</button></div>`;
+  side+=`<div class="card"><h3>Quick checklist</h3>${Q.map(q=>`<div class="trow${q.done?' done':''}"><input type="checkbox" data-qt="${h(q.id)}" ${q.done?'checked':''} aria-label="Done: ${h(q.text)}"><div class="tb">${h(q.text)}</div><button class="sm" data-qx="${h(q.id)}" aria-label="Remove ${h(q.text)}">×</button></div>`).join('')}<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>`;
+  side=offCard(d)+side;{const sm2=supOf(curWeek()).items.filter(x=>!x.done).length;if(sm2)side+=`<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">${sm2} thing${sm2>1?'s':''} to get for the week of ${fmt(curWeek(),{month:'short',day:'numeric'})}.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>`}
+  side+=cySide();side+=backupCard();
+  side+=`<div class="card"><h3>School days</h3>${GIRLS.map(k=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</span><b>${attendance(k,Y().start,'2099-12-31')} of 180</b></div>`).join('')}</div>`;
+  const wd0=pd(d).getDay(),snapTop=(wd0===6||wd0===0)?`<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly snapshots are ready</h2><button class="pri" data-psec="snap" data-goplan="1">Open snapshots</button></div></div>`:'';
+  return `<div class="two"><div>${snapTop}${qCard()}${skipCard()}${planCheck(d)}${main}</div><div class="side">${side}</div></div>`;
+}
+function monthCal(d){const[y,m]=d.split('-').map(Number);const first=ymd(new Date(y,m-1,1));const start=addD(first,-pd(first).getDay());let cells='',n=0;
+  for(let i=0;i<42;i++){const x=addD(start,i),inM=pd(x).getMonth()===m-1;if(i%7===0&&i>=28&&!inM)break;const w=pd(x).getDay(),sch=inM&&w>0&&w<6&&!isBreak(x);if(sch)n++;
+    cells+=`<button class="cd${inM?'':' om'}${sch?' sd':''}${inM&&isBreak(x)?' bk':''}${x===d?' sel':''}${x===today()?' td':''}" data-mdset="${x}" aria-label="${fmt(x)}">${pd(x).getDate()}</button>`}
+  return `<div class="card"><h3>${pd(first).toLocaleDateString(undefined,{month:'long'})} <span class="mut" style="font-weight:400;font-size:14px">${n} school days</span></h3><div class="mcal">${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div>`}
+async function printDay(k,d){const L=tasks(k,d);if(!L.length){toast(K[k].n+' has nothing planned that day.');return}
+  const body=`<h1>${h(K[k].n)} Adams</h1><p class="sub">${fmt(d,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>${L.map(t=>`<div style="margin:12px 0;padding-left:10px;border-left:5px solid ${sc(t.subject,k)};page-break-inside:avoid"><div style="font-size:17px">&#9744; <b>${h(t.title)}</b> <span style="color:#555">(${h(subj(t.subject||''))})</span></div>${(t.steps||[]).length?`<ol style="margin:4px 0 0">${t.steps.map(x=>`<li>${h(x)}</li>`).join('')}</ol>`:''}${t.notes?`<div style="color:#444">${h(t.notes)}</div>`:''}</div>`).join('')}`;
+  const fname=`${K[k].n} day sheet ${d}.html`;let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(!dl){toast('Downloads are not available in this view.');return}
+  try{await dl.save({filename:fname,data:printDoc(fname,body)});toast('Downloaded. Open it and press Print.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not download ('+(e&&e.code||'error')+').')}}
+
+// ---------- grading ----------
+function gradeQueue(){const lo=addD(today(),-45),out=[];Object.values(S.days).forEach(x=>{if(!GIRLS.includes(x.kid)||isTray(x.date)||x.date<lo||x.date>(md||today()))return;(x.tasks||[]).forEach(t=>{if(t.gradable&&!t.graded)out.push({...t,kid:x.kid,date:x.date})})});return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:GIRLS.indexOf(a.kid)-GIRLS.indexOf(b.kid))}
+// ---------- grade by photo ----------
+async function shrink(file){try{const bmp=await createImageBitmap(file);const sc0=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc0);c.height=Math.round(bmp.height*sc0);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}catch(e){return file}}
+function pgScore(){const L=(PG.res&&PG.res.items)||[];const c=L.filter(x=>x.mark!=='skip');return {right:c.filter(x=>x.mark==='right').reduce((a,x)=>a+(+x.pts||1),0),max:c.reduce((a,x)=>a+(+x.pts||1),0)}}
+function photoHtml(){if(window.SITE)return `<div class="card sec"><h2 style="margin-bottom:4px">Paste results from Claude</h2><p class="mut" style="margin:0 0 8px">Send photos of her work to Claude in your homeschool chat. Claude marks each problem and ends with a results block. Paste it here to save the grade, add missed problems to Needs focus, and run your rules.</p><textarea id="pasteRes" style="min-height:90px" placeholder="Paste the results block here"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="pasteGo">Save results</button></div></div>`;const P=PG,g=K[P.k];
+  let html=`<div class="card sec" id="pgCard"><h2 style="margin-bottom:4px">Grade by photo</h2><p class="mut" style="margin:0 0 10px">Snap or upload pictures of her work. Claude reads each answer, marks it, and you check every mark before anything is saved.</p>
+  <div class="row" style="gap:6px;margin-bottom:10px">${GIRLS.map(x=>pill(x,P.k===x,`data-pgk="${x}"`)).join('')}</div>
+  <div class="form"><label>Subject<select data-pgf="subject">${SUBJ.map(x=>`<option ${P.subject===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Assignment or test<input data-pgf="title" value="${h(P.title)}" placeholder="Epsilon Lesson 26"></label><label>Type<select data-pgf="type">${['Daily work','Quiz','Test'].map(x=>`<option ${P.type===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Date<input type="date" data-pgf="date" value="${h(P.date||today())}"></label>
+  <label style="grid-column:1/-1">Her work (one photo per page)<input type="file" id="pgFiles" accept="image/*" multiple></label>
+  ${P.files.length?`<div style="grid-column:1/-1" class="row">${P.files.map((f,i)=>`<span class="pill on" style="--kc:${g.c}">Page ${i+1} <button class="sm" style="min-height:24px;padding:0 6px;background:transparent;border:0;color:inherit;font-size:16px" data-pgrm="f|${i}" aria-label="Remove page ${i+1}">&times;</button></span>`).join('')}</div>`:''}
+  <label style="grid-column:1/-1">Answer key photos (optional)<input type="file" id="pgKeys" accept="image/*" multiple></label>
+  ${P.keys.length?`<div style="grid-column:1/-1" class="row">${P.keys.map((f,i)=>`<span class="pill">Key ${i+1} <button class="sm" style="min-height:24px;padding:0 6px;background:transparent;border:0;color:inherit;font-size:16px" data-pgrm="k|${i}" aria-label="Remove key ${i+1}">&times;</button></span>`).join('')}</div>`:''}
+  <label style="grid-column:1/-1">Answer key as text (optional)<textarea data-pgf="key" placeholder="1. 24  2. 7/8  3. b ...">${h(P.key)}</textarea></label></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-pggo="1" ${P.busy?'disabled':''}>${P.busy?'Reading her work...':'Grade it'}</button>${P.files.length||P.res?'<button data-pgclear="1">Start over</button>':''}</div>
+  <p class="mut" style="font-size:13px;margin:8px 0 0">With no key, Claude works each problem itself. A key makes it more reliable, especially for written answers. Photos are only used for grading and are not stored.</p>
+  ${P.err?`<p class="brk">${h(P.err)}</p>`:''}`;
+  if(P.res){const R=P.res,sc2=pgScore();const pct=sc2.max?sc2.right/sc2.max*100:0;
+    html+=`<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Check the marks</h3><b style="font-size:20px">${sc2.right} / ${sc2.max} · ${letter(pct)} ${pct.toFixed(1)}%</b></div>${R.summary?`<p>${h(R.summary)}</p>`:''}
+    <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Problem</th><th>Her answer</th><th>Correct answer</th><th>Points</th><th>Mark</th></tr></thead><tbody>${R.items.map((x,i)=>`<tr${x.mark==='wrong'?' style="background:rgba(155,47,47,.08)"':''}><td>${h(x.n)}</td><td>${h(x.question||'')}${x.note?`<div class="mut" style="font-size:13px">${h(x.note)}</div>`:''}${x.unsure?'<div class="brk" style="font-size:13px">Claude was unsure. Look at this one.</div>':''}</td><td>${h(x.student||'')}</td><td>${h(x.correct||'')}</td><td><input data-pgpts="${i}" value="${h(String(x.pts??1))}" inputmode="decimal" style="width:64px"></td><td><div class="sgm">${[['right','Right'],['wrong','Wrong'],['skip','Skip']].map(([v,l])=>`<button data-pgm="${i}|${v}" aria-pressed="${x.mark===v}">${l}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>
+    <div class="form" style="margin-top:10px"><label style="grid-column:1/-1">Note on the grade<input data-pgf="note" value="${h(P.note??R.summary??'')}"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center;grid-column:1/-1"><input type="checkbox" id="pgFocus" ${P.focus?'checked':''} style="width:22px;min-height:0">Add the missed items to ${g.n}'s Needs focus list</label></div>
+    <div class="row" style="margin-top:10px"><button class="pri" data-pgsave="1">Save ${sc2.right} / ${sc2.max} to the gradebook</button></div></div>`}
+  return html+'</div>'}
+async function pgRun(){const P=PG;if(!P.files.length){toast('Add a photo of her work first.');return}
+  let sm=null;try{sm=await claude.use('sample')}catch(e){}if(!sm){P.err='Photo grading is not available in this view.';render(true);return}
+  try{const lim=await sm.limits();if(!lim.images){P.err='Photo reading is not available right now.';render(true);return}}catch(e){}
+  P.busy=true;P.err='';render(true);
+  const nf=P.files.length,nk=P.keys.length;
+  const prompt=`You are helping a homeschool mother grade her daughter's ${P.subject} work${P.title?`: "${P.title}"`:''}. ${K[P.k].n} is in ${({afton:'7th',chloe:'6th',hazel:'5th'})[P.k]} grade${P.subject==='Math'?' (math is taught at her lesson level, not grade level)':''}.
+The first ${nf} image(s) are photos of HER WORK.${nk?` The last ${nk} image(s) are the ANSWER KEY.`:''}${P.key.trim()?`
+Answer key text from Mom:
+${P.key.trim()}`:''}
+${nk||P.key.trim()?'Grade against the answer key.':'There is no answer key: work each problem yourself carefully, step by step, before marking it.'}
+Go through every numbered problem or question on her pages in order. For each, read her final answer exactly as written. Accept equivalent forms (2/4 = 1/2, 0.5) unless the problem asks for a specific form such as lowest terms. For written answers, mark right if the meaning is correct. If handwriting is unreadable, or you are not certain, set unsure to true and give your best mark.
+Reply with JSON only, no other text:
+{"title":"assignment name if visible on the page, else empty","items":[{"n":"1","question":"short version of the problem","student":"her answer","correct":"the correct answer","right":true,"unsure":false,"note":"one short sentence on the mistake, only if wrong"}],"summary":"one or two plain sentences for Mom: what she did well and what to review","focus":[{"front":"a practice question based on a missed item","back":"its answer"}]}`;
+  try{const imgs=[...P.files,...P.keys];const v=await sm.json(prompt,{images:imgs,modelTier:'complex'});
+    if(!v||!Array.isArray(v.items)||!v.items.length)throw {message:'Claude could not find any answers on those photos. Try clearer, closer photos.'};
+    P.res={summary:String(v.summary||''),focus:Array.isArray(v.focus)?v.focus.slice(0,20):[],items:v.items.map(x=>({n:String(x.n??''),question:String(x.question||''),student:String(x.student||''),correct:String(x.correct||''),note:String(x.note||''),unsure:!!x.unsure,pts:1,mark:x.right?'right':'wrong'}))};
+    if(!P.title&&v.title)P.title=String(v.title);P.note=undefined;
+  }catch(e){P.err=e&&e.code==='not_granted'?'Photo grading was not allowed. Press Grade it again to allow it.':e&&e.code==='rate_limited'?'Too many requests right now. Wait a minute and try again.':(e&&e.message)||'Could not read the photos.'}
+  P.busy=false;render(true);const c=$('#pgCard');if(c&&P.res)c.scrollIntoView({block:'start'})}
+function pasteResults(){const raw=$('#pasteRes').value;const m=raw.match(/\{[\s\S]*\}/);let v;try{v=JSON.parse(m[0])}catch(e){toast('That does not look like a results block. Copy the whole block from Claude.');return}
+  const k=String(v.kid||'').toLowerCase();if(!GIRLS.includes(k)||!v.title||!(+v.max>0)){toast('The results block is missing the girl, title or total.');return}
+  const items=Array.isArray(v.items)?v.items.map(x=>({n:String(x.n??''),student:String(x.student??''),correct:String(x.correct??''),mark:x.mark==='wrong'||x.right===false?'wrong':x.mark==='skip'?'skip':'right',question:String(x.question??'')})):[];
+  const g={kid:k,subject:subj(v.subject||'Math'),title:String(v.title),type:['Daily work','Quiz','Test'].includes(v.type)?v.type:'Daily work',score:+v.score,max:+v.max,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:today(),practice:false,note:String(v.note||''),byPhoto:true,items};
+  g.attempt=1+gradeRows(k).filter(x=>subj(x.subject)===subj(g.subject)&&String(x.title).trim().toLowerCase()===g.title.trim().toLowerCase()).length;const id=uid();S.grades[id]=g;save('grades/'+id,g);
+  const missed=items.filter(x=>x.mark==='wrong');if(missed.length&&!/spelling\s*(test|quiz)/i.test(g.title)){const[fid,doc]=focusDocFor(k,g.subject);const src=Array.isArray(v.focus)&&v.focus.length?v.focus:missed.map(x=>({front:x.question||('Problem '+x.n),back:x.correct}));S.focus[fid]={...doc,items:(doc.items||[]).concat(src.map(x=>({id:uid(),front:String(x.front||''),back:String(x.back||''),hint:'From '+g.title,src:baseTitle(g.title),added:today()})))};save('focus/'+fid,S.focus[fid])}
+  runRules(g,missed);$('#pasteRes').value='';toast(`Saved ${g.title} for ${K[k].n}: ${g.score} / ${g.max}.`);render(true)}
+function pgSave(){const P=PG,sc2=pgScore(),title=(P.title||'').trim();if(!title){toast('Give the assignment a name first.');return}if(!sc2.max){toast('Nothing is marked to count.');return}
+  const g={kid:P.k,subject:P.subject,title,type:P.type,score:sc2.right,max:sc2.max,date:P.date||today(),practice:false,note:P.note??P.res.summary??'',byPhoto:true,items:P.res.items.map(x=>({n:x.n,student:x.student,correct:x.correct,mark:x.mark}))};
+  g.attempt=1+gradeRows(P.k).filter(x=>subj(x.subject)===subj(g.subject)&&String(x.title).trim().toLowerCase()===title.toLowerCase()).length;const id=uid();S.grades[id]=g;save('grades/'+id,g);
+  if(P.ref){const{k,d,id:tid}=P.ref;setTasks(k,d,tasks(k,d).map(x=>x.id===tid?{...x,graded:true}:x))}
+  if(P.focus){const missed=P.res.items.filter(x=>x.mark==='wrong');if(missed.length){const key=subj(P.subject).toLowerCase().replace(/[^a-z]/g,'');let fid=Object.keys(S.focus).find(i=>S.focus[i].kid===P.k&&subj(S.focus[i].subject)===subj(P.subject)&&S.focus[i].kind!=='spelling');
+    const doc=fid?S.focus[fid]:{kid:P.k,subject:subj(P.subject),title:subj(P.subject),items:[]};fid=fid||P.k+'_'+key;
+    const add=(P.res.focus.length?P.res.focus:missed.map(x=>({front:x.question||('Problem '+x.n),back:x.correct}))).map(x=>({id:uid(),front:String(x.front||''),back:String(x.back||''),hint:'From '+title,src:baseTitle(title),added:today()}));
+    S.focus[fid]={...doc,items:(doc.items||[]).concat(add)};save('focus/'+fid,S.focus[fid])}}
+  runRules(g,P.res.items.filter(x=>x.mark==='wrong'));toast(`Saved ${title}: ${sc2.right} / ${sc2.max}.`);PG={...PG,title:'',key:'',files:[],keys:[],res:null,ref:null,err:'',note:undefined};render(true)}
+function gradingHtml(){const d=md,[f,t,name]=TERMS()[term];
+  const alerts=[];GIRLS.forEach(k=>{const A=avgs(k,f,t);for(const s in A)if(A[s].pct<80)alerts.push({k,s,p:A[s].pct})});
+  let html=photoHtml()+`<div class="card sec"><h2 style="margin-bottom:4px">Grade alerts <span class="mut" style="font-weight:400;font-size:15px">below 80%</span></h2>${alerts.length?alerts.map(a=>`<div class="trow"><span class="dot" style="background:${K[a.k].c};margin-top:8px"></span><div class="tb">${K[a.k].n} · ${h(a.s)}</div><b>${letter(a.p)} ${a.p.toFixed(1)}%</b></div>`).join(''):`<p class="mut"><i>Everyone is at 80% or above in every graded subject for ${name}.</i></p>`}</div>`;
+  const todayL=[];GIRLS.forEach(k=>tasks(k,d).forEach(x=>{if(x.gradable)todayL.push({...x,kid:k,date:d})}));
+  const earlier=gradeQueue().filter(x=>x.date<d);
+  const row=(x,old)=>`<div class="trow${x.graded?' done':''}${old?' od':''}"><input type="checkbox" data-chk="${x.kid}|${h(x.date)}|${h(x.id)}" ${x.graded?'checked':''} aria-label="Checked: ${h(x.title)}"><div class="tb"><div>${sq(x.subject,x.kid)}${h(x.title)}</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px">${pill(x.kid,false)}${old?`<b class="brk">Due ${fmt(x.date)}</b>`:''}${x.done?'<b style="color:var(--ok)">Turned in</b>':'<span class="mut">Not turned in yet</span>'}${x.graded?'<b style="color:var(--ok)">&#10003; Checked</b>':`<button class="sm" data-grade="${x.kid}|${h(x.date)}|${h(x.id)}">Enter grade</button><button class="sm" data-pgfrom="${x.kid}|${h(x.date)}|${h(x.id)}">Grade by photo</button>`}</div></div></div>`;
+  html+=`<div class="card sec"><h2 style="margin-bottom:4px">Turning in ${d===today()?'today':'on '+fmt(d)}</h2><p class="mut" style="margin:0 0 8px">${todayL.filter(x=>!x.graded).length} of ${todayL.length} left to check${earlier.length?` · ${earlier.length} from earlier days`:''}</p>${todayL.map(x=>row(x,false)).join('')||'<p class="mut">No graded work planned for this day.</p>'}
+  ${earlier.length?`<div class="row" style="margin:16px 0 4px"><h3 class="brk" style="margin:0">Not checked from earlier days (${earlier.length})</h3><button class="sm" id="chkAll">Mark all as checked</button></div>${earlier.map(x=>row(x,true)).join('')}`:''}<p class="mut" style="margin-top:12px">Check one off once you've looked it over. Enter grade opens the gradebook below with the assignment filled in and checks it off when you save. Earlier items stay here in red until you check them (looks back 45 days).</p></div>`;
+  // semester check
+  const sub={};GIRLS.forEach(k=>Object.values(S.days).forEach(x=>{if(x.kid!==k||isTray(x.date)||x.date<f||x.date>t||x.date>today())return;(x.tasks||[]).forEach(y=>{if(!y.gradable)return;const s=subj(y.subject);sub[s]=sub[s]||{};const c=(sub[s][k]=sub[s][k]||{n:0,left:0});c.n++;if(!y.graded)c.left++})}));
+  const ss=Object.keys(sub).sort();
+  html+=`<div class="card sec"><h2 style="margin-bottom:4px">Semester check <span class="mut" style="font-weight:400;font-size:15px">graded work not checked yet, ${name}</span></h2>${ss.length?`<div class="scroll"><table><thead><tr><th>Subject</th>${GIRLS.map(k=>`<th>${K[k].n}</th>`).join('')}</tr></thead><tbody>${ss.map(s=>`<tr><td>${chip(s)}</td>${GIRLS.map(k=>{const c=sub[s][k];return `<td>${!c?'<span class="mut">none</span>':c.left?`<b>${c.left} left</b>`:'done'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mut">No graded work planned on the dashboard yet this term.</p>'}<p class="mut">Counts graded assignments planned on the dashboard up to today. Before report cards, also pull science quiz scores from the Journey site.</p></div>`;
+  html+=`<h2 class="sec" id="gbook">Gradebook</h2>`+momGrades();
+  return html}
+
+// ---------- friday check ----------
+function fridayHtml(){const m=monday(md),fri=addD(m,4),tk=trayOf(m);
+  let html=`<p class="mut">Week of ${fmt(m,{month:'long',day:'numeric'})}. Use the date arrows to look at another week.</p><div class="grid">`;
+  GIRLS.forEach(k=>{const days=[0,1,2,3,4].map(i=>addD(m,i));const all=days.flatMap(d=>tasks(k,d).map(t=>({...t,date:d})));const dn=all.filter(t=>t.done).length;
+    const by={};all.forEach(t=>{const s=subj(t.subject);(by[s]=by[s]||{n:0,d:0}).n++;if(t.done)by[s].d++});
+    const un=all.filter(t=>!t.done&&!t.fixed&&!isFixed(t)),tray=tasks(k,tk);
+    const logged=days.filter(d=>COUNTS[(att(k).days||{})[d]]).length;
+    const gw=gradeRows(k).filter(g=>g.date>=m&&g.date<=fri).length,fc=focusDocs(k).reduce((n,d)=>n+(d.items||[]).filter(x=>!x.mastered).length,0);
+    html+=`<div class="card" style="border-top:5px solid ${K[k].c}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${K[k].n}</h3><b>${all.length?Math.round(dn/all.length*100):0}%</b></div><div class="bar"><i style="width:${all.length?dn/all.length*100:0}%;background:${K[k].c}"></i></div><p class="mut" style="margin:0 0 8px">${dn} of ${all.length} tasks done · ${logged} of 5 days logged · ${gw} grade${gw===1?'':'s'} entered · ${fc} needs-focus items</p>
+    ${Object.keys(by).sort().map(s=>`<div class="row" style="gap:8px;font-size:14px">${sq(s,k)}<span style="flex:1">${h(s)}</span><span class="mut">${by[s].d} of ${by[s].n}</span></div>`).join('')}
+    <div class="row" style="justify-content:space-between;margin:12px 0 4px"><h4 style="margin:0">${un.length+tray.length?`Not finished (${un.length+tray.length})`:'Everything movable is done'}</h4>${un.length?`<button class="sm" data-alldone="${k}|wk">Select all as done</button>`:''}</div>${subjBtns(k,'wk',un)}${un.map(t=>`<div class="trow od"><input type="checkbox" data-tog="${k}|${h(t.date)}|${h(t.id)}" aria-label="Done: ${h(t.title)}"><div class="tb">${sq(t.subject,k)}${h(t.title)} <span class="mut" style="font-size:13px">${fmt(t.date,{weekday:'short'})}</span></div></div>`).join('')}${tray.map(t=>`<div class="trow od"><span></span><div class="tb">${sq(t.subject,k)}${h(t.title)} <span class="mut" style="font-size:13px">never placed on a day</span></div></div>`).join('')}
+    ${un.length+tray.length?`<button class="sm" style="margin-top:8px" data-carry="${k}">Move unfinished to next week's menu</button>`:''}</div>`});
+  return html+'</div>'}
+function carryOver(k){const m=monday(md),nx=trayOf(addD(m,7)),moved=[];
+  [0,1,2,3,4].forEach(i=>{const d=addD(m,i),L=tasks(k,d),keep=L.filter(t=>t.done||t.fixed||isFixed(t));L.filter(t=>!(t.done||t.fixed||isFixed(t))).forEach(t=>moved.push(t));if(keep.length!==L.length)setTasks(k,d,keep)});
+  const tr=tasks(k,trayOf(m));if(tr.length){moved.push(...tr);setTasks(k,trayOf(m),[])}
+  setTasks(k,nx,tasks(k,nx).concat(moved.map(t=>{const c={...t,carried:true};delete c.planDate;return c})));toast(`Moved ${moved.length} to next week's menu.`)}
+function momGrades(){
+  const [f,t,name]=TERMS()[term];const A={};GIRLS.forEach(k=>A[k]=avgs(k,f,t));
+  const subs=[...new Set(GIRLS.flatMap(k=>Object.keys(A[k])))].sort();
+  let html=termSel()+`<div class="card"><h2>${name} at a glance</h2><div class="scroll"><table><thead><tr><th>Subject</th>${GIRLS.map(k=>`<th><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</th>`).join('')}</tr></thead><tbody>${subs.map(sb=>`<tr><td>${chip(sb)}</td>${GIRLS.map(k=>{const a=A[k][sb];return `<td>${a?`<b>${letter(a.pct)}</b> ${a.pct.toFixed(1)}%`:'<span class="mut">none</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  html+=`<div class="seg sec" role="group">${GIRLS.map(k=>`<button data-gkid="${k}" aria-pressed="${gk===k}"><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</button>`).join('')}</div>`;
+  return html+gradesHtml(gk,true);
+}
+function subjectsHtml(){return colorRows('mom')}
+function subjectsHtmlOld(){
+  const all=GIRLS.flatMap(k=>courses(k).map(c=>({...c,k})));
+  return `<p class="mut">Pick a color for each subject and keep notes on it. The colors show on every task, grade and course plan.</p><div class="grid">${Object.keys(COL).map(n=>{const d=subSet()[n]||{};const used=all.filter(c=>subj(c.subject)===n);return `<div class="card" style="border-left:6px solid ${colOf(n)}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${h(n)}</h3><input type="color" data-scol="${h(n)}" value="${h(colOf(n))}" aria-label="${h(n)} color" style="width:52px;padding:2px"></div>${used.length?`<div class="mut" style="margin:6px 0">${used.map(c=>`${K[c.k].n}: ${h(c.curriculum||'')}`).join('<br>')}</div>`:''}<label class="mut">Details<textarea data-sdet="${h(n)}" placeholder="Curriculum notes, supplies, goals">${h(d.details||'')}</textarea></label></div>`}).join('')}</div>`;
+}
+function yearCal(ro){const td=today(),END=Y().end;let planned=0;for(let d=Y().start;d<=END;d=addD(d,1)){const w=pd(d).getDay();if(w&&w<6&&!isBreak(d))planned++}
+  const sofar=Math.max(...GIRLS.map(k=>attendance(k,Y().start,'2099-12-31')));let html=`<div class="card"><h2 style="margin-bottom:12px">${Y().label} calendar <span class="mut" style="font-weight:400;font-size:15px">${sofar} school days so far, ${planned} on the calendar through ${fmt(END,{month:'short',day:'numeric'})}</span></h2><div class="ycal">`;
+  for(let i=0;i<10;i++){const first=ymd(new Date(+Y().start.slice(0,4),+Y().start.slice(5,7)-1+i,1)),m=pd(first).getMonth(),start=addD(first,-pd(first).getDay());let cells='',n=0;
+    for(let j=0;j<42;j++){const x=addD(start,j),inM=pd(x).getMonth()===m;if(j%7===0&&j>=28&&!inM)break;const w=pd(x).getDay(),sch=inM&&w>0&&w<6&&!isBreak(x)&&x>=Y().start&&x<=END;if(sch)n++;cells+=inM?`<button class="cd${sch?' sd':''}${isBreak(x)?' bk':''}${x===td?' sel':''}" data-mdset="${x}" aria-label="${fmt(x)}">${pd(x).getDate()}</button>`:'<span></span>'}
+    html+=`<div><h3 style="margin:0 0 6px">${pd(first).toLocaleDateString(undefined,{month:'long',year:'numeric'})} · ${n}</h3><div class="mcal">${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div>`}
+  html+=`</div><p class="mut">Shaded days are school days. Red dates are breaks. Click a day to open it on the Today tab.</p></div>`;
+  if(ro)return html+`<div class="card sec"><h2>Dates and breaks</h2>${evs().map(e=>`<div class="ev"><b class="${e.kind==='break'?'brk':''}">${fmt(e.date,{month:'short',day:'numeric'})}${e.end&&e.end!==e.date?' to '+fmt(e.end,{month:'short',day:'numeric'}):''}</b><span>${h(e.title)}</span></div>`).join('')}</div>`;
+  html+=`<div class="card sec"><h2>Dates and breaks</h2>${evs().map(evLi).join('')}<div class="form" style="margin-top:12px"><label>Date<input type="date" id="eD"></label><label>Through<input type="date" id="eE"></label><label>What<input id="eT"></label><label>Kind<select id="eK"><option value="event">Event</option><option value="break">Break (no school)</option><option value="test">Test</option></select></label><button class="pri" id="eAdd">Add date</button></div></div>`;
+  return html}
+function nyDefaults(){const a=+Y().label.slice(0,4)+1;const aug=new Date(a,7,1);while(aug.getDay()!==1)aug.setDate(aug.getDate()+1);return {label:nextLabel(),start:ymd(aug),end:(a+1)+'-05-14',s1end:a+'-12-31'}}
+function nyPanel(){if(!nyOpen)return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="mut" style="margin:0">When the year ends, this moves every girl's ${nextLabel()} column into place.</p><button class="pri" data-ny="open">Start a new school year</button></div>`;
+  const d=nyDefaults();const rows=GIRLS.map(k=>{const cs=courses(k);const set=cs.filter(c=>(c.next||'').trim()),keep=cs.filter(c=>!(c.next||'').trim());
+    return `<div style="margin-bottom:10px"><b><i class="dot" style="background:${K[k].c}"></i> ${K[k].n}</b><ul style="margin:6px 0 0;padding-left:20px">${set.map(c=>`<li>${h(c.subject)}: ${h(c.curriculum||'none')} &rarr; <b>${h((c.next||'').trim().split('\n')[0])}</b></li>`).join('')}${keep.length?`<li class="mut">Keeps this year's curriculum (nothing entered for next year): ${keep.map(c=>h(c.subject)).join(', ')}</li>`:''}</ul></div>`}).join('');
+  return `<div class="card" style="border:2px solid var(--ink);margin-bottom:14px"><h3 style="margin-top:0">Start the ${h(d.label)} school year</h3><div class="row" style="gap:12px;flex-wrap:wrap"><label class="mut">School year<input id="nyL" value="${h(d.label)}"></label><label class="mut">First day<input id="nyS" type="date" value="${d.start}"></label><label class="mut">Semester 1 ends<input id="nyM" type="date" value="${d.s1end}"></label><label class="mut">Last day<input id="nyE" type="date" value="${d.end}"></label></div><h4>What will load</h4>${rows}${(()=>{const B=Object.values(S.shelf).filter(x=>x.status==='buy');return B.length?`<h4>Still to buy (from your shelf)</h4><ul>${B.map(x=>`<li>${h(x.title)}${x.cost?' · $'+h(x.cost):''}</li>`).join('')}</ul>`:''})()}<p class="mut">This year's curriculum and plan notes are saved to each course's history, the next-year column becomes this year, and grades, report cards and attendance start fresh from the first day. Nothing is deleted: ${h(Y().label)} grades and report cards stay under the old dates. Take a backup first.</p><div class="row"><button class="pri" data-ny="go">Load ${h(d.label)} curriculum</button><button data-ny="close">Cancel</button></div></div>`}
+function startYear(){const L=$('#nyL').value.trim(),st=$('#nyS').value,en=$('#nyE').value,m=$('#nyM').value;
+  if(!/^\d{4}-\d{2}$/.test(L)||!st||!en||!m||!(st<m&&m<en)){toast('Check the year (like 2027-28) and the dates.');return}
+  const old=Y();let n=0;
+  Object.values(S.courses).forEach(c=>{const nx=(c.next||'').trim();const hist={...(c.history||{}),[old.label]:{curriculum:c.curriculum||'',plan:c.plan||''}};let u={...c,history:hist};
+    if(nx){const lines=nx.split('\n');u={...u,curriculum:lines[0].trim(),plan:lines.slice(1).join('\n').trim(),next:''};n++}
+    S.courses[c.id]=u;save('courses/'+c.id,u)});
+  const y={label:L,start:st,end:en,s1end:m,past:[...((S.settings.year||{}).past||[]),{label:old.label,start:old.start,end:old.end,s1end:old.s1end}]};
+  S.settings.year=y;save('settings/year',y);term='s1';nyOpen=false;render(true);toast(`${L} started. ${n} courses loaded.`)}
+function courseTable(){const k=cpk,cs=courses(k);
+  return nyPanel()+`<div class="card"><h2 style="margin-bottom:10px">Course plans</h2><div class="row" style="gap:6px;margin-bottom:12px">${GIRLS.map(x=>pill(x,cpk===x,`data-cpk="${x}"`)).join('')}</div><div class="scroll"><table class="stack"><thead><tr><th>Subject</th><th>${Y().label}</th><th>Plan and notes</th><th>${nextLabel()}</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${chip(c.subject,k)}</td><td><input data-cf="${h(c.id)}|curriculum" value="${h(c.curriculum||'')}" aria-label="${h(c.subject)} this year"></td><td style="min-width:240px"><textarea data-cf="${h(c.id)}|plan" aria-label="${h(c.subject)} plan">${h(c.plan||'')}</textarea></td><td><textarea data-cf="${h(c.id)}|next" style="min-height:60px" aria-label="${h(c.subject)} next year">${h(c.next||'')}</textarea></td></tr>`).join('')}</tbody></table></div><p class="mut">Changes save as you leave each box. Add or remove courses on ${K[k].n}'s Course plans tab.</p></div>`}
+function reportsMom(){return `<div class="row" style="gap:6px;margin-bottom:12px">${GIRLS.map(x=>pill(x,rpk===x,`data-rpk="${x}"`)).join('')}</div>`+reportHtml(rpk)}
+async function downloadReport(k){const r=reportText(k,term);const body=`<h1>${h(K[k].n)} Adams</h1><p class="sub">Report card · ${h(r.name)} · ${yrText()} · Adams Homeschool</p><p><b>Days attended:</b> ${r.att}</p><table><tr><th>Subject</th><th>Curriculum</th><th>Grade</th><th>Comments</th></tr>${r.rows.map(x=>`<tr><td><b>${h(x.s)}</b></td><td>${h(x.cur)}</td><td>${h(x.g)}</td><td>${h(x.cm)}</td></tr>`).join('')}</table><p class="tip" style="margin-top:14px">Scale: A 90 to 100, B 80 to 89, C 70 to 79, D 60 to 69, F below 60. Tests 50%, quizzes 30%, daily work 20%.</p><p style="margin-top:40px">Teacher: ______________________________ Date: ______________</p>`;
+  const fname=`${K[k].n} report card ${r.name}.html`;let dl=null;try{dl=await claude.use('downloads')}catch(e){}if(!dl){toast('Downloads are not available in this view.');return}
+  try{await dl.save({filename:fname,data:printDoc(fname,body)});toast('Downloaded. Open it and press Print.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not download.')}}
+function backupCard(){const b=S.meta.backup,age=b?(Date.now()-new Date(b.at))/864e5:99;
+  return `<div class="card"${age>7?' style="border-color:var(--brk)"':''}><h3>Backup to Google Drive</h3><p class="mut" style="margin:0 0 8px">${b?`Last backup ${h(new Date(b.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}${age>7?' <b class="brk">(over a week ago)</b>':''}${safeUrl(b.url)?` · <a href="${h(b.url)}" target="_blank" rel="noopener">open it</a>`:''}`:'<b class="brk">No backup yet.</b>'}</p><p class="mut" style="margin:0 0 10px;font-size:13px">Saves a readable Google Doc and a complete data file of everything here.</p><button class="pri" id="bk">Back up now</button><p class="mut" id="bkMsg" style="font-size:13px"></p></div>`}
+function calHtml(){const td=today();let html='';
+  // calendar + links
+  const up=evs().filter(e=>(e.end||e.date)>=td);
+  html+=`<div>`;
+  const links=Object.entries(S.links).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order||0)-(b.order||0));
+  html+=`<div class="card"><h2>Quick links</h2><div class="tiles">${links.map(l=>{const u=safeUrl(l.url);return `<div class="tile">${u?`<a href="${h(u)}" target="_blank" rel="noopener"><b>${h(l.label)}</b></a>`:`<b>${h(l.label)}</b>`}${l.note?`<div class="mut" style="font-size:13px">${h(l.note)}</div>`:''}<button class="sm" data-dl="${h(l.id)}" aria-label="Remove ${h(l.label)}" style="position:absolute;top:6px;right:6px;min-height:28px;padding:0 8px">×</button></div>`}).join('')||'<p class="mut">No links yet.</p>'}</div><div class="form" style="margin-top:12px"><label>Name<input id="lN"></label><label>Note<input id="lO" placeholder="This year, Google Sheet"></label><label>Web address<input id="lU" placeholder="https://"></label><button class="pri" id="lAdd">Add link</button></div></div>`;
+  html+=`<div class="sec">${backupCard()}</div>`;
+  html+=window.SITE?`<div class="card sec"><h3 style="margin-top:0">Bring in data</h3><p class="mut" style="margin:0 0 8px">Pick a dashboard data file (the .json from a backup or from the Claude dashboard). Items with the same name are replaced; nothing else is deleted.</p><input type="file" id="impFile" accept=".json,application/json"><p id="impMsg" class="mut" style="margin:8px 0 0"></p></div>`:`<div class="card sec"><h3 style="margin-top:0">Move to the website</h3><p class="mut" style="margin:0 0 8px">Download everything in one file, then import it on the website.</p><button class="pri" id="expAll">Download everything</button></div>`;
+  html+='</div>';
+  return html;
+}
+function evLi(e){return `<div class="ev"><b class="${e.kind==='break'?'brk':''}">${fmt(e.date,{month:'short',day:'numeric'})}${e.end&&e.end!==e.date?' to '+fmt(e.end,{month:'short',day:'numeric'}):''}</b><span style="flex:1">${h(e.title)}${e.kind==='break'?' <span class="chip">no school</span>':''}</span><button class="sm" data-de="${h(e.id)}" aria-label="Remove ${h(e.title)}">×</button></div>`}
+
+function trayHtml(k){const tk=trayOf(week),T=tasks(k,tk);
+  return `<div class="col tray" data-day="${tk}" style="--kc:${K[k].c};margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>Assigned this week</b><span class="mut">${T.length?T.length+' to place':''}</span></div><p class="mut" style="margin:4px 0 8px">${T.length?'Drag each assignment onto the day you want to do it, or press Auto-fill days to use Mom\'s plan. Drag back here to take it off a day.':'Nothing waiting. Plan this week fills this menu, or drag a task here to take it off its day.'}</p><div class="traygrid">${T.map(t=>card(k,tk,{...t,title:t.title+(t.planDate?' ('+fmt(t.planDate,{weekday:'short'})+')':'')})).join('')}</div><div class="acts"><button class="sm" data-add="${k}|${tk}">Add to this week's menu</button></div></div>`}
+
+// ================= keep lessons in order =================
+function ordOf(k,t){if(!t||!t.qid)return null;const Q=Qs(k);for(const q in Q){const i=Q[q].findIndex(x=>x.id===t.qid);if(i>=0)return {q,i}}return null}
+function orderBlock(k,t,to){const o=ordOf(k,t);if(!o||isTray(to))return null;const m=monday(to);
+  for(let j=0;j<5;j++){const d=addD(m,j);for(const x of tasks(k,d)){if(x.id===t.id)continue;const p=ordOf(k,x);if(!p||p.q!==o.q)continue;
+    if(p.i<o.i&&d>to)return `${t.title} comes after ${x.title}, which is on ${fmt(d,{weekday:'long'})}. Move that one first.`;
+    if(p.i>o.i&&d<to)return `${t.title} has to come before ${x.title}, which is on ${fmt(d,{weekday:'long'})}.`}}return null}
+// ================= sick day / day off: slide lessons =================
+function nextSchoolDay(k,d){let x=addD(d,1);while(true){const w=pd(x).getDay();const ty=(att(k).days||{})[x];if(w&&w<6&&!isBreak(x)&&ty!=='sick'&&ty!=='off')return x;x=addD(x,1)}}
+function slideFrom(k,d){const fri=addD(monday(d),4);const first=tasks(k,d).filter(t=>!isFixed(t)&&!t.done).length;const subs=new Set(tasks(k,d).filter(t=>!isFixed(t)&&!t.done).map(t=>subj(t.subject)));let moved=0,spill=0;
+  const days={};for(let x=d;x<=fri;x=addD(x,1))days[x]=tasks(k,x).slice();const nm=trayOf(addD(monday(d),7));let tray=tasks(k,nm).slice();
+  subs.forEach(n=>{const chain=[];Object.keys(days).sort().forEach(x=>days[x].forEach(t=>{if(!isFixed(t)&&!t.done&&subj(t.subject)===n)chain.push({t,from:x})}));
+    chain.slice().reverse().forEach(({t,from})=>{days[from]=days[from].filter(y=>y.id!==t.id);const to=nextSchoolDay(k,from);moved++;
+      if(to>fri){tray.push({...t,planDate:null,slid:true});spill++}else{days[to]=[t,...days[to]]}})});
+  Object.keys(days).forEach(x=>{const L=x===d?days[x]:stackDay(days[x],k);setTasks(k,x,L)});if(spill)setTasks(k,nm,tray);return {moved:first,spill}}
+function dayOff(k,d,type){const A=att(k);const doc={...A,days:{...(A.days||{}),[d]:type}};S.attendance[k]=doc;save('attendance/'+k,doc);
+  const r=slideFrom(k,d);const fx=tasks(k,d).filter(t=>isFixed(t)&&!t.done).length;if(fx)setTasks(k,d,tasks(k,d).map(t=>isFixed(t)&&!t.done?{...t,skipAsk:true}:t));return {...r,fx}}
+function offCard(d){const w=pd(d).getDay();if(!w||w===6)return '';
+  return `<div class="card sec"><h3 style="margin-top:0">Sick day or day off</h3><p class="mut" style="margin:0 0 8px">For ${fmt(d,{weekday:'long',month:'short',day:'numeric'})}. Her lessons slide forward a school day in each subject and stay in order. Anything pushed past Friday goes to next week's menu. Daily items wait for your OK before they are skipped.</p><div class="row" style="gap:6px;margin-bottom:8px">${GIRLS.map(k=>`<button class="pill${ofk.has(k)?' on':''}" style="--kc:${K[k].c}" data-ofk="${k}" aria-pressed="${ofk.has(k)}">${K[k].n}</button>`).join('')}</div><div class="row"><select id="ofT"><option value="sick" ${ofType==='sick'?'selected':''}>Sick</option><option value="off" ${ofType==='off'?'selected':''}>Day off or Mom's work day</option></select><button class="pri" data-ofgo="${d}">Mark and slide lessons</button></div></div>`}
+function skipCard(){const L=[];Object.values(S.days).forEach(x=>{if(GIRLS.includes(x.kid))(x.tasks||[]).forEach(t=>{if(t.skipAsk)L.push({k:x.kid,d:x.date,t})})});if(!L.length)return '';const by={};L.forEach(x=>{const key=x.k+'|'+x.d;(by[key]=by[key]||[]).push(x.t)});
+  return `<div class="card sec" style="border-left:6px solid #c99a2e"><h3 style="margin-top:0">Skip these daily items?</h3>${Object.keys(by).sort().map(key=>{const[k,d]=key.split('|');return `<div class="trow"><span class="dot" style="background:${K[k].c};margin-top:8px"></span><div class="tb"><b>${K[k].n}, ${fmt(d,{weekday:'short',month:'short',day:'numeric'})}</b><div class="mut" style="font-size:13px">${by[key].map(t=>h(t.title)).join(' · ')}</div><div class="row" style="gap:6px;margin-top:6px"><button class="sm pri" data-skipok="${key}">Skip them</button><button class="sm" data-skipno="${key}">She'll still do them</button></div></div></div>`}).join('')}</div>`}
+// ================= rules =================
+const RULES=()=>({low:true,lowCut:70,mastery:true,masteryCut:90,spell:true,...(S.settings.rules||{})});
+const baseTitle=t=>String(t||'').replace(/^corrections?:\s*/i,'').trim().toLowerCase();
+const curWeek=()=>{const t=today(),w=pd(t).getDay();return (w===0||w===6)?addD(monday(t),7):monday(t)};
+function focusDocFor(k,subject){let fid=Object.keys(S.focus).find(i=>S.focus[i].kid===k&&subj(S.focus[i].subject)===subj(subject)&&S.focus[i].kind!=='spelling');const doc=fid?S.focus[fid]:{kid:k,subject:subj(subject),title:subj(subject),items:[]};return [fid||k+'_'+subj(subject).toLowerCase().replace(/[^a-z]/g,''),doc]}
+function runRules(g,missed){const R=RULES(),k=g.kid,pct=g.max?g.score/g.max*100:0,bt=baseTitle(g.title),msg=[];
+  if(g.practice)return;
+  if(R.low&&pct<R.lowCut&&!/spelling\s*(test|quiz)/i.test(g.title)){const wk=curWeek(),tk=trayOf(wk),ct='Corrections: '+String(g.title).replace(/^corrections?:\s*/i,'');
+    const exists=[tk,0,1,2,3,4].some(x=>tasks(k,typeof x==='number'?addD(wk,x):x).some(t=>t.title===ct&&!t.done));
+    if(!exists){setTasks(k,tk,tasks(k,tk).concat({id:uid(),title:ct,subject:g.subject,steps:['Look over each problem you missed.','Redo each one neatly on a fresh page. Show your work.','Turn it in to Mom to grade.'],gradable:true,done:false,notes:'',auto:'low',upd:{at:new Date().toISOString(),note:'Added because this one needs another try.',seen:false}}));msg.push('corrections added to her menu')}
+    if(!missed||!missed.length){const[fid,doc]=focusDocFor(k,g.subject);if(!(doc.items||[]).some(x=>x.src===bt&&!x.mastered)){S.focus[fid]={...doc,items:(doc.items||[]).concat({id:uid(),front:'Review: '+g.title,back:'Go over what you missed with Mom.',src:bt,added:today()})};save('focus/'+fid,S.focus[fid])}}}
+  if(R.mastery&&pct>=R.masteryCut){let n=0;Object.keys(S.focus).forEach(fid=>{const d=S.focus[fid];if(d.kid!==k||d.kind==='spelling'||subj(d.subject)!==subj(g.subject))return;let ch=false;const it=(d.items||[]).map(x=>{if(!x.mastered&&x.src&&x.src===bt){ch=true;n++;return {...x,mastered:true,masteredAt:today()}}return x});if(ch){S.focus[fid]={...d,items:it};save('focus/'+fid,S.focus[fid])}});if(n)msg.push(`${n} Needs focus item${n>1?'s':''} marked mastered`)}
+  if(R.spell&&/spelling\s*(test|quiz)/i.test(g.title)){const r=spellAdvance(k,(missed||[]).map(x=>x.correct||x.student).filter(Boolean));if(r)msg.push(r)}
+  if(msg.length)setTimeout(()=>toast('Rules: '+msg.join('; ')+'.'),400)}
+function rulesHtml(){const R=RULES();const row=(key,label,extra='')=>`<div class="trow"><input type="checkbox" data-rule="${key}" ${R[key]?'checked':''} aria-label="${h(label)}"><div class="tb">${label}${extra}</div></div>`;
+  return `<div class="card"><h2>Rules</h2><p class="mut">These run on their own whenever a grade is saved, by hand or by photo.</p>
+  ${row('low','<b>Low grade:</b> a score under the cutoff adds a "Corrections" assignment to her menu for this week and puts the work on her Needs focus list.',`<div class="row" style="margin-top:4px"><label class="mut">Cutoff <input type="number" data-rulen="lowCut" value="${R.lowCut}" style="width:80px">%</label></div>`)}
+  ${row('mastery','<b>Mastery clears Needs focus:</b> when corrections or a retake of the same assignment score at or above the mark, the Needs focus items from that assignment are marked mastered. They move to her mastered list, so you keep the record.',`<div class="row" style="margin-top:4px"><label class="mut">Mastery mark <input type="number" data-rulen="masteryCut" value="${R.masteryCut}" style="width:80px">%</label></div>`)}
+  ${row('spell','<b>Spelling:</b> saving a grade titled "Spelling test" finishes her current list, carries missed words onto the next list, and starts it. If no next list is ready, you get a to-do to make one.')}
+  </div>`}
+// ================= spelling lists =================
+const spellOf=k=>S.spell[k]||{kid:k,lists:[]};
+function saveSpell(k,doc){S.spell[k]=doc;save('spell/'+k,doc)}
+function parseWords(txt){return txt.split('\n').map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:]+):\s*(.*)$/);return m?{w:m[1].trim(),s:m[2].trim()}:{w:x,s:''}})}
+function syncSpellFocus(k){const L=spellOf(k).lists.find(x=>x.status==='current');let fid=Object.keys(S.focus).find(i=>S.focus[i].kid===k&&S.focus[i].kind==='spelling');const doc=fid?S.focus[fid]:{kid:k,subject:'Language',kind:'spelling',title:'Spelling words',items:[]};fid=fid||k+'_spelling';
+  const keep=(doc.items||[]).map(x=>x.mastered||!L||L.words.some(w=>w.w.toLowerCase()===String(x.front).toLowerCase())?x:{...x,mastered:true,masteredAt:today()});
+  const add=L?L.words.filter(w=>!keep.some(x=>!x.mastered&&String(x.front).toLowerCase()===w.w.toLowerCase())).map(w=>({id:uid(),front:w.w,back:w.s||'',hint:w.carry?'Missed last time':'',added:today()})):[];
+  S.focus[fid]={...doc,items:keep.concat(add)};save('focus/'+fid,S.focus[fid])}
+function spellAdvance(k,missed){const doc=spellOf(k);const L=doc.lists.slice();const ci=L.findIndex(x=>x.status==='current');if(ci<0)return null;
+  L[ci]={...L[ci],status:'done',doneAt:today(),missed};const ni=L.findIndex(x=>x.status==='next');
+  if(ni<0){saveSpell(k,{...doc,lists:L});const t={id:uid(),title:`Make the next spelling list for ${K[k].n}`,subject:'Teacher tasks',done:false,notes:missed.length?'Missed words to carry over: '+missed.join(', '):'',steps:[]};setTasks('mom',today(),tasks('mom',today()).concat(t));syncSpellFocus(k);return `${K[k].n}'s list is finished; no next list yet, so a to-do was added for you`}
+  const carry=missed.filter(w=>!L[ni].words.some(x=>x.w.toLowerCase()===w.toLowerCase())).map(w=>{const o=L[ci].words.find(x=>x.w.toLowerCase()===w.toLowerCase());return {w,s:o?o.s:'',carry:true}});
+  L[ni]={...L[ni],status:'current',startedAt:today(),words:carry.concat(L[ni].words)};saveSpell(k,{...doc,lists:L});syncSpellFocus(k);return `${K[k].n} moved to "${L[ni].name}"${carry.length?` with ${carry.length} missed word${carry.length>1?'s':''} carried over`:''}`}
+function spellHtml(){const k=spk,doc=spellOf(k),cur=doc.lists.find(x=>x.status==='current'),nx=doc.lists.filter(x=>x.status==='next'),dn=doc.lists.filter(x=>x.status==='done').reverse();
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Spelling lists</h2><div class="row" style="gap:6px">${GIRLS.map(x=>pill(x,spk===x,`data-spk="${x}"`)).join('')}</div></div><p class="mut" style="margin:6px 0 0">Her current list feeds her Needs focus spelling cards. Give the test here and the next list starts on its own.</p></div>`;
+  if(cur){html+=`<div class="card" style="margin-top:12px;border-left:6px solid ${K[k].c}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Now: ${h(cur.name)} <span class="mut" style="font-weight:400">${cur.words.length} words</span></h3>${spTest?'':`<button class="pri" data-sptest="1">Give the test</button>`}</div>`;
+    if(spTest)html+=`<p class="mut">Tick each word she missed, then save.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px">${cur.words.map((w,i)=>`<label class="trow" style="margin:0"><input type="checkbox" class="spmiss" value="${i}" style="width:20px;min-height:0">${h(w.w)}${w.carry?' <span class="mut">(carried)</span>':''}</label>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" data-spsave="1">Save test grade</button><button data-spcancel="1">Cancel</button></div>`;
+    else html+=`<ol style="columns:2;margin:10px 0 0">${cur.words.map(w=>`<li><b>${h(w.w)}</b>${w.carry?' <span class="mut">(carried over)</span>':''}${w.s?`<div class="mut" style="font-size:13px">${h(w.s)}</div>`:''}</li>`).join('')}</ol>`;
+    html+='</div>'}else html+=`<p class="mut" style="margin-top:12px">No current list for ${K[k].n}. Add one below.</p>`;
+  html+=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Up next</h3>${nx.length?nx.map(l=>`<div class="trow"><div class="tb"><b>${h(l.name)}</b> <span class="mut">${l.words.length} words: ${h(l.words.slice(0,8).map(w=>w.w).join(', '))}${l.words.length>8?'...':''}</span></div><button class="sm" data-spdel="${h(l.id)}">Remove</button></div>`).join(''):'<p class="mut">Nothing queued.</p>'}
+  <div class="form" style="grid-template-columns:1fr;margin-top:10px"><label>List name<input id="spN" placeholder="List 5: Marine biology words"></label><label>Words, one per line (add a sentence after a colon if you like)<textarea id="spW" style="min-height:140px" placeholder="ferocious: The ferocious lion roared."></textarea></label></div><div class="row" style="margin-top:8px"><button class="pri" data-spadd="1">Add list</button><button data-spai="1">Have Claude draft a list</button></div><p class="mut" style="font-size:13px">Claude drafts from her missed words and this week's lessons. You can edit it before adding.</p></div>`;
+  if(dn.length)html+=`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Finished</h3>${dn.map(l=>`<div class="trow"><div class="tb"><b>${h(l.name)}</b> <span class="mut">${fmt(l.doneAt,{month:'short',day:'numeric'})} · missed ${l.missed&&l.missed.length?h(l.missed.join(', ')):'none'}</span></div></div>`).join('')}</div>`;
+  return html}
+async function spellAI(){const k=spk;let sm=null;try{sm=await claude.use('sample')}catch(e){}if(!sm){toast('Claude is not available in this view.');return}
+  const doc=spellOf(k),miss=[...new Set(doc.lists.flatMap(l=>l.missed||[]))].slice(-15),used=doc.lists.flatMap(l=>l.words.map(w=>w.w));const wk=curWeek();const L=[trayOf(wk),0,1,2,3,4].flatMap(x=>tasks(k,typeof x==='number'?addD(wk,x):x)).filter(t=>!isFixed(t)).map(t=>t.title).slice(0,20);
+  toast('Drafting a list...');
+  try{const v=await sm.json(`Draft a spelling list of 20 words for ${K[k].n}, a ${({afton:'7th',chloe:'6th',hazel:'5th'})[k]} grader in a conservative Christian classical homeschool. Draw words from her lessons this week: ${L.join('; ')}. Mix in common words at her level that are often misspelled. Do not repeat these words she already had: ${used.join(', ')}. ${miss.length?'Her recently missed words (do not include, they carry over on their own): '+miss.join(', ')+'.':''} For each, write one short, wholesome sentence. Reply with JSON only: {"name":"short list name","words":[{"w":"word","s":"sentence"}]}`,{modelTier:'default'});
+    if(!v||!Array.isArray(v.words))throw 0;$('#spN').value=String(v.name||'');$('#spW').value=v.words.map(x=>`${x.w}: ${x.s||''}`).join('\n');toast('Draft ready. Edit it, then press Add list.')}catch(e){toast(e&&e.code==='not_granted'?'Allow Claude to help, then try again.':'Could not draft a list. Try again.')}}
+// ================= questions on tasks =================
+function openQs(){const L=[];Object.values(S.days).forEach(x=>{if(GIRLS.includes(x.kid))(x.tasks||[]).forEach(t=>(t.qa||[]).forEach(q=>{if(!q.a)L.push({k:x.kid,d:x.date,t,q})}))});return L.sort((a,b)=>a.q.at<b.q.at?-1:1)}
+function qCard(){const L=openQs();if(!L.length)return '';
+  return `<div class="card sec" style="border-left:6px solid #2d82b5"><h2 style="margin:0 0 6px">Questions from the girls</h2>${L.map(({k,d,t,q})=>{const key=`${k}|${d}|${t.id}|${q.id}`;return `<div class="trow"><span class="dot" style="background:${K[k].c};margin-top:8px"></span><div class="tb"><div><b>${K[k].n}</b> on <b>${h(t.title)}</b> <span class="mut">(${isTray(d)?'in her menu':fmt(d,{weekday:'short'})})</span></div><p style="margin:4px 0;white-space:pre-wrap">${h(q.q)}</p><textarea data-qans="${h(key)}" placeholder="Type your answer">${h(qAns[key]||'')}</textarea><div class="row" style="gap:6px;margin-top:6px"><button class="sm pri" data-qsend="${h(key)}">Send answer</button><button class="sm" data-qperson="${h(key)}">We talked in person</button></div></div></div>`}).join('')}</div>`}
+function qUpdate(k,d,tid,qid,fn){setTasks(k,d,tasks(k,d).map(t=>t.id===tid?{...t,qa:(t.qa||[]).map(q=>q.id===qid?fn(q):q)}:t))}
+// ================= supply list =================
+const supOf=m=>S.supplies[m]||{week:m,items:[]};
+function saveSup(m,doc){S.supplies[m]=doc;save('supplies/'+m,doc)}
+const SGROUPS=['Print','Gather','Buy','Borrow or library'];
+function suppliesHtml(){const m=week,doc=supOf(m),left=doc.items.filter(x=>!x.done).length;
+  let html=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Supply list</h2><div class="row" style="gap:6px"><button class="sm" data-supnav="-1" aria-label="Previous week">‹</button><b>Week of ${fmt(m,{month:'short',day:'numeric'})}</b><button class="sm" data-supnav="1" aria-label="Next week">›</button></div></div><p class="mut" style="margin:6px 0 10px">Like a grocery list from a meal plan: Claude reads all three girls' plans for the week and lists what to print, gather, buy or borrow.</p><div class="row"><button class="pri" data-supai="1">Build from this week's plans</button>${left?`<button data-suptodo="1">Add the ${left} left to my to-dos</button>`:''}</div></div>`;
+  html+=`<div class="grid" style="margin-top:12px">${SGROUPS.map(g=>{const L=doc.items.filter(x=>x.group===g);return `<div class="card"><h3 style="margin-top:0">${g}</h3>${L.map(x=>`<div class="trow${x.done?' done':''}"><input type="checkbox" data-supck="${h(x.id)}" ${x.done?'checked':''} aria-label="Got it: ${h(x.text)}"><div class="tb">${h(x.text)}${x.who?`<div class="mut" style="font-size:13px">${h(x.who)}</div>`:''}</div><button class="sm" data-supdel="${h(x.id)}" aria-label="Remove">&times;</button></div>`).join('')||'<p class="mut">Nothing here.</p>'}</div>`}).join('')}</div>
+  <div class="card" style="margin-top:12px"><div class="row"><input id="supT" placeholder="Add an item" style="flex:1;min-width:200px"><select id="supG">${SGROUPS.map(g=>`<option>${g}</option>`).join('')}</select><button class="pri" data-supadd="1">Add</button></div></div>`;
+  return html}
+async function supAI(){const m=week;let sm=null;try{sm=await claude.use('sample')}catch(e){}if(!sm){toast('Claude is not available in this view.');return}
+  const plan=GIRLS.map(k=>`${K[k].n}:\n`+[trayOf(m),0,1,2,3,4].flatMap(x=>tasks(k,typeof x==='number'?addD(m,x):x)).filter(t=>!isFixed(t)||/cook|bak/i.test(t.title)).map(t=>`- ${t.title}${(t.steps||[]).length?': '+t.steps.join(' / '):''}`).join('\n')).join('\n\n');
+  toast('Reading the week...');
+  try{const v=await sm.json(`A homeschool mother needs a supply list for the week of ${m}. Read her three daughters' assignments below and list only concrete things to get ready: pages to print (tests, worksheets, maps), materials to gather (lab supplies, art supplies, DVDs, books already owned), things to buy, and things to borrow from the library. Do not list routine items like pencils or the main textbooks unless a step names them. Combine items the girls share. Use short item names.\n\n${plan}\n\nReply with JSON only: {"items":[{"text":"item","group":"Print|Gather|Buy|Borrow or library","who":"which girl(s) and which lesson"}]}`,{modelTier:'default'});
+    if(!v||!Array.isArray(v.items))throw 0;const doc=supOf(m);const keep=doc.items.filter(x=>!x.auto||x.done);
+    const add=v.items.filter(x=>x&&x.text).map(x=>({id:uid(),text:String(x.text),group:SGROUPS.includes(x.group)?x.group:'Gather',who:String(x.who||''),done:false,auto:true})).filter(x=>!keep.some(y=>y.text.toLowerCase()===x.text.toLowerCase()));
+    saveSup(m,{...doc,items:keep.concat(add)});render(true);toast(`${add.length} items listed.`)}catch(e){toast(e&&e.code==='not_granted'?'Allow Claude to help, then try again.':'Could not build the list. Try again.')}}
+// ================= week templates =================
+function tplHtml(){const m=week,T=Object.entries(S.templates).map(([id,v])=>({id,...v}));
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Week templates</h2><div class="row" style="gap:6px"><button class="sm" data-tplnav="-1" aria-label="Previous week">‹</button><b>Week of ${fmt(m,{month:'short',day:'numeric'})}</b><button class="sm" data-tplnav="1" aria-label="Next week">›</button></div></div><p class="mut" style="margin:6px 0 10px">Save the extras you set up for a week (co-op, test days, light days, outings, your own to-dos) and drop them onto another week in one tap. Lessons still come from Plan this week.</p><div class="row"><input id="tplN" placeholder="Name, like Co-op week or Test week" style="flex:1;min-width:220px"><button class="pri" data-tplsave="1">Save this week as a template</button></div></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Saved templates</h3>${T.length?T.map(t=>`<div class="trow"><div class="tb"><b>${h(t.name)}</b><div class="mut" style="font-size:13px">${t.count} item${t.count===1?'':'s'}${t.types?' · '+t.types+' day settings':''} · from week of ${fmt(t.from,{month:'short',day:'numeric'})}</div></div><button class="sm pri" data-tplapply="${h(t.id)}">Add to week of ${fmt(m,{month:'short',day:'numeric'})}</button><button class="sm" data-tpldel="${h(t.id)}">Delete</button></div>`).join(''):'<p class="mut">None yet.</p>'}</div>`}
+function tplSave(){const m=week,name=$('#tplN').value.trim();if(!name){toast('Name the template.');return}const data={};let count=0,types=0;
+  [...GIRLS,'mom'].forEach(k=>{const items=[];[trayOf(m),0,1,2,3,4,5,6].forEach(x=>{const d=typeof x==='number'?addD(m,x):x;tasks(k,d).forEach(t=>{if(t.planned||t.qid||t.auto)return;items.push({at:typeof x==='number'?x:'tray',title:t.title,subject:t.subject,steps:t.steps||[],gradable:!!t.gradable,notes:t.notes||'',time:t.time||''});count++})});
+    const ty={};if(k!=='mom')for(let i=0;i<5;i++){const v=(att(k).days||{})[addD(m,i)];if(v==='light'||v==='trip'){ty[i]=v;types++}}data[k]={items,types:ty}});
+  if(!count&&!types){toast('Nothing extra on this week to save. Add the co-op day, outings or to-dos first.');return}
+  const id=uid();S.templates[id]={name,from:m,data,count,types};save('templates/'+id,S.templates[id]);$('#tplN').value='';render(true);toast('Template saved.')}
+function tplApply(id){const T=S.templates[id],m=week;let n=0;
+  Object.keys(T.data).forEach(k=>{const D=T.data[k];D.items.forEach(x=>{const d=x.at==='tray'?trayOf(m):addD(m,x.at);setTasks(k,d,tasks(k,d).concat({id:uid(),title:x.title,subject:x.subject,steps:x.steps,gradable:x.gradable,notes:x.notes,time:x.time,done:false}));n++});
+    const ty=D.types||{};if(Object.keys(ty).length){const A=att(k);const days={...(A.days||{})};for(const i in ty)days[addD(m,+i)]=ty[i];S.attendance[k]={...A,days};save('attendance/'+k,S.attendance[k])}});
+  toast(`Added ${n} item${n===1?'':'s'} from ${T.name}.`);render(true)}
+// ================= curriculum shelf =================
+const SHST=[['using','Using now'],['next','Next up'],['own','On the shelf'],['buy','Need to buy'],['done','Finished or pass down']];
+function shelfHtml(){const L=Object.entries(S.shelf).map(([id,v])=>({id,...v})).filter(x=>shF==='all'||x.status===shF).sort((a,b)=>SHST.findIndex(s=>s[0]===a.status)-SHST.findIndex(s=>s[0]===b.status)||String(a.subject).localeCompare(b.subject)||String(a.title).localeCompare(b.title));
+  const cost=Object.values(S.shelf).filter(x=>x.status==='buy').reduce((a,x)=>a+(parseFloat(x.cost)||0),0);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Curriculum shelf</h2><button data-shfill="1">Fill in from course plans</button></div><p class="mut" style="margin:6px 0 10px">What you own, what each girl uses now and next, and what to buy. Like a pantry for school.${cost?` Need to buy: about $${cost.toFixed(2)}.`:''}</p><div class="sgm" role="group">${[['all','All'],...SHST].map(([v,l])=>`<button data-shf="${v}" aria-pressed="${shF===v}">${l}</button>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px"><div class="scroll"><table class="stack"><thead><tr><th>Book or material</th><th>Subject</th><th>Who</th><th>Status</th><th>Cost</th><th>Notes</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><input data-shed="${h(x.id)}|title" value="${h(x.title)}"></td><td><select data-shed="${h(x.id)}|subject">${SUBJ.map(z=>`<option ${x.subject===z?'selected':''}>${z}</option>`).join('')}</select></td><td>${[...GIRLS,'all'].map(k=>`<label style="white-space:nowrap;margin-right:6px"><input type="checkbox" data-shkid="${h(x.id)}|${k}" ${(x.kids||[]).includes(k)?'checked':''} style="width:18px;min-height:0"> ${k==='all'?'Family':K[k].n}</label>`).join('')}</td><td><select data-shed="${h(x.id)}|status">${SHST.map(([v,l])=>`<option value="${v}" ${x.status===v?'selected':''}>${l}</option>`).join('')}</select></td><td><input data-shed="${h(x.id)}|cost" value="${h(x.cost||'')}" inputmode="decimal" style="width:80px"></td><td><textarea data-shed="${h(x.id)}|notes" style="min-height:40px">${h(x.notes||'')}</textarea></td><td><button class="sm" data-shdel="${h(x.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<p class="mut">Nothing here yet.</p>'}
+  <div class="row" style="margin-top:10px"><input id="shT" placeholder="Add a book or material" style="flex:1;min-width:200px"><select id="shS">${SUBJ.map(z=>`<option>${z}</option>`).join('')}</select><select id="shSt">${SHST.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><button class="pri" data-shadd="1">Add</button></div></div>`}
+function shelfFill(){let n=0;const find=t=>Object.keys(S.shelf).find(i=>String(S.shelf[i].title).trim().toLowerCase()===t.trim().toLowerCase());
+  const put=(title,subject,k,status)=>{if(!title)return;const id=find(title);if(id){const x=S.shelf[id];if(!(x.kids||[]).includes(k)){S.shelf[id]={...x,kids:[...(x.kids||[]),k]};save('shelf/'+id,S.shelf[id])}return}const nid=uid();S.shelf[nid]={title,subject:subj(subject),kids:[k],status,notes:'',cost:''};save('shelf/'+nid,S.shelf[nid]);n++};
+  Object.values(S.courses).forEach(c=>{put((c.curriculum||'').trim(),c.subject,c.kid,'using');const nx=(c.next||'').trim().split('\n')[0];if(nx)put(nx,c.subject,c.kid,'next')});render(true);toast(n?`Added ${n} item${n===1?'':'s'}. Mark what you own and what you need to buy.`:'Everything from the course plans is already on the shelf.')}
+// ================= weekly snapshots =================
+const VERSES=[['Colossians 3:23','Whatever you do, work heartily, as for the Lord and not for men.'],['Proverbs 16:3','Commit your work to the LORD, and your plans will be established.'],['Galatians 6:9','And let us not grow weary of doing good, for in due season we will reap, if we do not give up.'],['Philippians 4:13','I can do all things through him who strengthens me.'],['Proverbs 3:5','Trust in the LORD with all your heart, and do not lean on your own understanding.'],['Psalm 90:12','So teach us to number our days that we may get a heart of wisdom.'],['1 Corinthians 10:31','So, whether you eat or drink, or whatever you do, do all to the glory of God.']];
+function weekFacts(k,m){const days=[0,1,2,3,4].map(i=>addD(m,i));const all=days.flatMap(d=>tasks(k,d).map(t=>({...t,d})));const done=all.filter(t=>t.done),left=all.filter(t=>!t.done&&!t.skipAsk);
+  const gr=gradeRows(k).filter(g=>g.date>=m&&g.date<=addD(m,6)&&!g.practice&&g.max>0);const fAdd=[],fMast=[];focusDocs(k).forEach(d=>(d.items||[]).forEach(x=>{if(x.added>=m&&x.added<=addD(m,6))fAdd.push(x);if(x.masteredAt&&x.masteredAt>=m&&x.masteredAt<=addD(m,6))fMast.push(x)}));
+  const qs=all.flatMap(t=>t.qa||[]);return {all,done,left,tray:tasks(k,trayOf(m)),gr,fAdd,fMast,qs}}
+function aheadFacts(k,m){const days=[0,1,2,3,4].map(i=>addD(m,i));const all=[trayOf(m),...days].flatMap(d=>tasks(k,d).map(t=>({...t,d})));
+  const tests=all.filter(t=>/\b(test|quiz|exam)\b/i.test(t.title)&&!/review|spelling, 10/i.test(t.title));const evts=evs().filter(e=>(e.end||e.date)>=m&&e.date<=addD(m,4));const offs=days.filter(d=>['sick','off','light','trip'].includes((att(k).days||{})[d]));
+  const sp=(spellOf(k).lists||[]).find(x=>x.status==='current');const nf=focusDocs(k).reduce((a,d)=>a+(d.items||[]).filter(x=>!x.mastered).length,0);return {all,tests,evts,offs,sp,nf,plan:planOf(k,m)}}
+function snapMom(k,m){const P=addD(m,-7),f=weekFacts(k,P),a=aheadFacts(k,m),dg=S.digests[k+'_'+m];const avg=f.gr.length?f.gr.reduce((s,g)=>s+g.score/g.max*100,0)/f.gr.length:null;
+  return `<div class="card" style="border-top:6px solid ${K[k].c}"><h3 style="margin-top:0">${K[k].n}</h3>${dg&&dg.mom?`<p style="white-space:pre-wrap">${h(dg.mom)}</p>`:''}
+  <h4 style="margin:8px 0 4px">Week of ${fmt(P,{month:'short',day:'numeric'})}</h4><ul style="margin:0;padding-left:18px"><li>Finished <b>${f.done.length}</b> of ${f.all.length} assigned${f.tray.length?`; ${f.tray.length} never placed`:''}</li>
+  ${f.left.length?`<li>Not finished: ${h(f.left.slice(0,6).map(t=>t.title).join('; '))}${f.left.length>6?` and ${f.left.length-6} more`:''}</li>`:''}
+  <li>Grades: ${f.gr.length?f.gr.map(g=>`${h(g.title)} ${Math.round(g.score/g.max*100)}%`).join('; ')+` (average ${avg.toFixed(0)}%, ${letter(avg)})`:'none entered'}</li>
+  <li>Needs focus: ${f.fAdd.length} added, ${f.fMast.length} mastered</li>${f.qs.length?`<li>Questions she asked: ${f.qs.length}</li>`:''}</ul>
+  <h4 style="margin:10px 0 4px">Week ahead</h4><ul style="margin:0;padding-left:18px"><li>${a.all.length} items assigned · plan ${({draft:'not sent yet',sent:'waiting for your OK',approved:'approved',returned:'sent back'})[a.plan.status]}</li>${a.tests.length?`<li>Tests and quizzes: ${h(a.tests.map(t=>t.title).join('; '))}</li>`:''}${a.evts.length?`<li>On the calendar: ${h(a.evts.map(e=>e.title).join('; '))}</li>`:''}${a.offs.length?`<li>Off or light: ${a.offs.map(d=>fmt(d,{weekday:'short'})).join(', ')}</li>`:''}${a.sp?`<li>Spelling: ${h(a.sp.name)}</li>`:''}<li>Needs focus items open: ${a.nf}</li></ul></div>`}
+function snapMomAll(){const t=today(),w=pd(t).getDay(),m=(w===0||w===6)?addD(monday(t),7):monday(t);
+  return `<div class="card"><h2 style="margin:0">Weekly snapshots</h2><p class="mut" style="margin:6px 0 0">Last week's results and the week ahead, for the week of ${fmt(m,{month:'short',day:'numeric'})}. These refresh every Saturday evening, and the girls get their own simpler version on their pages.</p></div><div class="grid" style="margin-top:12px">${GIRLS.map(k=>snapMom(k,m)).join('')}</div>`}
+function girlPrompts(k,m){const a=aheadFacts(k,m),P=addD(m,-7),f=weekFacts(k,P),out=[];
+  if(a.tests.length){const t=a.tests[0];out.push(`${t.title.replace(/\s*\(.*$/,'')} is coming${isTray(t.d)?' this week':' on '+fmt(t.d,{weekday:'long'})}. Review a little each day before it.`)}
+  if(f.left.length)out.push(`Start Monday by finishing ${f.left[0].title.replace(/\s*\(.*$/,'')}.`);
+  if(a.sp)out.push(`Practice your spelling words a few minutes every day.`);
+  if(a.nf)out.push(`Pick ${k==='hazel'?'2':'3'} cards from Needs focus and practice them this week.`);
+  out.push(`Plan your week, then send it to Mom by Monday morning.`);
+  return out.slice(0,k==='hazel'?3:4)}
+function girlSnap(k){const t=today(),w=pd(t).getDay();if(!(w===6||w===0||w===1))return '';const m=w===1?monday(t):addD(monday(t),7);const P=addD(m,-7),f=weekFacts(k,P),dg=S.digests[k+'_'+m];const v=VERSES[Math.floor(pd(m)/6048e5)%VERSES.length];
+  const prompts=dg&&Array.isArray(dg.girlPrompts)&&dg.girlPrompts.length?dg.girlPrompts:girlPrompts(k,m);
+  return `<div class="card" style="margin-bottom:12px;border-left:6px solid ${K[k].c}"><h3 style="margin:0 0 4px">My week ahead</h3>${dg&&dg.girl?`<p style="margin:0 0 6px">${h(dg.girl)}</p>`:f.done.length?`<p style="margin:0 0 6px">Last week you finished <b>${f.done.length}</b> things. Well done.</p>`:''}<b>Things to focus on:</b><ol style="margin:4px 0 8px">${prompts.map(p=>`<li>${h(p)}</li>`).join('')}</ol><p class="mut" style="margin:0">"${h(v[1])}" ${v[0]} (ESV)</p></div>`}
+
+// ---------- girl's work view (cards, day/week/month, list/calendar) ----------
+const tkey=t=>subj(t.subject)+'|'+String(t.title).trim().toLowerCase();
+function sharedWith(k,d,t){const key=tkey(t);const o=GIRLS.filter(x=>x!==k&&tasks(x,d).some(y=>tkey(y)===key));if(TEACH.has(subj(t.subject))&&!/^Spelling/i.test(t.title))o.push('mom');return o}
+const isVid=t=>/lecture|DVD|video/i.test(t.title+' '+(t.steps||[]).join(' '));
+function keep(k,d,t){if(t.done&&!wshow)return false;if(wf==='all')return true;const o=sharedWith(k,d,t).filter(x=>x!=='mom');return wf==='me'?!o.length:!!o.length}
+function card(k,d,t,cls=''){const fx=isFixed(t),c=sc(t.subject,k),lt=lum(c)>0.6,sh=sharedWith(k,d,t);
+  return `<div class="task tcard${t.done?' done':''}${cls}"${fx?'':` data-drag="${h(k)}|${h(d)}|${h(t.id)}"`} style="background:${c};color:${lt?'#1a1712':'#fff'}"><div class="tc1">${fx?'':'<span class="grip" aria-hidden="true">⋮⋮</span>'}<input type="checkbox" class="circ" data-tog="${h(k)}|${h(d)}|${h(t.id)}" ${t.done?'checked':''} aria-label="Done: ${h(t.title)}"><button class="tt" data-ed="${h(k)}|${h(d)}|${h(t.id)}">${t.time?`<b>${h(fmtTime(t.time))}</b> `:''}${h(t.title)}</button></div><div class="tc2">${isVid(t)?'<span class="vid">&#9654; Video</span>':''}${t.gradable?'<span class="vid" style="background:rgba(255,255,255,.85);color:#222">graded</span>':''}${fx?'<span class="lockt">daily</span>':''}${t.upd?`<span class="vid" style="background:#fff;color:#222" title="${h(t.upd.note||'')}">${t.upd.seen?'Updated':'&#9733; Updated by Mom'}</span>`:''}<span class="dots">${sh.map(x=>`<i title="${K[x].n}" style="background:${K[x].c}"></i>`).join('')}</span>${(()=>{const q=t.qa||[],op=q.some(x=>!x.a),ans=q.some(x=>x.a&&!x.seen);return ans?'<span class="vid" style="background:#e6f4ea;color:#1d5b2c">Mom answered</span>':op?'<span class="vid" style="background:#fff3cd;color:#6b5200">Asked Mom</span>':''})()}${t.skipAsk?'<span class="vid" style="background:#fff;color:#222">waiting on Mom</span>':''}<button class="arrow" data-ask="${h(k)}|${h(d)}|${h(t.id)}" aria-label="Ask Mom about ${h(t.title)}" title="Ask Mom">?</button><button class="arrow" data-ed="${h(k)}|${h(d)}|${h(t.id)}" aria-label="Open ${h(t.title)}">&rarr;</button></div></div>`}
+function workView(k){const td=today();if(!wd)wd=td;if(!wm)wm=td.slice(0,8)+'01';
+  let range='';if(wv==='week')range=`${fmt(week,{month:'short',day:'numeric'})} to ${fmt(addD(week,4),{month:'short',day:'numeric'})}`;else if(wv==='day')range=fmt(wd,{weekday:'long',month:'short',day:'numeric'});else range=pd(wm).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const sg=(name,opts,cur)=>`<div class="sgm" role="group">${opts.map(([v,l])=>`<button data-${name}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+  let html=`<div class="wbar">${sg('wv',[['day','Day'],['week','Week'],['month','Month']],wv)}${sg('wl',[['list','List'],['cal','Calendar']],wl)}<div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">‹</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">›</button></div><b class="wrange">${range}</b><button class="pri" data-add="${k}|${wv==='day'?wd:(week<=td&&td<=addD(week,4)?td:week)}">+ Add task</button>${sg('wf',[['all','All'],['me','Just me'],['others','With others']],wf)}<button class="sm" data-wshow="1" aria-pressed="${wshow}">${wshow?'Hide completed':'Show completed'}</button></div>`;
+  html+=`${lessonsMissing()?`<p class="tip">Step-by-step lessons for the ${h(Y().label)} curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>`:''}`;
+  if(wv==='week'&&k!=='mom')html+=girlSnap(k)+planBar(k);
+  if(wv==='week'){html+=`<div class="row" style="margin-bottom:10px"><button class="sm" id="fillWk">Plan this week</button><button class="sm" id="autoWk">Auto-fill days</button></div>`+trayHtml(k)}
+  const days=wv==='week'?[0,1,2,3,4].map(i=>addD(week,i)):wv==='day'?[wd]:null;
+  if(days){
+    if(wl==='cal'){html+=`<div class="wcal" style="grid-template-columns:repeat(${days.length},minmax(${days.length>1?190:280}px,1fr))">${days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t)),all=tasks(k,d),dn=all.filter(t=>t.done).length;
+      return `<div class="col wcol${d===td?' today':''}" data-day="${d}" style="--kc:${K[k].c}"><div class="whd"><span>${fmt(d,{weekday:'short'}).toUpperCase()}</span> <b>${pd(d).getDate()}</b><span class="mut" style="margin-inline-start:auto;font-size:13px">${all.length?dn+'/'+all.length:''}</span></div><select data-dt="${k}|${d}" aria-label="Day type" class="dsel">${DAYTYPES.map(([v,l])=>`<option value="${v}" ${(att(k).days||{})[d]===v?'selected':''}>${l}</option>`).join('')}</select>${evs().filter(e=>d>=e.date&&d<=(e.end||e.date)).map(e=>`<p class="mut${e.kind==='break'?' brk':''}" style="margin:4px 0;font-size:13px">${h(e.title)}</p>`).join('')}${L.map((t,i)=>{const pv=L[i-1],nx=L[i+1],s1=pv&&subj(pv.subject)===subj(t.subject),s2=nx&&subj(nx.subject)===subj(t.subject);return card(k,d,t,(s1?' stk-b':'')+(s2?' stk-a':''))}).join('')}${!all.length&&!isBreak(d)&&!['sick','off'].includes((att(k).days||{})[d])?`<button class="sm" data-fill="${k}|${d}" style="margin-top:6px">Plan this day</button>`:''}${all.length&&!L.length?`<p class="mut" style="font-size:13px">${all.length-L.length} hidden${!wshow&&dn?' (completed)':''}</p>`:''}</div>`}).join('')}</div>`}
+    else html+=listView(k,days);
+  }else{ // month
+    const first=wm,st=addD(first,-pd(first).getDay()),m=pd(first).getMonth();
+    if(wl==='list'){const ds=[];for(let d=first;pd(d).getMonth()===m;d=addD(d,1))if(tasks(k,d).length)ds.push(d);html+=listView(k,ds)}
+    else{let cells='';for(let i=0;i<42;i++){const d=addD(st,i),inM=pd(d).getMonth()===m;if(i%7===0&&i>=28&&!inM)break;const L=inM?tasks(k,d).filter(t=>keep(k,d,t)):[];
+      cells+=`<button class="mcell${inM?'':' om'}${d===td?' td':''}${isBreak(d)&&inM?' bk':''}" data-wday="${d}"><b>${pd(d).getDate()}</b>${L.slice(0,4).map(t=>`<span class="mchip" style="background:${sc(t.subject,k)};color:${lum(sc(t.subject,k))>0.6?'#1a1712':'#fff'}">${h(t.title)}</span>`).join('')}${L.length>4?`<span class="mut" style="font-size:12px">+${L.length-4} more</span>`:''}</button>`}
+      html+=`<div class="mgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span class="mut" style="font-size:13px;text-align:center">${x}</span>`).join('')}${cells}</div><p class="mut">Click a day to open it.</p>`}
+  }
+  html+=`<p class="mut" style="margin-top:12px">Drag a card to another day, or up and down to change the order. Daily cards stay put. The dots show who else does that lesson. Tap the arrow to see the steps.</p>`;
+  return html}
+function listView(k,days){let any=false;const out=days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t));if(!L.length)return '';any=true;return `<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 6px">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}</h3>${L.map(t=>`<div class="trow${t.done?' done':''}" style="border-left:5px solid ${sc(t.subject,k)};padding-left:10px"><input type="checkbox" data-tog="${h(k)}|${h(d)}|${h(t.id)}" ${t.done?'checked':''} aria-label="Done: ${h(t.title)}"><div class="tb"><button class="tt" data-ed="${h(k)}|${h(d)}|${h(t.id)}">${h(t.title)}</button><div class="mut" style="font-size:13px">${h(subj(t.subject))}${sharedWith(k,d,t).length?' · with '+sharedWith(k,d,t).map(x=>K[x].n).join(', '):''}</div></div></div>`).join('')}</div>`}).join('');return any?out:'<p class="mut">Nothing to show here.</p>'}
+function weekBoard(k){
+  const td=today(),mom=k==='mom',nd=mom?7:5;let html='';
+  html+=`<div class="row" style="margin-bottom:12px"><button class="sm" data-wk="-7" aria-label="Previous week">‹ Prev</button><b>Week of ${fmt(week,{month:'long',day:'numeric'})}</b><button class="sm" data-wk="7" aria-label="Next week">Next ›</button><button class="sm" data-wk="0">This week</button><button class="sm pri" data-add="${k}|${week<=td&&td<=addD(week,nd-1)?td:week}">Add a task</button>${mom?'':'<button class="sm" id="fillWk">Plan this week</button><button class="sm" id="autoWk">Auto-fill days</button>'}</div>${mom?'':trayHtml(k)}<div class="board" style="${mom?'grid-template-columns:repeat(7,minmax(200px,1fr))':''}">`;
+  for(let i=0;i<nd;i++){const d=addD(week,i);let L=tasks(k,d);const dn=L.filter(t=>t.done).length;if(mom)L=L.slice().sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:1);
+    html+=`<div class="col${d===td?' today':''}" data-day="${d}" style="--kc:${K[k].c}"><div class="row" style="justify-content:space-between"><b>${fmt(d)}</b><span class="mut">${L.length?dn+'/'+L.length:''}</span></div>${mom?'':`<select data-dt="${k}|${d}" aria-label="Day type for ${fmt(d)}" style="min-height:36px;font-size:14px;padding:4px 6px;margin:6px 0">${DAYTYPES.map(([v,l])=>`<option value="${v}" ${(att(k).days||{})[d]===v?'selected':''}>${l}</option>`).join('')}</select>`}${evs().filter(e=>d>=e.date&&d<=(e.end||e.date)).map(e=>`<p class="mut${e.kind==='break'?' brk':''}" style="margin:4px 0">${h(e.title)}</p>`).join('')}${L.map(t=>taskLi(k,d,t,true)).join('')}<div class="acts"><button class="sm" data-add="${k}|${d}">Add</button>${mom||L.some(t=>t.planned)?'':`<button class="sm" data-fill="${k}|${d}">Plan this day</button>`}</div></div>`}
+  html+=`</div><p class="mut">${mom?'Drag a task to another day to move it. Click a task to edit it or set a time. Calendar dates show at the top of each day.':'Drag assignments from the menu onto any day, or between days, and drag up or down to put a day in your own order. Bible, spelling, typing, music, PE/sports, chores, cooking and writing class stay on their days. Click any task to see or change its details. On a phone or tablet, tap a task and pick its day.'}</p>`;
+  return html;
+}
+function gradesHtml(k,noTerm){gk=k;let html='';
+    const [f,t]=TERMS()[term],A=avgs(k,f,t);
+    html+=(noTerm?'':termSel())+`<div class="grid">${Object.keys(A).sort().map(s=>`<div class="card" style="border-top:5px solid ${sc(s,k)}"><div class="mut">${h(s)}</div><div class="lg">${letter(A[s].pct)} <span style="font-size:20px">${A[s].pct.toFixed(1)}%</span></div><div class="mut">${A[s].n} graded item${A[s].n>1?'s':''}</div></div>`).join('')||'<p class="mut">No grades yet this term.</p>'}</div>`;
+    const g=gradeFrom||{};
+    html+=`<div class="card sec momonly"><h3>Add a grade</h3><div class="form"><label>Subject<select id="gS">${SUBJ.map(s=>`<option ${g.subject===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Assignment or test<input id="gT" value="${h(g.title||'')}" placeholder="Epsilon Lesson 9 test"></label><label>Type<select id="gY"><option>Test</option><option>Quiz</option><option>Daily work</option></select></label><label>Score<input id="gP" inputmode="decimal"></label><label>Out of<input id="gM" inputmode="decimal"></label><label>Date<input type="date" id="gD" value="${h(g.date||today())}"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="gX" style="width:22px;min-height:0">Practice only (not counted)</label><label style="grid-column:1/-1">Note<input id="gN"></label><button class="pri" id="gAdd">Save grade</button></div><p class="mut">A retake is saved under the same assignment name. All attempts are averaged together as extra credit. Subject grades weigh tests 50%, quizzes 30% and daily work 20%.</p></div>`;
+    const rows=gradeRows(k);
+    html+=`<div class="sec scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Assignment</th><th>Score</th><th>Percent</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmt(r.date,{month:'short',day:'numeric'})}</td><td>${chip(r.subject,k)}</td><td>${h(r.title)}${r.attempt>1?` <span class="chip">retake ${r.attempt-1}</span>`:''}${r.practice?' <span class="chip">practice</span>':''}${r.note?`<div class="mut">${h(r.note)}</div>`:''}</td><td>${h(r.score)} / ${h(r.max)}</td><td>${r.max>0?(r.score/r.max*100).toFixed(0)+'%':''}</td><td><button class="sm" data-dg="${h(r.id)}">Delete</button></td></tr>`).join('')}</tbody></table>${rows.length?'':'<p class="mut">No grades entered.</p>'}</div>`;
+    return html;
+}
+// ---------- my colors ----------
+function colorRows(tg){const mom=tg==='mom',subs=mom?Object.keys(COL):SUBJ,mine=mom?{}:kidCol(tg);
+  return `<p class="mut">${mom?'Click a subject, then pick its color.':'Click a subject, then pick your color for it.'} Its own color family is listed first. "Use family colors" gives every subject a different shade from its family.</p><div class="row" style="margin-bottom:12px"><button class="pri" data-famall="${tg}">Use family colors</button><button data-colreset="${tg}">${mom?'Reset to the original colors':"Use Mom's colors"}</button></div><div class="clist">${subs.map(n=>{const cur=sc(n,mom?'':tg),fi=FAM[n]??-1,order=fi>=0?[fi,...SWATCH.map((_,i)=>i).filter(i=>i!==fi)]:SWATCH.map((_,i)=>i);const d=(subSet()[n]||{});
+    return `<details class="crow"><summary><i class="csq" style="background:${cur}"></i><b>${h(n)}</b><span class="chip" style="background:${cur};color:${lum(cur)>0.6?'#1a1712':'#fff'};margin-inline-start:auto">Sample task</span></summary><div class="cbody">${order.map(i=>{const[l,f,cs]=SWATCH[i];return `<div class="mut" style="margin:10px 0 6px;font-weight:600">${h(l)} · ${h(f)}${i===fi?' ★ suggested':''}</div><div class="row" style="gap:8px">${cs.map(c=>`<button class="sw" data-sw="${tg}|${h(n)}|${c}" aria-label="${h(f)} ${c} for ${h(n)}" aria-pressed="${cur.toLowerCase()===c}" style="background:${c}"></button>`).join('')}</div>`}).join('')}${mom?`<label class="mut" style="display:block;margin-top:12px">Details<textarea data-sdet="${h(n)}" placeholder="Curriculum notes, supplies, goals">${h(d.details||'')}</textarea></label>`:(mine[n]?`<button class="sm" style="margin-top:10px" data-sw="${tg}|${h(n)}|">Use Mom's color</button>`:'')}</div></details>`}).join('')}</div>`}
+const colorsHtml=k=>colorRows(k);
+function setKidColor(k,n,c){if(k==='mom'){const L={...subSet()};L[n]={...(L[n]||{})};if(c)L[n].color=c;else delete L[n].color;S.settings.subjects={list:L};save('settings/subjects',{list:L});render(true);return}
+  const all={...((S.settings.kidcolors||{}).map||{})};const m={...(all[k]||{})};if(c)m[n]=c;else delete m[n];all[k]=m;S.settings.kidcolors={map:all};save('settings/kidcolors',{map:all});render(true)}
+function famAll(tg){const subs=tg==='mom'?Object.keys(COL):SUBJ,by={};subs.forEach(n=>{const f=FAM[n];if(f!==undefined)(by[f]=by[f]||[]).push(n)});const pick={};for(const f in by){const cs=SWATCH[f][2],L=by[f];L.forEach((n,i)=>{pick[n]=cs[Math.min(cs.length-1,Math.round((i+1)*(cs.length-1)/(L.length+1)))]})}
+  if(tg==='mom'){const L={...subSet()};for(const n in pick)L[n]={...(L[n]||{}),color:pick[n]};S.settings.subjects={list:L};save('settings/subjects',{list:L})}
+  else{const all={...((S.settings.kidcolors||{}).map||{})};all[tg]={...(all[tg]||{}),...pick};S.settings.kidcolors={map:all};save('settings/kidcolors',{map:all})}render(true)}
+function colReset(tg){if(tg==='mom'){const L={};for(const n in subSet()){const x={...subSet()[n]};delete x.color;L[n]=x}S.settings.subjects={list:L};save('settings/subjects',{list:L})}else{const all={...((S.settings.kidcolors||{}).map||{})};all[tg]={};S.settings.kidcolors={map:all};save('settings/kidcolors',{map:all})}render(true)}
+
+// ---------- needs focus ----------
+const FOCUS_ORDER=['Language','Math','Science','History','Bible','Reading','Foreign language','Electives','Other'];
+const focusDocs=k=>Object.entries(S.focus).map(([id,v])=>({id,...v})).filter(d=>d.kid===k).sort((a,b)=>(FOCUS_ORDER.indexOf(subj(a.subject))-FOCUS_ORDER.indexOf(subj(b.subject)))||(a.kind==='spelling'?-1:b.kind==='spelling'?1:0)||String(a.title).localeCompare(b.title));
+const KINDS={term:'Terms',mistake:'Mistakes',fact:'Facts',skill:'Skills',spelling:'Spelling words'};
+function focusHtml(k){const docs=focusDocs(k);
+  let html=`<p class="mut">Everything ${K[k].n} needs extra practice on, by subject. Check off an item when she has it down; it moves to Mastered. Each list prints as a study sheet, fold-over flashcards or a practice quiz with an answer key.</p><div class="row" style="margin-bottom:14px"><button class="pri" data-pr="${k}|all|sheet">Download all study sheets</button><button data-pr="${k}|all|cards">Download all flashcards</button></div><div class="grid">`;
+  docs.forEach(d=>{const it=d.items||[],act=it.filter(x=>!x.mastered),done=it.filter(x=>x.mastered),sp=d.kind==='spelling';
+    html+=`<div class="card" style="border-left:6px solid ${sc(d.subject,k)}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${h(d.title)}</h3>${chip(d.subject,k)}</div><p class="mut" style="margin:4px 0 8px">${act.length} to practice${done.length?` · ${done.length} mastered`:''}</p><div class="row" style="gap:6px;margin-bottom:8px">${sp?`<button class="sm" data-pr="${k}|${h(d.id)}|spell">Practice page</button><button class="sm" data-pr="${k}|${h(d.id)}|test">Test page</button>`:`<button class="sm" data-pr="${k}|${h(d.id)}|sheet">Study sheet</button><button class="sm" data-pr="${k}|${h(d.id)}|cards">Flashcards</button><button class="sm" data-pr="${k}|${h(d.id)}|quiz">Practice quiz</button>`}</div>
+    ${act.map(x=>focusLi(d,x)).join('')||'<p class="mut">All mastered.</p>'}${done.length?`<details style="margin-top:8px"><summary class="mut">Mastered (${done.length})</summary>${done.map(x=>focusLi(d,x)).join('')}</details>`:''}
+    <details style="margin-top:8px"><summary class="mut">Add an item</summary><div class="form" style="margin-top:8px"><label>${sp?'Word':'Question, term or problem'}<input id="fa-f-${h(d.id)}"></label><label>${sp?'Sentence':'Answer or the right way'}<input id="fa-b-${h(d.id)}"></label>${sp?`<label>Tricky part<input id="fa-h-${h(d.id)}"></label>`:''}<button class="sm pri" data-fadd="${h(d.id)}">Add</button></div></details>
+    <button class="sm" style="margin-top:8px" data-fdel="${h(d.id)}">Delete this list</button></div>`});
+  html+=`</div><div class="card sec"><h3>Start a new list</h3><div class="form"><label>Subject<select id="fnS">${SUBJ.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Kind<select id="fnK">${Object.entries(KINDS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><label>List name<input id="fnT" placeholder="Spelling words (Jan 4 list)"></label><button class="pri" id="fnAdd">Create list</button></div></div>`;
+  return html}
+function focusLi(d,x){return `<div class="task${x.mastered?' done':''}"><input type="checkbox" data-fm="${h(d.id)}|${h(x.id)}" ${x.mastered?'checked':''} aria-label="Mastered: ${h(x.front)}"><div class="tb"><b>${h(x.front)}</b><div class="mut">${h(x.back)}${x.hint?` · tricky part: ${h(x.hint)}`:''}</div></div><button class="sm" data-fx="${h(d.id)}|${h(x.id)}" aria-label="Remove ${h(x.front)}">×</button></div>`}
+function setFocus(id,doc){S.focus[id]=doc;save('focus/'+id,doc);render(true)}
+
+// printable study materials, downloaded as a page to print
+function printDoc(title,body){return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${h(title)}</title><style>
+body{font:15px/1.5 Georgia,serif;color:#111;margin:32px;max-width:7.5in}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 8px;border-bottom:2px solid #333;padding-bottom:3px}.sub{color:#555;margin:0 0 16px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:8px;vertical-align:top;text-align:left}th{background:#eee}.fold td{height:64px;width:50%}.fold td:first-child{border-right:2px dashed #555;font-weight:bold}
+.line{border-bottom:1px solid #999;height:28px}ol li{margin:10px 0}.pb{page-break-before:always}.tip{font-size:13px;color:#444}@media print{body{margin:0}button{display:none}}
+</style></head><body><button onclick="print()" style="font-size:16px;padding:8px 14px;margin-bottom:16px">Print</button>${body}</body></html>`}
+function head(k,t){return `<h1>${h(K[k].n)} Adams: ${h(t)}</h1><p class="sub">Needs focus · ${fmt(today(),{month:'long',day:'numeric',year:'numeric'})}</p>`}
+function buildPrint(k,docs,mode){
+  const act=d=>(d.items||[]).filter(x=>!x.mastered);let b='';
+  if(mode==='spell'){const d=docs[0],L=act(d);b=head(k,d.title+', practice')+`<p class="tip">Say the word, spell it out loud, then write it three times. Circle the tricky part.</p><table><tr><th>Word</th><th>Tricky part</th><th>1</th><th>2</th><th>3</th></tr>${L.map(x=>`<tr><td><b>${h(x.front)}</b></td><td>${h(x.hint||'')}</td><td></td><td></td><td></td></tr>`).join('')}</table>`}
+  else if(mode==='test'){const d=docs[0],L=act(d);b=head(k,d.title+', test')+`<ol>${L.map(()=>`<li><div class="line"></div></li>`).join('')}</ol><div class="pb"></div>${head(k,d.title+', for Mom to read')}<p class="tip">Say the word, read the sentence, then say the word again.</p><ol>${L.map(x=>`<li><b>${h(x.front)}</b>: ${h(x.back)}</li>`).join('')}</ol>`}
+  else if(mode==='quiz'){docs.forEach(d=>{const L=act(d);b+=head(k,d.title+', practice quiz')+`<ol>${L.map(x=>`<li>${h(x.front)}<div class="line"></div><div class="line"></div></li>`).join('')}</ol><div class="pb"></div>${head(k,d.title+', answer key')}<ol>${L.map(x=>`<li><b>${h(x.front)}</b>: ${h(x.back)}</li>`).join('')}</ol>`})}
+  else if(mode==='cards'){docs.forEach((d,i)=>{const L=act(d);b+=(i?'<div class="pb"></div>':'')+head(k,d.title+', flashcards')+`<p class="tip">Cut along the outside lines, then fold on the dashed line so the answer is on the back.</p><table class="fold">${L.map(x=>`<tr><td>${h(x.front)}</td><td>${h(x.back)}${x.hint?`<br><i>Tricky part: ${h(x.hint)}</i>`:''}</td></tr>`).join('')}</table>`})}
+  else{docs.forEach(d=>{const L=act(d);b+=`<h2>${h(d.title)}</h2>`+(d.kind==='spelling'?`<table><tr><th>Word</th><th>Sentence</th><th>Tricky part</th></tr>${L.map(x=>`<tr><td><b>${h(x.front)}</b></td><td>${h(x.back)}</td><td>${h(x.hint||'')}</td></tr>`).join('')}</table>`:`<table>${L.map(x=>`<tr><td style="width:40%"><b>${h(x.front)}</b></td><td>${h(x.back)}</td></tr>`).join('')}</table>`)});b=head(k,'study sheet')+b}
+  return b}
+async function doPrint(k,id,mode){
+  const docs=id==='all'?focusDocs(k).filter(d=>mode!=='cards'||d.kind!=='spelling'):[{id,...S.focus[id]}];
+  if(!docs.length){toast('Nothing to print yet.');return}
+  const names={sheet:'Study sheet',cards:'Flashcards',quiz:'Practice quiz',spell:'Spelling practice',test:'Spelling test'};
+  const label=id==='all'?'All subjects':docs[0].title;const fname=`${K[k].n} ${label} ${names[mode]}`.replace(/[^A-Za-z0-9 ._-]/g,'')+'.html';
+  const html=printDoc(fname,buildPrint(k,docs,mode));
+  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(!dl){toast('Downloads are not available in this view.');return}
+  try{await dl.save({filename:fname,data:html});toast('Downloaded. Open it and press Print.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'Could not download ('+(e&&e.code||'error')+').')}
+}
+
+function reportHtml(k){let html='';
+    const [f,t,name]=TERMS()[term],A=avgs(k,f,t),cs=courses(k);
+    const subs=[...new Set(cs.filter(c=>c.graded!==false).map(c=>subj(c.subject)).concat(Object.keys(A)))];
+    html+=termSel()+`<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${K[k].n} Adams</h2><p class="mut" style="margin:4px 0 0">Report card · ${name} · ${yrText()} · Adams Homeschool</p></div><div><div class="lg">${attendance(k,f,t)}</div><div class="mut">days attended</div></div></div>
+    <div class="scroll sec" style="margin-top:16px"><table class="stack"><thead><tr><th>Subject</th><th>Curriculum</th><th>Grade</th><th>Comments</th></tr></thead><tbody>${subs.map(s=>{const c=cs.find(x=>subj(x.subject)===s),a=A[s],cid=k+'_'+term+'_'+s.replace(/[^A-Za-z0-9]/g,'');return `<tr><td><b>${h(s)}</b></td><td>${h(c?.curriculum||'')}</td><td>${a?`<b>${letter(a.pct)}</b> ${a.pct.toFixed(1)}%`:'<span class="mut">no grades</span>'}</td><td style="min-width:200px"><textarea data-cm="${h(cid)}" ${KIDROLE()?'readonly':''} aria-label="${h(s)} comments">${h(S.comments[cid]?.text||'')}</textarea></td></tr>`}).join('')}</tbody></table></div>
+    <p class="mut">Scale: A 90 to 100, B 80 to 89, C 70 to 79, D 60 to 69, F below 60. Days attended counts the days before tracking began, each day logged as a school, light or trip day, and any other day with a finished task.</p><div class="row"><button class="pri" data-rcd="${k}">Download printable report card</button><button id="cpR" data-rk="${k}">Copy as text</button></div></div>`;
+    return html;
+}
+// ---------- KID ----------
+function renderKid(k){
+  let html=`<div class="khead"><div class="av" style="background:${K[k].c}">${K[k].n[0]}</div><div><div class="mut">Adams Homeschool</div><h1 style="font-size:clamp(28px,5vw,40px);margin:0">${K[k].n}'s Work</h1></div><div class="with"><span class="mut">Working with:</span>${[...GIRLS.filter(x=>x!==k),'mom'].map(x=>`<span><i class="dot" style="background:${K[x].c}"></i> ${K[x].n}</span>`).join('')}</div></div>`;
+  html+=`<div class="ktabs" role="tablist">${[['week','My work'],['focus','Needs focus'],['cal','School calendar'],['grades','My grades'],['report','Report card'],['courses','Course plans'],['links','Logins and links'],['colors','My colors']].map(([v,l])=>`<button data-sec="${v}" aria-selected="${kidSec===v}">${l}</button>`).join('')}</div>`;
+  if(kidSec==='week')html+=workView(k);
+  if(kidSec==='cal')html+=yearCal(true);
+  if(kidSec==='links')html+=`<div class="card"><h2>Logins and links</h2><div class="tiles">${Object.values(S.links).sort((a,b)=>(a.order||0)-(b.order||0)).map(l=>{const u=safeUrl(l.url);return `<div class="tile">${u?`<a href="${h(u)}" target="_blank" rel="noopener"><b>${h(l.label)}</b></a>`:`<b>${h(l.label)}</b>`}${l.note?`<div class="mut" style="font-size:13px">${h(l.note)}</div>`:''}</div>`}).join('')||'<p class="mut">No links yet.</p>'}</div><p class="mut">Ask Mom for passwords. Never type a password into a message or share it.</p></div>`;
+  if(kidSec==='grades')html+=gradesHtml(k);
+  if(kidSec==='focus')html+=focusHtml(k);
+  if(kidSec==='colors')html+=colorsHtml(k);
+  if(kidSec==='report')html+=reportHtml(k);
+  if(kidSec==='courses'){
+    html+=`<div class="grid">${courses(k).map(c=>`<div class="card" style="border-left:6px solid ${sc(c.subject,k)}"><label class="mut">Subject<input data-cf="${h(c.id)}|subject" value="${h(c.subject)}"></label><label class="mut">Curriculum<input data-cf="${h(c.id)}|curriculum" value="${h(c.curriculum||'')}"></label>${subj(c.subject)==='Math'&&k!=='chloe'?`<label class="mut">Current Math-U-See lesson (shows on her daily math task)<input data-ml="${k}" inputmode="numeric" value="${h(qs(k).mathLesson||'')}"></label>`:''}<label class="mut">Plan and notes<textarea data-cf="${h(c.id)}|plan" style="min-height:120px">${h(c.plan||'')}</textarea></label><div class="row" style="margin-top:8px"><label class="mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-cg="${h(c.id)}" ${c.graded!==false?'checked':''} style="width:20px;min-height:0">On report card</label><button class="sm" data-dc="${h(c.id)}" style="margin-inline-start:auto">Remove</button></div></div>`).join('')}</div><button class="pri sec" id="cAdd">Add a course</button>`;
+  }
+  return html;
+}
+function termSel(){return `<div class="row" style="margin-bottom:14px"><label class="mut">Term <select id="term" style="width:auto">${Object.entries(TERMS()).map(([v,x])=>`<option value="${v}" ${v===term?'selected':''}>${x[2]}</option>`).join('')}</select></label></div>`}
+
+// ---------- render ----------
+function render(force){
+  const a=document.activeElement;
+  if(KIDROLE())view=KIDROLE();document.body.dataset.v=view;document.body.classList.toggle('kidrole',!!KIDROLE());document.body.classList.toggle('site',!!window.SITE);
+  document.querySelectorAll('#tabs button').forEach(b=>{b.hidden=!!KIDROLE()&&b.dataset.v!==KIDROLE()});
+  if(!force&&a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'){pending=true;return}
+  pending=false;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  $('#sub').textContent=fmt(today(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+yrText()+' school year';
+  $('#view').innerHTML=view==='mom'?renderMom():renderKid(view);
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
+
+const KIDROLE=()=>window.ROLE&&window.ROLE.role==='kid'?window.ROLE.kid:null;
+function go(v){if(KIDROLE()&&v!==KIDROLE())v=KIDROLE();view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render(true);scrollTo(0,0)}
+function fromHash(){const v=location.hash.slice(1);view=KIDROLE()||(K[v]?v:'mom');render(true)}
+addEventListener('hashchange',fromHash);
+
+// ---------- dialog ----------
+const dlg=$('#dlg');
+function fillSub(k,sel){$('#fSub').innerHTML=(k==='mom'?MOMCAT:SUBJ).map(s=>`<option ${s===subj(sel)?'selected':''}>${s}</option>`).join('')}
+function openTask(k,d,id){
+  const t=id?tasks(k,d).find(x=>x.id===id):null;edit=t?{k,d,id}:null;
+  $('#dlgT').textContent=t?'Edit task':'New task';
+  $('#fTitle').value=t?.title||'';$('#fKid').value=k;$('#fDate').value=d;$('#fRep').value='';$('#fGrade').checked=!!t?.gradable;$('#fNotes').value=t?.notes||'';$('#fTime').value=t?.time||'';$('#fSteps').value=(t?.steps||[]).join('\n');{const m=isTray(d)?d.slice(5):monday(d);$('#fDay').innerHTML=(k==='mom'?'':`<option value="${trayOf(m)}" ${isTray(d)?'selected':''}>This week's menu (no day yet)</option>`)+[0,1,2,3,4,5,6].map(i=>{const x=addD(m,i);return `<option value="${x}" ${x===d?'selected':''}>${fmt(x,{weekday:'long',month:'short',day:'numeric'})}</option>`}).join('');if(isTray(d))$('#fDate').value=''}
+  fillSub(k,t?.subject);$('#fDel').style.display=t?'':'none';$('#fRep').parentElement.style.display=t?'none':'';
+  {const q=(t&&t.qa)||[];$('#fQA').innerHTML=q.length?'<b>Questions</b>'+q.map(x=>`<div class="trow" style="display:block"><div><b>${K[k]?K[k].n:''} asked:</b> ${h(x.q)}</div><div class="mut">${x.a?'<b>Mom:</b> '+h(x.a):'Waiting for Mom'}</div></div>`).join(''):''}
+  {const ro=!!KIDROLE()&&!!t&&t.by!=='kid';dlg.querySelectorAll('#tf input,#tf select,#tf textarea').forEach(x=>x.disabled=ro);$('#fSave').style.display=ro?'none':'';if(ro)$('#fDel').style.display='none';if(KIDROLE()){$('#fKid').value=KIDROLE();$('#fKid').parentElement.style.display='none';$('#fRep').parentElement.style.display='none'}else{$('#fKid').parentElement.style.display=''}$('#dlgT').textContent=ro?t.title:$('#dlgT').textContent;$('#fCancel').textContent=ro?'Close':'Cancel'}
+  dlg.showModal();$('#fTitle').focus();
+}
+$('#fKid').addEventListener('change',e=>fillSub(e.target.value==='all'?'afton':e.target.value));
+$('#fCancel').onclick=()=>dlg.close();
+let ASK=null;const qdlg=$('#qdlg');$('#qCancel').onclick=()=>qdlg.close();
+$('#qf').addEventListener('submit',e=>{e.preventDefault();const q=$('#qQ').value.trim();if(!q||!ASK)return;const{k,d,id}=ASK;setTasks(k,d,tasks(k,d).map(t=>t.id===id?{...t,qa:[...(t.qa||[]),{id:uid(),q,at:new Date().toISOString(),a:''}]}:t));qdlg.close();toast('Sent to Mom. Keep going with your next task while you wait.')});
+$('#fDay').addEventListener('change',e=>{$('#fDate').value=e.target.value});
+$('#fDel').onclick=()=>{if(edit){setTasks(edit.k,edit.d,tasks(edit.k,edit.d).filter(x=>x.id!==edit.id))}dlg.close()};
+$('#tf').addEventListener('submit',e=>{
+  e.preventDefault();const title=$('#fTitle').value.trim(),kk=$('#fKid').value,fd=$('#fDay').value,d=(isTray(fd)&&!$('#fDate').value)?fd:($('#fDate').value||fd);if(!title||!d)return;
+  if(KIDROLE()&&edit){const ot=tasks(edit.k,edit.d).find(x=>x.id===edit.id);if(ot&&ot.by!=='kid'){dlg.close();return}}
+  const base={...(KIDROLE()?{by:'kid'}:{}),title,subject:$('#fSub').value,gradable:$('#fGrade').checked,notes:$('#fNotes').value,time:$('#fTime').value,steps:$('#fSteps').value.split('\n').map(x=>x.trim()).filter(Boolean)};
+  if(edit){const old=tasks(edit.k,edit.d).find(x=>x.id===edit.id)||{};const nt={...old,...base};
+    if(kk===edit.k&&d===edit.d)setTasks(kk,d,tasks(kk,d).map(x=>x.id===edit.id?nt:x));
+    else{setTasks(edit.k,edit.d,tasks(edit.k,edit.d).filter(x=>x.id!==edit.id));const tk=kk==='all'?GIRLS:[kk];tk.forEach(k=>setTasks(k,d,tasks(k,d).concat({...nt,id:uid()})))}
+  }else{
+    const dates=[d];const r=$('#fRep').value;if(r&&r>d&&!isTray(d)){for(let x=addD(d,1);x<=r;x=addD(x,1)){const w=pd(x).getDay();if(w&&w<6)dates.push(x)}}
+    (kk==='all'?GIRLS:[kk]).forEach(k=>dates.forEach(dd=>setTasks(k,dd,tasks(k,dd).concat({...base,id:uid(),done:false}))));
+  }
+  dlg.close();
+});
+
+// ---------- drag and drop between days ----------
+document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el)return;e.dataTransfer.setData('text/plain',el.dataset.drag);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
+document.addEventListener('dragend',()=>document.querySelectorAll('.dragging,.over').forEach(x=>x.classList.remove('dragging','over')));
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.col[data-day]');if(c){e.preventDefault();c.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const c=e.target.closest&&e.target.closest('.col[data-day]');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col[data-day]');if(!c)return;e.preventDefault();c.classList.remove('over');const[k,d,id]=(e.dataTransfer.getData('text/plain')||'').split('|');const to=c.dataset.day;const tgt=e.target.closest('.task');let before=null;if(tgt){const ref=tgt.querySelector('[data-ed]');if(ref){const p=ref.dataset.ed.split('|');before=p[2];const r=tgt.getBoundingClientRect();if(e.clientY>r.top+r.height/2){const nx=tgt.nextElementSibling&&tgt.nextElementSibling.querySelector&&tgt.nextElementSibling.querySelector('[data-ed]');before=nx?nx.dataset.ed.split('|')[2]:null}}}if(before===id)return;if(id&&k===view&&(to!==d||before!==undefined))moveTask(k,d,to,id,before)});
+
+// pointer dragging: mouse anywhere on a task, touch on the grip
+let PD=null,justDragged=0;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-drag]');if(!el||e.button>0)return;const grip=e.target.closest('.grip');if(e.pointerType!=='mouse'&&!grip)return;if(!grip&&e.target.closest('input,summary,a,select,textarea'))return;PD={el,src:el.dataset.drag,x:e.clientX,y:e.clientY,on:false,g:null}});
+function colAt(x,y){const t=document.elementFromPoint(x,y);return t&&t.closest('.col[data-day]')}
+document.addEventListener('pointermove',e=>{if(!PD)return;if(!PD.on){if(Math.hypot(e.clientX-PD.x,e.clientY-PD.y)<6)return;PD.on=true;const r=PD.el.getBoundingClientRect();PD.g=PD.el.cloneNode(true);PD.g.classList.add('ghost');PD.g.style.width=r.width+'px';PD.dx=PD.x-r.left;PD.dy=PD.y-r.top;document.body.append(PD.g);PD.el.classList.add('dragging')}
+  e.preventDefault();PD.g.style.left=(e.clientX-PD.dx)+'px';PD.g.style.top=(e.clientY-PD.dy)+'px';document.querySelectorAll('.col.over').forEach(c=>c.classList.remove('over'));const c=colAt(e.clientX,e.clientY);if(c)c.classList.add('over');
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12)},{passive:false});
+function endDrag(e,cancel){if(!PD)return;const P=PD;PD=null;if(!P.on)return;justDragged=Date.now();P.g.remove();P.el.classList.remove('dragging');document.querySelectorAll('.col.over').forEach(c=>c.classList.remove('over'));if(cancel)return;
+  const c=colAt(e.clientX,e.clientY);if(!c)return;const[k,d,id]=P.src.split('|');const to=c.dataset.day;let before=null;const t=document.elementFromPoint(e.clientX,e.clientY);const tg=t&&t.closest('.task');
+  if(tg&&c.contains(tg)){const ref=tg.querySelector('[data-ed]');if(ref){before=ref.dataset.ed.split('|')[2];const r=tg.getBoundingClientRect();if(e.clientY>r.top+r.height/2){let nx=tg.nextElementSibling;while(nx&&!(nx.querySelector&&nx.querySelector('[data-ed]')))nx=nx.nextElementSibling;before=nx?nx.querySelector('[data-ed]').dataset.ed.split('|')[2]:null}}}
+  if(before===id)return;if(k===view)moveTask(k,d,to,id,before)}
+document.addEventListener('pointerup',e=>endDrag(e,false));document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('click',e=>{if(Date.now()-justDragged<300){e.stopPropagation();e.preventDefault()}},true);
+
+// ---------- clicks ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const ds=b.dataset;
+  if(b.closest('#tabs')){go(ds.v);return}
+  if(ds.fm){const[id,iid]=ds.fm.split('|');const d=S.focus[id];setFocus(id,{...d,items:(d.items||[]).map(x=>x.id===iid?{...x,mastered:b.checked,...(b.checked?{masteredOn:today()}:{})}:x)});return}
+  if(ds.rule){const R={...(S.settings.rules||{}),[ds.rule]:b.checked};S.settings.rules=R;save('settings/rules',R);return}
+  if(ds.supck){const doc=supOf(week);saveSup(week,{...doc,items:doc.items.map(x=>x.id===ds.supck?{...x,done:b.checked}:x)});return}
+  if(ds.shkid){const[id,k]=ds.shkid.split('|');const x=S.shelf[id];const kids=b.checked?[...new Set([...(x.kids||[]),k])]:(x.kids||[]).filter(y=>y!==k);S.shelf[id]={...x,kids};save('shelf/'+id,S.shelf[id]);return}
+  if(ds.tog){const[k,d,id]=ds.tog.split('|');setTasks(k,d,tasks(k,d).map(x=>x.id===id?{...x,done:b.checked}:x));return}
+  if(ds.ed){const[k,d,id]=ds.ed.split('|');const t=tasks(k,d).find(x=>x.id===id);if(view!=='mom'&&t&&((t.upd&&!t.upd.seen)||(t.qa||[]).some(q=>q.a&&!q.seen)))setTasks(k,d,tasks(k,d).map(x=>x.id===id?{...x,upd:x.upd?{...x.upd,seen:true}:x.upd,qa:(x.qa||[]).map(q=>q.a?{...q,seen:true}:q)}:x));openTask(k,d,id);return}
+  if(ds.add){const[k,d]=ds.add.split('|');openTask(k,d);return}
+  if(ds.fill){const[k,d]=ds.fill.split('|');if(!planDay(k,d))toast('That day is already planned, or is a break day.');return}
+  if(ds.go){go(ds.go);return}
+  if(ds.sec){kidSec=ds.sec;render(true);return}
+  if(ds.sw!==undefined){const[k,n,c]=ds.sw.split('|');setKidColor(k,n,c);return}
+  if(ds.pr){const[k,id,m]=ds.pr.split('|');doPrint(k,id,m);return}
+  if(ds.fx){const[id,iid]=ds.fx.split('|');const d=S.focus[id];setFocus(id,{...d,items:(d.items||[]).filter(x=>x.id!==iid)});return}
+  if(ds.fadd){const id=ds.fadd,d=S.focus[id];const f=($('#fa-f-'+id)||{}).value?.trim(),bk=($('#fa-b-'+id)||{}).value?.trim(),hi=($('#fa-h-'+id)||{}).value?.trim();if(!f){toast('Type the item first.');return}setFocus(id,{...d,items:(d.items||[]).concat({id:uid(),front:f,back:bk||'',...(hi?{hint:hi}:{}),added:today()})});return}
+  if(ds.fdel){if(b.dataset.armed){const id=ds.fdel;delete S.focus[id];save('focus/'+id,null);render(true)}else{b.dataset.armed=1;b.textContent='Tap again to delete'};return}
+  if(b.id==='fnAdd'){const t=$('#fnT').value.trim();if(!t){toast('Name the list.');return}const id=view+'_'+uid();setFocus(id,{kid:view,subject:$('#fnS').value,title:t,kind:$('#fnK').value,items:[]});return}
+  if(ds.msec){momSec=ds.msec;render(true);return}
+  if(ds.md!==undefined){md=ds.md==='0'?today():addD(md,+ds.md);render(true);return}
+  if(ds.mdset){md=ds.mdset;render(true);return}
+  if(ds.psec){if(ds.goplan)momSec='planning';planSec=ds.psec;render(true);return}
+  if(ds.ask){const[k,d,id]=ds.ask.split('|');const t=tasks(k,d).find(x=>x.id===id);ASK={k,d,id};$('#qS').textContent=t?t.title:'';$('#qQ').value='';qdlg.showModal();$('#qQ').focus();return}
+  if(ds.qsend||ds.qperson){const key=ds.qsend||ds.qperson,[k,d,tid,qid]=key.split('|');const a=ds.qsend?(qAns[key]||'').trim():'We talked about it in person.';if(!a){toast('Type an answer first.');return}qUpdate(k,d,tid,qid,q=>({...q,a,aAt:new Date().toISOString(),seen:false}));delete qAns[key];toast('Answer sent.');return}
+  if(ds.ofk){ofk.has(ds.ofk)?ofk.delete(ds.ofk):ofk.add(ds.ofk);render(true);return}
+  if(ds.ofgo){if(!ofk.size){toast('Pick which girls.');return}ofType=$('#ofT').value;let m2=0,sp=0,fx=0;[...ofk].forEach(k=>{const r=dayOff(k,ds.ofgo,ofType);m2+=r.moved;sp+=r.spill;fx+=r.fx});ofk.clear();render(true);toast(`Moved ${m2} lesson${m2===1?'':'s'} to the next school day, and later lessons in those subjects slid forward a day${sp?`. ${sp} now wait in next week's menu`:''}.${fx?' Daily items are waiting for your OK.':''}`);return}
+  if(ds.skipok||ds.skipno){const[k,d]=(ds.skipok||ds.skipno).split('|');setTasks(k,d,ds.skipok?tasks(k,d).filter(t=>!t.skipAsk):tasks(k,d).map(t=>{const{skipAsk,...r}=t;return r}));return}
+  if(ds.spk){spk=ds.spk;spTest=null;render(true);return}
+  if(ds.sptest){spTest=true;render(true);return}
+  if(ds.spcancel){spTest=null;render(true);return}
+  if(ds.spsave){const k=spk,cur=spellOf(k).lists.find(x=>x.status==='current');const miss=[...document.querySelectorAll('.spmiss:checked')].map(x=>cur.words[+x.value].w);const g={kid:k,subject:'Language',title:'Spelling test: '+cur.name,type:'Quiz',score:cur.words.length-miss.length,max:cur.words.length,date:today(),practice:false,note:miss.length?'Missed: '+miss.join(', '):'No misses'};g.attempt=1;const id=uid();S.grades[id]=g;save('grades/'+id,g);spTest=null;runRules(g,miss.map(w=>({correct:w})));render(true);toast(`Saved ${g.score} / ${g.max}.`);return}
+  if(ds.spadd){const name=$('#spN').value.trim(),words=parseWords($('#spW').value);if(!name||!words.length){toast('Give the list a name and some words.');return}const doc=spellOf(spk);const has=doc.lists.some(x=>x.status==='current');saveSpell(spk,{...doc,lists:doc.lists.concat({id:uid(),name,words,status:has?'next':'current',startedAt:has?'':today()})});if(!has)syncSpellFocus(spk);render(true);toast(has?'Queued as up next.':'Started as her current list.');return}
+  if(ds.spdel){const doc=spellOf(spk);saveSpell(spk,{...doc,lists:doc.lists.filter(x=>x.id!==ds.spdel)});render(true);return}
+  if(ds.spai){spellAI();return}
+  if(ds.supnav){week=addD(week,7*+ds.supnav);render(true);return}
+  if(ds.tplnav){week=addD(week,7*+ds.tplnav);render(true);return}
+  if(ds.supai){supAI();return}
+  if(ds.supadd){const t=$('#supT').value.trim();if(!t)return;const doc=supOf(week);saveSup(week,{...doc,items:doc.items.concat({id:uid(),text:t,group:$('#supG').value,who:'',done:false})});render(true);return}
+  if(ds.supdel){const doc=supOf(week);saveSup(week,{...doc,items:doc.items.filter(x=>x.id!==ds.supdel)});render(true);return}
+  if(ds.suptodo){const doc=supOf(week),L=doc.items.filter(x=>!x.done);const d=today()>=week&&today()<=addD(week,6)?today():week;setTasks('mom',d,tasks('mom',d).concat(L.map(x=>({id:uid(),title:'Get: '+x.text,subject:'Teacher tasks',notes:x.who||'',steps:[],done:false}))));toast(`Added ${L.length} to your to-dos.`);return}
+  if(ds.tplsave){tplSave();return}
+  if(ds.tplapply){tplApply(ds.tplapply);return}
+  if(ds.tpldel){delete S.templates[ds.tpldel];save('templates/'+ds.tpldel,null);render(true);return}
+  if(ds.shf){shF=ds.shf;render(true);return}
+  if(ds.shfill){shelfFill();return}
+  if(ds.shadd){const t=$('#shT').value.trim();if(!t)return;const id=uid();S.shelf[id]={title:t,subject:$('#shS').value,kids:[],status:$('#shSt').value,notes:'',cost:''};save('shelf/'+id,S.shelf[id]);render(true);return}
+  if(ds.shdel){delete S.shelf[ds.shdel];save('shelf/'+ds.shdel,null);render(true);return}
+  if(ds.psend){const k=ds.psend;if(tasks(k,trayOf(week)).length){toast('Place everything in your menu first.');return}setPlan(k,week,{...planOf(k,week),status:'sent',sentAt:new Date().toISOString(),changed:false,note:''});render(true);toast('Sent to Mom.');return}
+  if(ds.pok){const[k,m]=ds.pok.split('|');setPlan(k,m,{...planOf(k,m),status:'approved',approvedAt:new Date().toISOString(),changed:false});render(true);toast(`${K[k].n}'s plan approved.`);return}
+  if(ds.pret){const[k,m]=ds.pret.split('|');const n=(retNote[k]||'').trim();if(!n){toast('Add a short note so she knows what to fix.');return}setPlan(k,m,{...planOf(k,m),status:'returned',note:n});retNote[k]='';render(true);return}
+  if(ds.v2){go(ds.v2);kidSec='week';wv='week';week=monday(md);render(true);return}
+  if(ds.hwk){hwk=ds.hwk;HW=null;render(true);return}
+  if(ds.hwnav){week=addD(week,7*+ds.hwnav);HW=null;render(true);return}
+  if(ds.hwed){const[k,d,id]=ds.hwed.split('|');HW={k,d,id};render(true);const b=$('#hwBox');if(b)b.scrollIntoView({block:'center'});return}
+  if(ds.hwadd){const[k,n]=ds.hwadd.split('|');HW={k,subject:n};render(true);const b=$('#hwBox');if(b)b.scrollIntoView({block:'center'});return}
+  if(ds.hwsave){hwSave();return}
+  if(ds.hwcancel){HW=null;render(true);return}
+  if(ds.pgk){PG.k=ds.pgk;render(true);return}
+  if(ds.pggo){pgRun();return}
+  if(ds.pgsave){pgSave();return}
+  if(ds.pgclear){PG={...PG,files:[],keys:[],res:null,err:'',ref:null,note:undefined};render(true);return}
+  if(ds.pgrm){const[w,i]=ds.pgrm.split('|');(w==='f'?PG.files:PG.keys).splice(+i,1);render(true);return}
+  if(ds.pgm){const[i,v]=ds.pgm.split('|');PG.res.items[+i].mark=v;render(true);return}
+  if(ds.pgfrom){const[k,d,id]=ds.pgfrom.split('|');const t=tasks(k,d).find(x=>x.id===id);PG={...PG,k,subject:subj(t.subject),title:t.title,date:d,ref:{k,d,id},res:null,files:[],keys:[],err:''};momSec='grading';view='mom';history.replaceState(null,'','#mom');render(true);const c=$('#pgCard');if(c)c.scrollIntoView({block:'start'});return}
+  if(ds.cyk){cyk=ds.cyk;cyEdit=null;render(true);return}
+  if(ds.cysave){cySave(ds.cysave);return}
+  if(ds.cycancel){cyEdit=null;render(true);return}
+  if(ds.cyed){cyEdit=ds.cyed;render(true);return}
+  if(ds.cydel){if(cyDel!==ds.cydel){cyDel=ds.cydel;render(true);return}delete S.cycles[ds.cydel];save('cycles/'+ds.cydel,null);cyDel=null;cyEdit=null;render(true);toast('Deleted.');return}
+  if(ds.cyend){const en=$('#cyEnd').value,c=S.cycles[ds.cyend];if(!en||en<c.start){toast('Pick an end date on or after the start.');return}const u={...c,end:en};S.cycles[c.id]=u;save('cycles/'+c.id,u);render(true);return}
+  if(ds.goplan){momSec='planning';planSec=ds.psec;render(true);return}
+  if(ds.ny){if(ds.ny==='go'){startYear();return}nyOpen=ds.ny==='open';render(true);return}
+  if(ds.wv){wv=ds.wv;if(wv==='month')wm=(wv==='month'?(week||today()).slice(0,8)+'01':wm);if(wv==='day'&&!(wd>=week&&wd<=addD(week,6)))wd=week<=today()&&today()<=addD(week,4)?today():week;render(true);return}
+  if(ds.wl){wl=ds.wl;render(true);return}
+  if(ds.wf){wf=ds.wf;render(true);return}
+  if(ds.wshow){wshow=!wshow;render(true);return}
+  if(ds.wday){wd=ds.wday;week=monday(wd);wv='day';render(true);return}
+  if(ds.wnav!==undefined){const n=+ds.wnav;if(n===0){wd=today();week=monday(today());if(pd(today()).getDay()===6||pd(today()).getDay()===0)week=addD(week,7);wm=today().slice(0,8)+'01'}else if(wv==='week')week=addD(week,7*n);else if(wv==='day'){wd=addD(wd,n);while(pd(wd).getDay()===0||pd(wd).getDay()===6)wd=addD(wd,n);week=monday(wd)}else{const t=pd(wm);t.setMonth(t.getMonth()+n);wm=ymd(t)}render(true);return}
+  if(ds.cpk){cpk=ds.cpk;render(true);return}
+  if(ds.rpk){rpk=ds.rpk;render(true);return}
+  if(ds.rcd){downloadReport(ds.rcd);return}
+  if(ds.famall){famAll(ds.famall);return}
+  if(ds.colreset){colReset(ds.colreset);return}
+  if(ds.psk){psk=ds.psk;render(true);return}
+  if(ds.pday){printDay(ds.pday,md);return}
+  if(ds.kt){const[k,d,id]=ds.kt.split('|');setTasks(k,d,tasks(k,d).map(x=>x.id===id?{...x,done:!x.done}:x));return}
+  if(ds.taught){const i=ds.taught.indexOf('|'),d=ds.taught.slice(0,i),key=ds.taught.slice(i+1);const mp={...taughtMap()};if(b.checked)mp[d+'|'+key]=true;else delete mp[d+'|'+key];S.settings.taught={map:mp};save('settings/taught',{map:mp});if(!b.checked){GIRLS.forEach(k=>{const L=tasks(k,d);if(L.some(t=>subj(t.subject)+'|'+t.title.trim().toLowerCase()===key&&t.done))setTasks(k,d,L.map(t=>subj(t.subject)+'|'+t.title.trim().toLowerCase()===key?{...t,done:false}:t))})}render(true);return}
+  if(ds.chk){const[k,d,id]=ds.chk.split('|');setTasks(k,d,tasks(k,d).map(x=>x.id===id?{...x,graded:b.checked}:x));return}
+  if(b.id==='chkAll'){const by={};gradeQueue().filter(x=>x.date<md).forEach(x=>{(by[x.kid+'|'+x.date]=by[x.kid+'|'+x.date]||[]).push(x.id)});for(const kd in by){const[k,d]=kd.split('|');setTasks(k,d,tasks(k,d).map(x=>by[kd].includes(x.id)?{...x,graded:true}:x))}return}
+  if(ds.alldone){const[k,mode,only]=ds.alldone.split('|');const pick=t=>!t.done&&!isFixed(t)&&(!only||subj(t.subject)===only);let dates=[];if(mode==='wk'){const m=monday(md);dates=[0,1,2,3,4].map(i=>addD(m,i))}else{const lo=addD(md,-30);dates=Object.values(S.days).filter(x=>x.kid===k&&!isTray(x.date)&&x.date<md&&x.date>=lo).map(x=>x.date)}
+    let n=0;dates.forEach(d=>{const L=tasks(k,d);if(L.some(pick)){setTasks(k,d,L.map(t=>pick(t)?(n++,{...t,done:true}):t))}});toast(`Marked ${n} ${only?only+' ':''}task${n===1?'':'s'} done for ${K[k].n}.`);return}
+  if(ds.carry){carryOver(ds.carry);return}
+  if(b.id==='tdBtn'){const v=$('#tdIn').value.trim();if(!v)return;setTasks('mom',md,tasks('mom',md).concat({id:uid(),title:v,subject:'Teacher tasks',done:false,notes:''}));return}
+  if(b.id==='qBtn'){const v=$('#qIn').value.trim();if(!v)return;const L=(((S.settings.quick||{}).items)||[]).concat({id:uid(),text:v,done:false});S.settings.quick={items:L};save('settings/quick',{items:L});render(true);return}
+  if(ds.qt||ds.qx){const id=ds.qt||ds.qx;let L=((S.settings.quick||{}).items)||[];L=ds.qx?L.filter(q=>q.id!==id):L.map(q=>q.id===id?{...q,done:b.checked}:q);S.settings.quick={items:L};save('settings/quick',{items:L});render(true);return}
+  if(ds.gkid){gk=ds.gkid;render(true);return}
+  if(ds.wk!==undefined){week=ds.wk==='0'?monday(today()):addD(week,+ds.wk);render(true);return}
+  if(b.id==='fillWk'){planWeek(view);return}
+  if(b.id==='autoWk'){autoFill(view);return}
+  if(ds.grade){const[k,d,id]=ds.grade.split('|');const t=tasks(k,d).find(x=>x.id===id);gradeFrom={...t,date:d,ref:{k,d,id}};gk=k;momSec='grading';view='mom';history.replaceState(null,'','#mom');render(true);const gt=$('#gT');if(gt){gt.scrollIntoView({block:'center'});gt.focus()}return}
+  if(b.id==='gAdd'){const score=parseFloat($('#gP').value),max=parseFloat($('#gM').value),title=$('#gT').value.trim();
+    if(!title||isNaN(score)||isNaN(max)||max<=0){toast('Enter the assignment name, the score and what it was out of.');return}
+    const g={kid:gk,subject:$('#gS').value,title,type:$('#gY').value,score,max,date:$('#gD').value||today(),practice:$('#gX').checked,note:$('#gN').value};
+    g.attempt=1+gradeRows(gk).filter(x=>subj(x.subject)===subj(g.subject)&&String(x.title).trim().toLowerCase()===title.toLowerCase()).length;const id=uid();S.grades[id]=g;save('grades/'+id,g);
+    if(gradeFrom?.ref){const{k,d,id:tid}=gradeFrom.ref;setTasks(k,d,tasks(k,d).map(x=>x.id===tid?{...x,graded:true}:x))}
+    gradeFrom=null;toast('Grade saved.');runRules(g,null);render(true);return}
+  if(ds.dg){delete S.grades[ds.dg];save('grades/'+ds.dg,null);render(true);return}
+  if(b.id==='eAdd'){const d=$('#eD').value,t=$('#eT').value.trim();if(!d||!t){toast('Add a date and a name.');return}const ev={date:d,end:$('#eE').value||d,title:t,kind:$('#eK').value};const id=uid();S.events[id]=ev;save('events/'+id,ev);render(true);return}
+  if(ds.de){delete S.events[ds.de];save('events/'+ds.de,null);render(true);return}
+  if(b.id==='lAdd'){const n=$('#lN').value.trim(),u=$('#lU').value.trim();if(!n){toast('Give the link a name.');return}if(u&&!safeUrl(u)){toast('Web addresses need to start with https://');return}const l={label:n,url:u,note:($('#lO')||{}).value||'',order:Date.now()};const id=uid();S.links[id]=l;save('links/'+id,l);render(true);return}
+  if(ds.dl){delete S.links[ds.dl];save('links/'+ds.dl,null);render(true);return}
+  if(b.id==='cAdd'){const c={kid:view,subject:'New subject',curriculum:'',plan:'',graded:true,order:Date.now()};const id=uid();S.courses[id]=c;save('courses/'+id,c);render(true);return}
+  if(ds.dc){delete S.courses[ds.dc];save('courses/'+ds.dc,null);render(true);return}
+  if(b.id==='cpR'){copyReport(ds.rk||view);return}
+  if(b.id==='bk'){backup(b);return}
+  if(b.id==='expAll'){exportAll();return}
+  if(b.id==='pasteGo'){pasteResults();return}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='qIn'){e.preventDefault();$('#qBtn').click()}if(e.target.id==='tdIn'){e.preventDefault();$('#tdBtn').click()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.retn)retNote[t.dataset.retn]=t.value;if(t.dataset&&t.dataset.qans)qAns[t.dataset.qans]=t.value;if(t.dataset&&t.dataset.pgf&&t.tagName!=='SELECT')PG[t.dataset.pgf]=t.value});
+document.addEventListener('change',e=>{
+  const t=e.target,ds=t.dataset;
+  if(t.id==='term'){term=t.value;render(true);return}
+  if(t.id==='impFile'&&t.files[0]){importAll(t.files[0]);return}
+  if(t.id==='pgFiles'||t.id==='pgKeys'){const L=[...t.files];Promise.all(L.map(shrink)).then(bs=>{(t.id==='pgFiles'?PG.files:PG.keys).push(...bs.filter(Boolean));PG.res=null;render(true)});return}
+  if(t.id==='pgFocus'){PG.focus=t.checked;return}
+  if(ds.rulen){const v=parseFloat(t.value);if(!isNaN(v)){const R={...(S.settings.rules||{}),[ds.rulen]:v};S.settings.rules=R;save('settings/rules',R)}return}
+  if(ds.shed){const[id,f]=ds.shed.split('|');S.shelf[id]={...S.shelf[id],[f]:t.value};save('shelf/'+id,S.shelf[id]);if(f==='status'||f==='subject')render(true);return}
+  if(t.id==='ofT'){ofType=t.value;return}
+  if(ds.pgf){PG[ds.pgf]=t.value;if(ds.pgf==='subject'||ds.pgf==='type')render(true);return}
+  if(ds.pgpts!==undefined){const v=parseFloat(t.value);PG.res.items[+ds.pgpts].pts=isNaN(v)||v<0?1:v;render(true);return}
+  if(ds.scol||ds.sdet){const n=ds.scol||ds.sdet;const L={...subSet()};L[n]={...(L[n]||{}),[ds.scol?'color':'details']:t.value};S.settings.subjects={list:L};save('settings/subjects',{list:L});if(ds.scol)render(true);return}
+  if(ds.ml){const q={...qs(ds.ml),mathLesson:t.value.trim()};S.queues[ds.ml]=q;save('queues/'+ds.ml,q);return}
+  if(ds.dt){const[k,d]=ds.dt.split('|');setDayType(k,d,t.value);return}
+  if(ds.cm){const v={kid:ds.cm.split('_')[0],text:t.value};S.comments[ds.cm]=v;save('comments/'+ds.cm,v);return}
+  if(ds.cf){const[id,f]=ds.cf.split('|');const c={...S.courses[id],[f]:t.value};S.courses[id]=c;save('courses/'+id,c);return}
+  if(ds.cg){const c={...S.courses[ds.cg],graded:t.checked};S.courses[ds.cg]=c;save('courses/'+ds.cg,c);return}
+});
+
+function reportText(k,tm){const[f,t,name]=TERMS()[tm],A=avgs(k,f,t),cs=courses(k);const subs=[...new Set(cs.filter(c=>c.graded!==false).map(c=>subj(c.subject)).concat(Object.keys(A)))];
+  return {name,att:attendance(k,f,t),rows:subs.map(s=>{const c=cs.find(x=>subj(x.subject)===s),a=A[s],cid=k+'_'+tm+'_'+s.replace(/[^A-Za-z0-9]/g,'');return{s,cur:c?.curriculum||'',g:a?letter(a.pct)+' ('+a.pct.toFixed(1)+'%)':'No grades',cm:S.comments[cid]?.text||''}})}}
+function copyReport(k){const r=reportText(k,term);const txt=`${K[k].n} Adams, Report card, ${r.name}, ${yrText()}\nDays attended: ${r.att}\n\n`+r.rows.map(x=>`${x.s}${x.cur?' ('+x.cur+')':''}: ${x.g}${x.cm?'\n  '+x.cm:''}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('Report card copied.'),()=>toast('Copy was blocked here.'))}
+
+// ---------- backup to Google Docs ----------
+function buildBackup(){
+  const T=(cells,tag='td')=>'<tr>'+cells.map(c=>`<${tag}>${h(c)}</${tag}>`).join('')+'</tr>';
+  let o=`<h1>Adams Homeschool backup</h1><p>Made ${h(new Date().toLocaleString())} from the Adams Homeschool dashboard.</p>`;
+  o+=`<h2>Academic calendar</h2><table border="1">${T(['Date','Through','What','Kind'],'th')}${evs().map(e=>T([e.date,e.end||'',e.title,e.kind])).join('')}</table>`;
+  o+=`<h2>Quick links</h2><ul>${Object.values(S.links).map(l=>`<li>${h(l.label)}: ${h(l.url||'')}</li>`).join('')}</ul>`;
+  for(const k of GIRLS){
+    o+=`<h1>${K[k].n}</h1><h2>Course plans</h2>${courses(k).map(c=>`<h3>${h(c.subject)}: ${h(c.curriculum||'')}</h3><p>${h(c.plan||'').replace(/\n/g,'<br>')}</p>`).join('')}`;
+    for(const tm of ['s1','s2']){const r=reportText(k,tm);o+=`<h2>Report card, ${h(r.name)}</h2><p>Days attended: ${r.att}</p><table border="1">${T(['Subject','Curriculum','Grade','Comments'],'th')}${r.rows.map(x=>T([x.s,x.cur,x.g,x.cm])).join('')}</table>`}
+    focusDocs(k).forEach(d=>{o+=`<h2>Needs focus: ${h(d.title)} (${h(subj(d.subject))})</h2><table border="1">${T(['Item','Answer or sentence','Tricky part','Mastered'],'th')}${(d.items||[]).map(x=>T([x.front,x.back,x.hint||'',x.mastered?'yes':''])).join('')}</table>`});
+    o+=`<h2>All grades</h2><table border="1">${T(['Date','Subject','Assignment','Type','Score','Out of','Practice','Note'],'th')}${gradeRows(k).map(g=>T([g.date,g.subject,g.title,g.type||'',g.score,g.max,g.practice?'yes':'',g.note||''])).join('')}</table>`;
+  }
+  o+=`<h1>Task log</h1>`;
+  const days=Object.values(S.days).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.kid<b.kid?-1:1);
+  o+=`<table border="1">${T(['Date','Who','Task','Subject','Done','Notes'],'th')}${days.flatMap(x=>(x.tasks||[]).map(t=>T([x.date,K[x.kid]?.n||x.kid,t.title,t.subject||'',t.done?'yes':'',t.notes||'']))).join('')}</table>`;
+  return '<html><body>'+o+'</body></html>';
+}
+const ALLC=['days','grades','courses','events','links','comments','attendance','queues','settings','focus','cycles','plans','spell','supplies','templates','shelf','digests','meta','roles'];
+const allData=()=>{const o={exported:new Date().toISOString()};ALLC.forEach(c=>o[c]=S[c]||{});return o};
+async function exportAll(){let dl=null;try{dl=await claude.use('downloads')}catch(e){}if(!dl){toast('Downloads are not available in this view.');return}
+  try{await dl.save({filename:'Adams Homeschool data '+today()+'.json',data:JSON.stringify(allData())});toast('Downloaded. Import this file on the website.')}catch(e){toast('Download cancelled.')}}
+async function importAll(file){const msg=$('#impMsg');let data;try{data=JSON.parse(await file.text())}catch(e){msg.textContent='That file is not a dashboard data file.';return}
+  const jobs=[];ALLC.forEach(c=>{const o=data[c];if(o&&typeof o==='object')for(const id in o){let v=o[id];if(!v||typeof v!=='object')continue;if(c==='comments')v={...v,kid:id.split('_')[0]};if(c==='digests'&&!v.kid)v={...v,kid:id.split('_')[0]};jobs.push(['%s/%s'.replace('%s',c).replace('%s',id),v])}});
+  if(!jobs.length){msg.textContent='Nothing found in that file.';return}let n=0;msg.textContent=`Importing ${jobs.length} items...`;
+  for(const[p,v] of jobs){try{await db.doc(p).set(v)}catch(e){}n++;if(n%25===0)msg.textContent=`Imported ${n} of ${jobs.length}...`}
+  msg.textContent=`Done. Imported ${n} items.`;toast('Import finished.')}
+async function backup(b){
+  if(window.SITE&&window.siteDrive){const msg=$('#bkMsg');b.disabled=true;msg.textContent='Saving to your Google Drive...';
+    try{const r=await window.siteDrive.backup('Adams Homeschool Backup '+today(),buildBackup(),'Adams Homeschool Data '+today()+'.json',JSON.stringify(allData()));
+      const m={at:new Date().toISOString(),url:safeUrl(r.docUrl||''),json:!!r.jsonOk};S.meta.backup=m;save('meta/backup',m);render(true);toast('Backup saved: a Google Doc and a data file in your Drive.')}
+    catch(e){msg.textContent=(e&&e.message)||'The backup did not save.'}finally{b.disabled=false}return}
+  const msg=$('#bkMsg');
+  if(!mcp){msg.textContent='Google Drive is not reachable from this view. Open the dashboard on claude.ai with Google Drive connected.';return}
+  b.disabled=true;msg.textContent='Creating the Google Doc...';
+  try{
+    const r=await mcp.callTool('Google Drive','create_file',{title:'Adams Homeschool Backup '+today(),textContent:buildBackup(),contentMimeType:'text/html'});
+    const p=r.payload&&typeof r.payload==='object'?r.payload:{};const f=p.file||p;
+    const url=safeUrl(f.viewUrl||f.webViewLink||f.alternateLink||f.url||'')||(f.id?'https://docs.google.com/document/d/'+encodeURIComponent(f.id)+'/edit':'');
+    let jsonOk=false;try{const data=JSON.stringify(allData());await mcp.callTool('Google Drive','create_file',{title:'Adams Homeschool Data '+today()+'.json',textContent:data,contentMimeType:'application/json',disableConversionToGoogleType:true});jsonOk=true}catch(e){}
+    const m={at:new Date().toISOString(),url,json:jsonOk};S.meta.backup=m;save('meta/backup',m);render(true);toast(jsonOk?'Backup saved: a Google Doc and a data file in your Drive.':'Backup Google Doc saved. The data file did not save.');
+  }catch(e){
+    const c=e&&e.code;
+    msg.textContent=c==='needs_reauth'?'Google Drive needs to be reconnected in claude.ai Settings, Connectors.':c==='server_not_connected'?"Google Drive isn't connected. Check claude.ai Settings, Connectors.":c==='approval_required'?'Creating the doc needs your approval. Open the dashboard on claude.ai and allow Google Drive when asked.':c==='not_in_manifest'||c==='blocked_by_policy'?'Google Drive is turned off for this page.':'The backup may or may not have been created. Check your Google Drive before trying again.';
+  }finally{b.disabled=false}
+}
+
+// ---------- boot ----------
+fromHash();
+status('Connecting to your saved data...');
+const timer=setTimeout(()=>status("Your saved data can't be reached yet. Changes may not save."),10000);
+(async()=>{
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);status('Sign in to claude.ai to see and save your school data.');return}
+  const cols=['days','grades','courses','events','links','comments','meta','attendance','queues','settings','focus','cycles','plans','spell','supplies','templates','shelf','digests','roles'];let first=new Set();
+  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!snap.metadata.fromCache){first.add(c);if(first.size===cols.length){clearTimeout(timer);status('')}}render()},err=>{clearTimeout(timer);status('Some saved data could not load ('+err.code+').')}));
+  try{mcp=await claude.use('mcp')}catch(e){mcp=null}
+})();
+}
+</script>
+</body>
+</html>
