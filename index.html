@@ -196,7 +196,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=26"></script>
+<script src="plan.js?v=27"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1626,6 +1626,7 @@ onAuthStateChanged(auth,async u=>{
     if (TEACH.has(subj(t.subject)) && !/^Spelling/i.test(t.title)) o.push("mom");
     return o;
   }, keep2 = function(k, d, t) {
+    if (wsub && subj(t.subject) !== wsub) return false;
     if (t.done && !wshow) return false;
     if (wf === "all") return true;
     const o = sharedWith2(k, d, t).filter((x) => x !== "mom");
@@ -1649,7 +1650,10 @@ onAuthStateChanged(auth,async u=>{
     else if (wv === "day") range = fmt(wd, { weekday: "long", month: "short", day: "numeric" });
     else range = pd(wm).toLocaleDateString(void 0, { month: "long", year: "numeric" });
     const sg = (name, opts, cur) => '<div class="sgm" role="group">'.concat(opts.map(([v, l]) => "<button data-".concat(name, '="').concat(v, '" aria-pressed="').concat(cur === v, '">').concat(l, "</button>")).join(""), "</div>");
-    let html = '<div class="wbar">'.concat(sg("wv", [["day", "Day"], ["week", "Week"], ["month", "Month"]], wv)).concat(sg("wl", [["list", "List"], ["cal", "Calendar"]], wl), '<div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">\u203A</button></div><b class="wrange">').concat(range, '</b><button class="pri" data-add="').concat(k, "|").concat(wv === "day" ? wd : week <= td && td <= addD(week, 4) ? td : week, '">+ Add task</button>').concat(sg("wf", [["all", "All"], ["me", "Just me"], ["others", "With others"]], wf), '<button class="sm" data-wshow="1" aria-pressed="').concat(wshow, '">').concat(wshow ? "Hide completed" : "Show completed", "</button></div>");
+    const subs = [...new Set(Object.values(S.days).filter((x) => x.kid === k).flatMap((x) => (x.tasks || []).map((t) => subj(t.subject))))].filter(Boolean).sort();
+    if (wsub && !subs.includes(wsub)) wsub = "";
+    const SUBLBL = (n) => n === "Electives" ? "WORLD Watch and electives" : n === "Bible" ? "Bible and Advent" : n;
+    let html = '<div class="wbar">'.concat(sg("wv", [["day", "Day"], ["week", "Week"], ["month", "Month"]], wv)).concat(sg("wl", [["list", "List"], ["cal", "Calendar"]], wl), '<select data-wsub="1" aria-label="Show one subject" style="min-height:36px;padding:4px 8px;max-width:220px"><option value="">All subjects</option>').concat(subs.map((n) => '<option value="'.concat(h(n), '"').concat(wsub === n ? " selected" : "", ">Only ").concat(h(SUBLBL(n)), "</option>")).join(""), '</select><div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">\u203A</button></div><b class="wrange">').concat(range, '</b><button class="pri" data-add="').concat(k, "|").concat(wv === "day" ? wd : week <= td && td <= addD(week, 4) ? td : week, '">+ Add task</button>').concat(sg("wf", [["all", "All"], ["me", "Just me"], ["others", "With others"]], wf), '<button class="sm" data-wshow="1" aria-pressed="').concat(wshow, '">').concat(wshow ? "Hide completed" : "Show completed", "</button></div>");
     html += "".concat(lessonsMissing2() ? '<p class="tip">Step-by-step lessons for the '.concat(h(Y().label), " curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>") : "");
     const side = k !== "mom" && GIRLS.includes(k) ? planBar2(k) + girlSnap2(k) + myCycleBox2(k) + zoneCard2(k, week) : "";
     const cut = html.length;
@@ -2582,6 +2586,7 @@ onAuthStateChanged(auth,async u=>{
   const KD = (x) => /^Cook/.test(x) ? "c" : /^Freezer/.test(x) ? "t" : "n";
   const tkey = (t) => subj(t.subject) + "|" + String(t.title).trim().toLowerCase();
   const isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
+  let wsub = "";
   let AHEAD = null;
   const colorsHtml = (k) => colorRows2(k);
   const FOCUS_ORDER = ["Language", "Math", "Science", "History", "Bible", "Reading", "Foreign language", "Electives", "Other"];
@@ -3778,6 +3783,11 @@ onAuthStateChanged(auth,async u=>{
     if (t.dataset && t.dataset.pgf && t.tagName !== "SELECT") PG[t.dataset.pgf] = t.value;
   });
   document.addEventListener("change", (e) => {
+    if (e.target.dataset && e.target.dataset.wsub) {
+      wsub = e.target.value;
+      render2(true);
+      return;
+    }
     const t = e.target, ds = t.dataset;
     if (t.id === "term") {
       term = t.value;
