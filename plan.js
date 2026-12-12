@@ -91,5 +91,6 @@ function daily(k,d){const w=dow(d);const o=[bible(d),{subject:'PE/Sports',title:
 function holiday(k,d){return [bible(d),{subject:'Math',title:'Math facts, 20 minutes',steps:['Practice math facts for 20 minutes with flash cards or a facts game.']},{subject:'Reading',title:'Reading and audiobook, 2 hours',steps:['Read your book for 1 hour.','Listen to an audiobook for 1 hour.']},{subject:'Typing',title:'Typing on TypeLit.io, 15 minutes',steps:['Type a classic on TypeLit.io for 15 minutes.']},{subject:'Art',title:'Music and art, 1 hour',steps:['Practice your instrument for 30 minutes.','Spend 30 minutes on art or a holiday craft.']},{subject:'Electives',title:'Family learning, 1 hour',steps:['Watch a documentary, visit a museum, or play an educational game with the family.']}]}
 
 function queues(k){const q={ng:ngItems(k),sci:sciItems(k),sh:k==='hazel'?sh6Items():sh7Items()};if(k==='chloe')q.math=saxItems();return q}
-return {year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow};
+function zoneOf(k,d){return ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3]}
+return {year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
 })();
