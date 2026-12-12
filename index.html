@@ -167,10 +167,10 @@ onAuthStateChanged(auth,async u=>{
   const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=()=>signOut(auth);const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
   const db={
     collection(c){return {onSnapshot(cb,err){
-      if(role.role==='mom')return onSnapshot(collection(fs,c),cb,err);
-      if(KIDQ.includes(c))return onSnapshot(query(collection(fs,c),where('kid','==',role.kid)),cb,err);
-      if(IDQ.includes(c))return onSnapshot(doc(fs,c,role.kid),ds=>cb({docs:ds.exists()?[{id:ds.id,data:()=>ds.data()}]:[],metadata:ds.metadata}),err);
-      if(SHARED.includes(c))return onSnapshot(collection(fs,c),cb,err);
+      const O={includeMetadataChanges:true};if(role.role==='mom')return onSnapshot(collection(fs,c),O,cb,err);
+      if(KIDQ.includes(c))return onSnapshot(query(collection(fs,c),where('kid','==',role.kid)),O,cb,err);
+      if(IDQ.includes(c))return onSnapshot(doc(fs,c,role.kid),O,ds=>cb({docs:ds.exists()?[{id:ds.id,data:()=>ds.data()}]:[],metadata:ds.metadata}),err);
+      if(SHARED.includes(c))return onSnapshot(collection(fs,c),O,cb,err);
       setTimeout(()=>cb({docs:[],metadata:{fromCache:false}}),0);return ()=>{}}}},
     doc(path){const r=doc(fs,...path.split('/'));return {set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}}};
   const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
@@ -913,6 +913,8 @@ function ensureWeek(k,m){if(!window.__loaded||!GIRLS.includes(k)||m<curWeek())re
   for(let i=0;i<5;i++){const d=addD(m,i);const L=tasks(k,d);if(L.some(t=>/^WORLD Watch/i.test(t.title||'')&&!t.fixed))setTasks(k,d,L.map(t=>/^WORLD Watch/i.test(t.title||'')?{...t,fixed:true}:t))}
   if([0,1,2,3,4].some(i=>tasks(k,addD(m,i)).some(t=>t.planned&&!t.fixed)))return;
   const w0=week;week=m;QUIET=true;try{if(!tasks(k,trayOf(m)).some(t=>t.planDate))planWeek(k);autoFill(k)}finally{QUIET=false;week=w0}}
+// one-time cleanup: clear untouched, auto-planned future lessons so the whole year can be re-laid in order
+function replanFuture(){HOLD=true;try{const from=curWeek();Object.values(S.days).forEach(x=>{if(!GIRLS.includes(x.kid))return;const dd=isTray(x.date)?x.date.slice(5):x.date;if(dd<from)return;const L=x.tasks||[];const keep=L.filter(t=>!(t.planned&&!t.done&&!t.upd&&!(t.qa&&t.qa.length)&&!t.by));if(keep.length!==L.length)setTasks(x.kid,x.date,keep)})}finally{HOLD=false}}
 function ensureYear(ks){HOLD=true;try{const end=Y().end;for(let m=curWeek();m<=end;m=addD(m,7))ks.forEach(k=>ensureWeek(k,m))}finally{HOLD=false;render(true)}}
 function go(v){if(KIDROLE()&&v!==KIDROLE())v=KIDROLE();view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render(true);scrollTo(0,0)}
 function fromHash(){const v=location.hash.slice(1);view=KIDROLE()||(K[v]?v:'mom');render(true)}
@@ -1178,7 +1180,7 @@ const timer=setTimeout(()=>status("Your saved data can't be reached yet. Changes
   try{db=await claude.use('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);status('Sign in to claude.ai to see and save your school data.');return}
   const cols=['days','grades','courses','events','links','comments','meta','attendance','queues','settings','focus','cycles','plans','spell','supplies','templates','shelf','digests','roles'];let first=new Set();
-  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!snap.metadata.fromCache){first.add(c);if(first.size===cols.length){clearTimeout(timer);status('');if(!window.__loaded){window.__loaded=true;setTimeout(()=>{ensureYear(KIDROLE()?[KIDROLE()]:GIRLS)},300)}}}render()},err=>{clearTimeout(timer);status('Some saved data could not load ('+err.code+').')}));
+  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!snap.metadata.fromCache){first.add(c);if(first.size===cols.length){clearTimeout(timer);status('');if(!window.__loaded){window.__loaded=true;setTimeout(()=>{if(!KIDROLE()&&((S.settings.plan||{}).ver||0)<2){replanFuture();const pv={ver:2,at:new Date().toISOString()};S.settings.plan=pv;save('settings/plan',pv)}ensureYear(KIDROLE()?[KIDROLE()]:GIRLS)},300)}}}render()},err=>{clearTimeout(timer);status('Some saved data could not load ('+err.code+').')}));
   try{mcp=await claude.use('mcp')}catch(e){mcp=null}
 })();
 }
