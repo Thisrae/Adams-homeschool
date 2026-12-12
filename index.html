@@ -190,13 +190,13 @@ onAuthStateChanged(auth,async u=>{
     const cl=await g('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader');const cals=(cl.items||[]).filter(c=>c.selected!==false&&!/holiday|#contacts@|#weather/i.test(c.id));
     const tmin=new Date(from+'T00:00:00').toISOString(),tmax=new Date(to+'T23:59:59').toISOString();const out=[];
     await Promise.all(cals.map(async c=>{try{const ev=await g('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(c.id)+'/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(tmin)+'&timeMax='+encodeURIComponent(tmax));
-      (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
-    out.sort((a,b)=>a.start<b.start?-1:1);return out}}}
+      (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({mine:!!c.primary,cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
+    out.sort((a,b)=>(a.start<b.start?-1:a.start>b.start?1:(b.mine-a.mine)));const seen=new Set();const uniq=out.filter(e=>{const k=e.title.trim().toLowerCase()+'|'+e.start;if(seen.has(k))return false;seen.add(k);return true});return uniq}}}
   window.__resolveReady({db,downloads});
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=20"></script>
+<script src="plan.js?v=21"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
