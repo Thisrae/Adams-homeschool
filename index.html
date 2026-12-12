@@ -144,7 +144,7 @@ window.claude={use:async n=>{const x=await window.__ready;return x[n]||null}};
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,reauthenticateWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,query,where,limit,onSnapshot,doc,setDoc,deleteDoc,getDoc,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,waitForPendingWrites,terminate,clearIndexedDbPersistence,collection,query,where,limit,onSnapshot,doc,setDoc,deleteDoc,getDoc,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyAHSagTExcyBgqYRQjVYUhv4l5G1wC-ct4",authDomain:"adams-household-management.firebaseapp.com",projectId:"adams-household-management",storageBucket:"adams-household-management.firebasestorage.app",messagingSenderId:"1006939912842",appId:"1:1006939912842:web:b979728c3e04e477e80b73"});
 const auth=getAuth(app);
 const fs=initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -158,13 +158,13 @@ const KIDQ=['days','grades','courses','focus','plans','digests','comments','cycl
 let started=false;
 onAuthStateChanged(auth,async u=>{
   if(!u){if(started)location.reload();signInScreen();return}
-  const em=(u.email||'').toLowerCase();show('<p>Loading...</p>');
+  const em=(u.email||'').toLowerCase();try{const last=localStorage.getItem('lastEmail');localStorage.setItem('lastEmail',em);if(last&&last!==em){try{await terminate(fs);await clearIndexedDbPersistence(fs)}catch(e){}location.reload();return}}catch(e){}show('<p>Loading...</p>');
   let role=null;
   try{const r=await getDoc(doc(fs,'roles',em));if(r.exists())role=r.data()}catch(e){}
   if(!role){try{await getDocs(query(collection(fs,'roles'),limit(1)));role={role:'mom'}}catch(e){}}
   if(!role){show(`<h1>Not set up yet</h1><p>${esc(em)} isn't on the family list. Ask Mom to add you.</p><button id="so">Use a different account</button>`);document.getElementById('so').onclick=()=>signOut(auth);return}
   window.ROLE=role;started=true;gate.style.display='none';
-  const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=()=>signOut(auth);const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
+  const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=async()=>{b.disabled=true;b.textContent='Saving...';try{await Promise.race([waitForPendingWrites(fs),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{await signOut(auth)}catch(e){}try{await terminate(fs);await clearIndexedDbPersistence(fs)}catch(e){}location.reload()};const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
   const db={
     collection(c){return {onSnapshot(cb,err){
       const O={includeMetadataChanges:true};if(role.role==='mom')return onSnapshot(collection(fs,c),O,cb,err);
