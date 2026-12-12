@@ -182,11 +182,20 @@ onAuthStateChanged(auth,async u=>{
       if(!r.ok){const t=await r.text();throw new Error(/has not been used|disabled/i.test(t)?'The Google Drive API is not turned on for this project yet.':'Google Drive refused the backup ('+r.status+').')}return r.json()};
     const d=await up({name:docTitle,mimeType:'application/vnd.google-apps.document'},html,'text/html; charset=UTF-8');let jsonOk=false;try{await up({name:jsonName,mimeType:'application/json'},json,'application/json');jsonOk=true}catch(e){}
     return {docUrl:d.webViewLink||('https://docs.google.com/document/d/'+d.id+'/edit'),jsonOk}}};
+  if(role.role==='mom'){let ctok=null,cexp=0;window.siteCal={async week(from,to){
+    if(!ctok||Date.now()>cexp){const p=new GoogleAuthProvider();p.addScope('https://www.googleapis.com/auth/calendar.readonly');p.setCustomParameters({login_hint:u.email});
+      try{const res=await reauthenticateWithPopup(u,p);ctok=GoogleAuthProvider.credentialFromResult(res).accessToken;cexp=Date.now()+50*60*1000}catch(e){throw new Error('Google did not give permission to read your calendar. Try again and allow Calendar.')}}
+    const g=async url=>{const r=await fetch(url,{headers:{Authorization:'Bearer '+ctok}});if(!r.ok){const t=await r.text();if(r.status===401){ctok=null}throw new Error(/has not been used|disabled/i.test(t)?'The Google Calendar API is not turned on for this project yet.':'Google Calendar refused ('+r.status+').')}return r.json()};
+    const cl=await g('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader');const cals=(cl.items||[]).filter(c=>c.selected!==false&&!/holiday|#contacts@|#weather/i.test(c.id));
+    const tmin=new Date(from+'T00:00:00').toISOString(),tmax=new Date(to+'T23:59:59').toISOString();const out=[];
+    await Promise.all(cals.map(async c=>{try{const ev=await g('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(c.id)+'/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(tmin)+'&timeMax='+encodeURIComponent(tmax));
+      (ev.items||[]).forEach(e=>{if(e.status==='cancelled')return;const s0=e.start||{},e0=e.end||{};out.push({cal:c.summaryOverride||c.summary||'',color:c.backgroundColor||'',title:e.summary||'(no title)',allDay:!!s0.date,start:s0.dateTime||s0.date,end:e0.dateTime||e0.date,where:e.location||'',link:e.htmlLink||''})})}catch(err){if(/not turned on/.test(err.message))throw err}}));
+    out.sort((a,b)=>a.start<b.start?-1:1);return out}}}
   window.__resolveReady({db,downloads});
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=18"></script>
+<script src="plan.js?v=19"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -685,6 +694,54 @@ onAuthStateChanged(auth,async u=>{
       html += '</div><p class="mut">Each day shows how many items each girl finished. Tap a date to open that week.</p>';
     }
     return html;
+  }, needsMe2 = function() {
+    const out = [], m = curWeek(), td = today();
+    const nG = gradeQueue2().filter((x) => x.date < (md || td) || x.done).length;
+    if (nG) out.push("<li>".concat(nG, " item").concat(nG > 1 ? "s" : "", ' to grade <button class="sm" data-msec="grading">Grade</button></li>'));
+    {
+      const nq = openQs2().length;
+      if (nq) out.push("<li>".concat(nq, " question").concat(nq > 1 ? "s" : "", " from the girls. Answer ").concat(nq > 1 ? "them" : "it", " at the top of this page.</li>"));
+    }
+    GIRLS.forEach((k) => {
+      const p = planOf(k, m);
+      if (p.status === "sent") out.push("<li><b>".concat(K[k].n, "</b> sent her plan for the week of ").concat(fmt(m, { month: "short", day: "numeric" }), ". It is waiting for your OK on her tab.</li>"));
+    });
+    GIRLS.forEach((k) => {
+      const ds = [];
+      for (let i = 0; i < 5; i++) {
+        const d = addD(m, i);
+        if (tasks(k, d).some((t) => !t.done && subj(t.subject) === "Math" && /______/.test(t.title || ""))) ds.push(fmt(d, { weekday: "short" }));
+      }
+      if (ds.length) out.push("<li>Fill in <b>".concat(K[k].n, "</b>'s math lesson: ").concat(ds.join(", "), ' <button class="sm" data-psec="homework" data-goplan="1">Edit homework</button></li>'));
+    });
+    const dec = [["January Bible plan", "2027-01-04"], ["Spring science", "2027-01-04"], ["History after Notgrass", "2027-03-01"]].filter((x) => td < x[1]);
+    if (dec.length) out.push("<li>Still to decide: ".concat(dec.map((x) => h(x[0])).join(", "), "</li>"));
+    return '<div class="card sec" style="border-left:6px solid #9b2f2f"><h3 style="margin-top:0">Needs me</h3>'.concat(out.length ? '<ul style="margin:0;padding-left:18px;display:grid;gap:6px">'.concat(out.join(""), "</ul>") : '<p class="mut" style="margin:0">Nothing waiting on you.</p>', "</div>");
+  }, gcalCard2 = function() {
+    if (!window.siteCal) return "";
+    const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
+    if (GCAL.wk !== from) {
+      GCAL.ev = null;
+      GCAL.err = "";
+    }
+    let body = "";
+    if (GCAL.busy) body = '<p class="mut" style="margin:0">Loading your calendar...</p>';
+    else if (GCAL.err) body = '<p style="margin:0 0 8px;color:#9b2f2f">'.concat(h(GCAL.err), "</p>");
+    if (GCAL.ev && !GCAL.busy) {
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addD(from, i);
+        const L = GCAL.ev.filter((e) => {
+          const s0 = e.start.slice(0, 10);
+          let e0 = (e.end || e.start).slice(0, 10);
+          if (e.allDay) e0 = addD(e0, -1);
+          return s0 <= d && d <= e0;
+        });
+        if (L.length) days.push('<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'.concat(fmt(d, { weekday: "short", month: "short", day: "numeric" }), "</b>").concat(L.map((e) => '<div style="font-size:14px;display:flex;gap:6px;align-items:flex-start;margin-top:2px"><i class="sq" style="background:'.concat(h(e.color || "#888"), ';flex:none;margin-top:4px"></i><span>').concat(e.allDay ? '<span class="mut">All day</span> ' : "<b>".concat(h(new Date(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase()), "</b> ")).concat(h(e.title)).concat(e.where ? ' <span class="mut">\xB7 '.concat(h(e.where), "</span>") : "", "</span></div>")).join(""), "</div>"));
+      }
+      body += days.length ? days.join("") : '<p class="mut" style="margin:0">Nothing on your calendar this week.</p>';
+    }
+    return '<div class="card sec"><h3 style="margin-top:0">My calendar, '.concat(fmt(from, { month: "short", day: "numeric" }), " to ").concat(fmt(to, { month: "short", day: "numeric" }), "</h3>").concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button></div>");
   }, momToday2 = function() {
     const d = md;
     const map = {};
@@ -726,7 +783,7 @@ onAuthStateChanged(auth,async u=>{
     side += monthCal2(d);
     side += '<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">'.concat(fmt(d, { weekday: "long", month: "short", day: "numeric" }), ', with boxes to check off and every step.</p><div class="row" style="gap:6px">').concat(GIRLS.map((k) => pill(k, psk === k, 'data-psk="'.concat(k, '"'))).join(""), '</div><button class="pri" style="margin-top:10px" data-pday="').concat(psk, '">Download to print</button></div>');
     side += '<div class="card"><h3>Quick checklist</h3>'.concat(Q.map((q2) => '<div class="trow'.concat(q2.done ? " done" : "", '"><input type="checkbox" data-qt="').concat(h(q2.id), '" ').concat(q2.done ? "checked" : "", ' aria-label="Done: ').concat(h(q2.text), '"><div class="tb">').concat(h(q2.text), '</div><button class="sm" data-qx="').concat(h(q2.id), '" aria-label="Remove ').concat(h(q2.text), '">\xD7</button></div>')).join(""), '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>');
-    side = chgCard2() + offCard2(d) + side;
+    side = needsMe2() + gcalCard2() + chgCard2() + offCard2(d) + side;
     {
       const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
       if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
@@ -2120,7 +2177,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
@@ -2269,6 +2326,19 @@ onAuthStateChanged(auth,async u=>{
     const H = +m[1];
     return (H % 12 || 12) + ":" + m[2] + (H < 12 ? " am" : " pm");
   };
+  let GCAL = { ev: null, busy: false, err: "", wk: null };
+  async function loadGcal() {
+    const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
+    GCAL = { ev: GCAL.ev, busy: true, err: "", wk: from };
+    render2(true);
+    try {
+      const ev = await window.siteCal.week(from, to);
+      GCAL = { ev, busy: false, err: "", wk: from };
+    } catch (e) {
+      GCAL = { ev: null, busy: false, err: e.message || "Could not load your calendar.", wk: from };
+    }
+    render2(true);
+  }
   async function printDay(k, d) {
     const L = tasks(k, d);
     if (!L.length) {
@@ -2754,6 +2824,10 @@ onAuthStateChanged(auth,async u=>{
       }
       const id = view + "_" + uid();
       setFocus2(id, { kid: view, subject: $("#fnS").value, title: t, kind: $("#fnK").value, items: [] });
+      return;
+    }
+    if (ds.gcal) {
+      loadGcal();
       return;
     }
     if (ds.msec) {
