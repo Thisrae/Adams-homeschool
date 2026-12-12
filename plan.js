@@ -81,6 +81,8 @@ lasag:["Lindsay's lasagna",'Lindsay Woodward','','the lasagna (it needs a full d
 ziti:['Baked ziti','Southern Living','https://www.southernliving.com/baked-ziti-8412072','the meat sauce','Boil the ziti, layer with the sauce and cheese, and bake as the recipe says.'],
 alf:['Chicken Alfredo casserole','Southern Living','https://www.southernliving.com/recipes/creamy-chicken-alfredo-casserole-recipe','the casserole (it needs a full thaw)','Bake covered at 375 until hot in the center, then add the cheese for 5 minutes. Top with basil and paprika.']};
 const MBO={1:['lemon','greek','saus','pork'],2:['carn','asada','tinga','beef'],4:['spag','lasag','ziti','alf']};
+const MBX={3:["Rae's chili",'Creamy chicken soup','Zuppa toscana','Turkey taco soup'],5:['Chicken fried rice','Bibimbap','Egg roll bowls','Chicken ramen'],6:['Hamburgers','Pizza night','Steak night','Beef bourguignon']};
+function dinnerName(d){const w=dow(d);const n=wk(monday(d),MB_START);if(n<0||n>=MB_WEEKS)return null;if(w===0)return 'Leftovers';if(MBO[w])return MBM[MBO[w][n%4]][0];return MBX[w][n%4]}
 function mealOn(d){const w=dow(d);if(!MBO[w])return null;const n=wk(monday(d),MB_START);if(n<0||n>=MB_WEEKS)return null;return MBM[MBO[w][n%4]]}
 const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const ROT={hazel:0,afton:1,chloe:2},COOK={afton:1,chloe:2,hazel:4};
@@ -116,5 +118,5 @@ function holiday0(k,d){return [bible(d),{subject:'Math',title:'Math facts, 20 mi
 
 function queues(k){const q={ng:ngItems(k),sci:sciItems(k),sh:k==='hazel'?sh6Items():sh7Items()};if(k==='chloe')q.math=saxItems();return q}
 function zoneOf(k,d){return ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3]}
-return {mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
+return {dinnerName,COOK,mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
 })();

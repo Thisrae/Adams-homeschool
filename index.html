@@ -186,7 +186,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=9"></script>
+<script src="plan.js?v=10"></script>
 <script>
 {
 const K={afton:{n:'Afton',c:'var(--a)'},chloe:{n:'Chloe',c:'var(--c)'},hazel:{n:'Hazel',c:'var(--h)'},mom:{n:'Mom',c:'var(--m)'}};
@@ -419,7 +419,7 @@ function momToday(){const d=md;
   side+=`<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}, with boxes to check off and every step.</p><div class="row" style="gap:6px">${GIRLS.map(k=>pill(k,psk===k,`data-psk="${k}"`)).join('')}</div><button class="pri" style="margin-top:10px" data-pday="${psk}">Download to print</button></div>`;
   side+=`<div class="card"><h3>Quick checklist</h3>${Q.map(q=>`<div class="trow${q.done?' done':''}"><input type="checkbox" data-qt="${h(q.id)}" ${q.done?'checked':''} aria-label="Done: ${h(q.text)}"><div class="tb">${h(q.text)}</div><button class="sm" data-qx="${h(q.id)}" aria-label="Remove ${h(q.text)}">×</button></div>`).join('')}<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>`;
   side=chgCard()+offCard(d)+side;{const sm2=supOf(curWeek()).items.filter(x=>!x.done).length;if(sm2)side+=`<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">${sm2} thing${sm2>1?'s':''} to get for the week of ${fmt(curWeek(),{month:'short',day:'numeric'})}.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>`}
-  side+=zoneMom();side+=cySide();side+=backupCard();
+  side+=dinnersMom(d);side+=zoneMom();side+=cySide();side+=backupCard();
   side+=`<div class="card"><h3>School days</h3>${GIRLS.map(k=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</span><b>${attendance(k,Y().start,'2099-12-31')} of 180</b></div>`).join('')}</div>`;
   const wd0=pd(d).getDay(),snapTop=(wd0===6||wd0===0)?`<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly snapshots are ready</h2><button class="pri" data-psec="snap" data-goplan="1">Open snapshots</button></div></div>`:'';
   return `<div class="two"><div>${snapTop}${qCard()}${skipCard()}${planCheck(d)}${main}</div><div class="side">${side}</div></div>`;
@@ -744,6 +744,13 @@ function zoneCard(k,m){if(!window.PLAN||!PLAN.zoneOf||isBreak(m))return '';const
   return `<details class="card" style="margin-bottom:12px;border-left:6px solid ${sc('Chores',k)}" ${pd(today()).getDay()===1||pd(today()).getDay()===6||pd(today()).getDay()===0?'open':''}><summary style="cursor:pointer"><b>My chore zone this week: ${h(z.name)}</b> <span class="mut">· next week: ${h(nz.name)}</span></summary>
   <div class="row" style="align-items:flex-start;gap:24px;margin-top:8px"><div style="flex:2;min-width:260px"><b>Every day</b><ul style="margin:4px 0">${z.daily.map(x=>`<li>${h(x)}</li>`).join('')}<li>The Dump: put away everything at the bottom of the stairs that belongs to you.</li><li>Garden: check your list on the kitchen sliding door.</li></ul></div>
   <div style="flex:1;min-width:200px"><b>Deep clean days</b><ul style="margin:4px 0">${Object.keys(z.deep).map(w=>{const x=PLAN.deepOn(z,addD(m,(+w+6)%7));return `<li><b>${DOWN[w]}:</b> ${h(x[0])}${z.deep[w].alt?` <span class="mut">(takes turns with ${h(z.deep[w].alt.map(a=>a[0]).filter(n=>n!==x[0]).join(', '))})</span>`:''}</li>`}).join('')}</ul></div></div></details>`}
+function dinnersMom(d){if(!window.PLAN||!PLAN.dinnerName)return '';const w0=pd(d).getDay(),m=(w0===0||w0===6)?addD(monday(d),7):monday(d);const NO=['2026-12-23','2026-12-25','2026-12-26'];
+  const rows=[0,1,2,3,4,5,6].map(i=>{const dd=addD(m,i),wd=pd(dd).getDay();const cook=GIRLS.find(k=>PLAN.COOK[k]===wd);let name=null;
+    if(cook){const t=tasks(cook,dd).find(x=>/^Cook dinner/.test(x.title||''));if(t)name=t.title.replace(/^Cook dinner:?\s*/,'')||null}
+    if(!name&&!NO.includes(dd))name=PLAN.dinnerName(dd);
+    const who=cook&&!NO.includes(dd)&&!(isBreak(dd)&&!tasks(cook,dd).some(x=>/^Cook dinner/.test(x.title||'')))?cook:null;
+    return `<div class="row" style="justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:nowrap"><b style="width:38px;flex:none">${fmt(dd,{weekday:'short'})}</b><span style="flex:1">${NO.includes(dd)?'<span class="mut">No assigned dinner</span>':name?h(name):'<span class="mut">Her pick</span>'}</span><span style="flex:none">${who?`<span class="dot" style="background:${K[who].c}"></span> ${K[who].n}`:'<span class="mut">Family</span>'}</span></div>`}).join('');
+  return `<div class="card sec"><h3 style="margin-top:0">Dinners, week of ${fmt(m,{month:'short',day:'numeric'})}</h3>${rows}<p class="mut" style="margin:6px 0 0;font-size:13px">From the Winter Meal Board. Change a girl's dinner in Edit homework.</p></div>`}
 function zoneMom(){if(!window.PLAN||!PLAN.zoneOf)return '';const m=curWeek();return `<div class="card sec"><h3 style="margin-top:0">Chore zones, week of ${fmt(m,{month:'short',day:'numeric'})}</h3>${GIRLS.map(k=>`<div class="row" style="justify-content:space-between;padding:3px 0"><span><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</span><b>${h(PLAN.zoneOf(k,m).name)}</b></div>`).join('')}<p class="mut" style="margin:6px 0 0;font-size:13px">Zones rotate every Monday.</p></div>`}
 function girlSnap(k){const t=today(),w=pd(t).getDay();if(!(w===6||w===0||w===1))return '';const m=w===1?monday(t):addD(monday(t),7);const P=addD(m,-7),f=weekFacts(k,P),dg=S.digests[k+'_'+m];const v=VERSES[Math.floor(pd(m)/6048e5)%VERSES.length];
   const prompts=dg&&Array.isArray(dg.girlPrompts)&&dg.girlPrompts.length?dg.girlPrompts:girlPrompts(k,m);
