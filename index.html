@@ -186,7 +186,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=6"></script>
+<script src="plan.js?v=7"></script>
 <script>
 {
 const K={afton:{n:'Afton',c:'var(--a)'},chloe:{n:'Chloe',c:'var(--c)'},hazel:{n:'Hazel',c:'var(--h)'},mom:{n:'Mom',c:'var(--m)'}};
@@ -248,7 +248,7 @@ const COUNTS={school:1,light:1,trip:1};
 const att=k=>S.attendance[k]||{};
 function attendance(k,from,to){const A=att(k),log=A.days||{},th=A.baselineThrough||'';let n=(A.baselineDays&&from<=th)?A.baselineDays:0;const seen=new Set();
   for(const d in log){if(d>th&&d>=from&&d<=to&&d<=today()&&COUNTS[log[d]])n++;seen.add(d)}
-  Object.values(S.days).forEach(x=>{if(x.kid===k&&x.date>th&&x.date>=from&&x.date<=to&&!seen.has(x.date)&&(x.tasks||[]).some(t=>t.done))n++});return n}
+  Object.values(S.days).forEach(x=>{if(x.kid===k&&x.date>th&&x.date>=from&&x.date<=to&&!seen.has(x.date)&&(x.tasks||[]).some(t=>t.done&&!t.brk))n++});return n}
 function setDayType(k,d,v){const A={...att(k)};A.days={...(A.days||{})};if(v)A.days[d]=v;else delete A.days[d];S.attendance[k]=A;save('attendance/'+k,A);render(true)}
 
 // grades: retakes of the same assignment are averaged together; then tests 50%, quizzes 30%, daily work 20%
@@ -278,7 +278,9 @@ function qNext(k,q){const list=Qs(k)[q];if(!list)return -1;const st=Math.max(0,l
 const toTask=x=>({id:uid(),title:x.title,subject:x.subject,steps:x.steps||[],gradable:!!x.graded,qid:x.id||null,done:false,notes:'',planned:true,...(fixedPlan(x)?{fixed:true}:{})});
 function buildDay(k,d){
   if(!window.PLAN){toast('Lesson plans did not load. Reload the page.');return null}
-  const w=pd(d).getDay();if(w===0||w===6||isBreak(d))return null;const ty=(att(k).days||{})[d];if(ty==='sick'||ty==='off')return null;
+  const w=pd(d).getDay();if(w===0||w===6)return null;const ty=(att(k).days||{})[d];if(ty==='sick'||ty==='off')return null;
+  const isHoli=PLAN.HOLI.includes(d);
+  if(isBreak(d)&&!isHoli){if(tasks(k,d).some(t=>t.planned))return null;const L=[PLAN.daily(k,d)[0],...(PLAN.chores(k,d)||[]).filter(x=>x.subject==='Chores'&&/^Chore zone/.test(x.title))];return {L:L.map(x=>({...toTask(x),fixed:true,brk:true})),holi:true}}
   if(tasks(k,d).some(t=>t.planned)||tasks(k,trayOf(monday(d))).some(t=>t.planDate===d))return null;
   let L=[];
   if(PLAN.HOLI.includes(d))L=PLAN.holiday(k,d);
