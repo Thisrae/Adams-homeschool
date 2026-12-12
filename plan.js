@@ -116,7 +116,8 @@ function daily(k,d){const w=dow(d);const o=[bible(d),exercise(k,d)];
   o.push({subject:'Reading',title:'Reading, 20 to 30 minutes',steps:['Read your book for 20 to 30 minutes: ______________','Then tell Mom in one sentence what happened and what you think will happen next.']});
   o.push(worldWatch(k));
   if(k==='afton'&&w===1)o.push(drumLesson());
-  o.push({subject:'Typing',title:'Typing on TypeLit.io, 15 minutes',steps:['Type a classic on TypeLit.io for 15 minutes. The book Mom picked: ______________','Match each word as you go. Keep your eyes on the screen, not your hands.']},music(k));
+  o.push({subject:'Typing',title:'Typing on TypeLit.io, 15 minutes',steps:['Type a classic on TypeLit.io for 15 minutes. The book Mom picked: ______________','Match each word as you go. Keep your eyes on the screen, not your hands.']});
+  if(!(k==='afton'&&w===1))o.push(music(k));
   if(k==='chloe')o.push({subject:'Chores',title:'Walk the dog, 10 am',steps:['Walk Blitz at 10 am.']});
   return o}
 function holiday(k,d){return holiday0(k,d).concat(chores(k,d).filter(x=>x.subject==='Chores'||x.subject==='Life skills'))}

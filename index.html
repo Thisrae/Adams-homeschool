@@ -186,7 +186,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=13"></script>
+<script src="plan.js?v=14"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1837,6 +1837,10 @@ onAuthStateChanged(auth,async u=>{
       if (L.some((t) => t.planned) && !L.some((t) => /^Drum lesson/.test(t.title || "")) && !isBreak2(d)) {
         const dl = PLAN.drumLesson();
         setTasks2(k, d, L.concat({ ...toTask(dl), time: dl.time, fixed: true }));
+      }
+      {
+        const L2 = tasks(k, d);
+        if (L2.some((t) => /^Drum lesson/.test(t.title || "")) && L2.some((t) => t.planned && !t.done && t.title === "Drums, 20 minutes")) setTasks2(k, d, L2.filter((t) => !(t.planned && !t.done && t.title === "Drums, 20 minutes")));
       }
     }
     if (window.PLAN && PLAN.worldWatch) for (let i = 0; i < 5; i++) {
