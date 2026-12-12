@@ -196,7 +196,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=27"></script>
+<script src="plan.js?v=28"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -818,7 +818,8 @@ onAuthStateChanged(auth,async u=>{
     side += monthCal2(d);
     side += '<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">'.concat(fmt(d, { weekday: "long", month: "short", day: "numeric" }), ', with boxes to check off and every step.</p><div class="row" style="gap:6px">').concat(GIRLS.map((k) => pill(k, psk === k, 'data-psk="'.concat(k, '"'))).join(""), '</div><button class="pri" style="margin-top:10px" data-pday="').concat(psk, '">Download to print</button></div>');
     side += '<div class="card"><h3>Quick checklist</h3>'.concat(Q.map((q2) => '<div class="trow'.concat(q2.done ? " done" : "", '"><input type="checkbox" data-qt="').concat(h(q2.id), '" ').concat(q2.done ? "checked" : "", ' aria-label="Done: ').concat(h(q2.text), '"><div class="tb">').concat(h(q2.text), '</div><button class="sm" data-qx="').concat(h(q2.id), '" aria-label="Remove ').concat(h(q2.text), '">\xD7</button></div>')).join(""), '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>');
-    side = needsMe2() + chgCard2() + offCard2(d) + side;
+    const hasDad = Object.values(S.roles || {}).some((r) => r && r.role === "dad");
+    side = needsMe2() + (window.siteRoles && !hasDad ? '<div class="card sec" style="border-left:6px solid #c9a227"><h3 style="margin-top:0">Share with Dad</h3><p class="mut" style="margin:0 0 8px">Dad signs in at this same web address with his Google account. He sees the weekly snapshots and the girls\' calendar, can\'t change anything, and can\'t see cycle logs.</p><div class="row" style="flex-wrap:nowrap"><input id="dadEm" type="email" placeholder="Dad\'s Gmail address"><button class="pri" data-adddad="1">Give access</button></div></div>' : "") + chgCard2() + offCard2(d) + side;
     {
       const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
       if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
