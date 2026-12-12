@@ -1035,7 +1035,7 @@ document.addEventListener('click',e=>{
   if(ds.gkid){gk=ds.gkid;render(true);return}
   if(ds.wk!==undefined){week=ds.wk==='0'?monday(today()):addD(week,+ds.wk);render(true);return}
   if(b.id==='fillWk'){planWeek(view);return}
-  if(b.id==='autoWk'){autoFill(view);return}
+  if(b.id==='autoWk'){const k=view;if(k!=='mom'&&!tasks(k,trayOf(week)).length&&![0,1,2,3,4].some(i=>tasks(k,addD(week,i)).some(t=>t.planned)))planWeek(k);autoFill(k);return}
   if(ds.grade){const[k,d,id]=ds.grade.split('|');const t=tasks(k,d).find(x=>x.id===id);gradeFrom={...t,date:d,ref:{k,d,id}};gk=k;momSec='grading';view='mom';history.replaceState(null,'','#mom');render(true);const gt=$('#gT');if(gt){gt.scrollIntoView({block:'center'});gt.focus()}return}
   if(b.id==='gAdd'){const score=parseFloat($('#gP').value),max=parseFloat($('#gM').value),title=$('#gT').value.trim();
     if(!title||isNaN(score)||isNaN(max)||max<=0){toast('Enter the assignment name, the score and what it was out of.');return}
