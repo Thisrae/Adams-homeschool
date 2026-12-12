@@ -226,7 +226,7 @@ const letter=p=>p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':'F';
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
 week=monday(today());if(pd(today()).getDay()===6||pd(today()).getDay()===0)week=addD(week,7);
 
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+let QUIET=false;function toast(t){if(QUIET)return;const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
 function status(t){$('#status').textContent=t}
 
 let q=Promise.resolve();
@@ -310,7 +310,7 @@ function setPlan(k,m,p){const id=planId(k,m),doc={kid:k,week:m,...p};S.plans[id]
 function planTouched(k,m){const p=planOf(k,m);if(p.status==='approved'||p.status==='sent')setPlan(k,m,{...p,status:'draft',changed:true})}
 function dayLoad(k,m){return [0,1,2,3,4].map(i=>tasks(k,addD(m,i)).length)}
 function planBar(k){const m=week,p=planOf(k,m),left=tasks(k,trayOf(m)).length;
-  const msg={draft:left?`Place the ${left} assignment${left>1?'s':''} still in your menu, then send your plan to Mom.`:`Your week is laid out. Look it over, then send it to Mom.`,sent:'Your plan is with Mom. Waiting for her OK.',approved:'Mom approved your plan. Work your plan!',returned:'Mom sent your plan back. Read her note, fix it, and send it again.'}[p.status]||'';
+  const msg={draft:left?`Place the ${left} assignment${left>1?'s':''} still in your menu, then send your plan to Mom.`:`Your week is filled in. Drag anything you want to move, then send it to Mom.`,sent:'Your plan is with Mom. Waiting for her OK.',approved:'Mom approved your plan. Work your plan!',returned:'Mom sent your plan back. Read her note, fix it, and send it again.'}[p.status]||'';
   const col={draft:'var(--line)',sent:'#c99a2e',approved:'var(--ok)',returned:'var(--brk)'}[p.status];
   return `<div class="card" style="border-left:6px solid ${col};margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:10px"><div><b>My plan for this week</b><div class="mut">${msg}${p.changed&&p.status==='draft'?' You changed your plan after sending it, so it needs Mom\'s OK again.':''}</div>${p.status==='returned'&&p.note?`<p style="margin:6px 0 0"><b>Mom says:</b> ${h(p.note)}</p>`:''}</div>${p.status==='draft'||p.status==='returned'?`<button class="pri" data-psend="${k}" ${left?'disabled':''}>Send my plan to Mom</button>`:p.status==='sent'?'<span class="mut">Sent</span>':'<b style="color:var(--ok)">&#10003; Approved</b>'}</div></div>`}
 function planCheck(d){const w0=pd(d).getDay(),m=(w0===0||w0===6)?addD(monday(d),7):monday(d);const rows=GIRLS.map(k=>{const p=planOf(k,m),L=dayLoad(k,m),left=tasks(k,trayOf(m)).length;
@@ -731,7 +731,7 @@ function girlPrompts(k,m){const a=aheadFacts(k,m),P=addD(m,-7),f=weekFacts(k,P),
   if(f.left.length)out.push(`Start Monday by finishing ${f.left[0].title.replace(/\s*\(.*$/,'')}.`);
   if(a.sp)out.push(`Practice your spelling words a few minutes every day.`);
   if(a.nf)out.push(`Pick ${k==='hazel'?'2':'3'} cards from Needs focus and practice them this week.`);
-  out.push(`Plan your week, then send it to Mom by Monday morning.`);
+  out.push(`Look over your week, drag anything you want to move, then send it to Mom by Monday morning.`);
   return out.slice(0,k==='hazel'?3:4)}
 function girlSnap(k){const t=today(),w=pd(t).getDay();if(!(w===6||w===0||w===1))return '';const m=w===1?monday(t):addD(monday(t),7);const P=addD(m,-7),f=weekFacts(k,P),dg=S.digests[k+'_'+m];const v=VERSES[Math.floor(pd(m)/6048e5)%VERSES.length];
   const prompts=dg&&Array.isArray(dg.girlPrompts)&&dg.girlPrompts.length?dg.girlPrompts:girlPrompts(k,m);
@@ -750,7 +750,7 @@ function workView(k){const td=today();if(!wd)wd=td;if(!wm)wm=td.slice(0,8)+'01';
   let html=`<div class="wbar">${sg('wv',[['day','Day'],['week','Week'],['month','Month']],wv)}${sg('wl',[['list','List'],['cal','Calendar']],wl)}<div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">‹</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">›</button></div><b class="wrange">${range}</b><button class="pri" data-add="${k}|${wv==='day'?wd:(week<=td&&td<=addD(week,4)?td:week)}">+ Add task</button>${sg('wf',[['all','All'],['me','Just me'],['others','With others']],wf)}<button class="sm" data-wshow="1" aria-pressed="${wshow}">${wshow?'Hide completed':'Show completed'}</button></div>`;
   html+=`${lessonsMissing()?`<p class="tip">Step-by-step lessons for the ${h(Y().label)} curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>`:''}`;
   if(wv==='week'&&k!=='mom')html+=girlSnap(k)+planBar(k);
-  if(wv==='week'){html+=`<div class="row" style="margin-bottom:10px"><button class="sm" id="fillWk">Plan this week</button><button class="sm" id="autoWk">Auto-fill days</button></div>`+trayHtml(k)}
+  if(wv==='week'&&tasks(k,trayOf(week)).length)html+=trayHtml(k);
   const days=wv==='week'?[0,1,2,3,4].map(i=>addD(week,i)):wv==='day'?[wd]:null;
   if(days){
     if(wl==='cal'){html+=`<div class="wcal" style="grid-template-columns:repeat(${days.length},minmax(${days.length>1?190:280}px,1fr))">${days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t)),all=tasks(k,d),dn=all.filter(t=>t.done).length;
@@ -873,10 +873,16 @@ function render(force){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   $('#sub').textContent=fmt(today(),{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+yrText()+' school year';
   $('#view').innerHTML=view==='mom'?renderMom():renderKid(view);
+  if(window.__loaded&&GIRLS.includes(view)&&kidSec==='week'&&!AUTOPLANNED.has(view+'|'+week))setTimeout(()=>ensureWeek(view,week),0);
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},50));
 
 const KIDROLE=()=>window.ROLE&&window.ROLE.role==='kid'?window.ROLE.kid:null;
+// weeks fill themselves: lessons go straight onto their planned days; the girls rearrange by dragging
+const AUTOPLANNED=new Set();
+function ensureWeek(k,m){if(!window.__loaded||!GIRLS.includes(k)||m<curWeek())return;const key=k+'|'+m;if(AUTOPLANNED.has(key))return;AUTOPLANNED.add(key);
+  if([0,1,2,3,4].some(i=>tasks(k,addD(m,i)).some(t=>t.planned&&!t.fixed)))return;
+  const w0=week;week=m;QUIET=true;try{if(!tasks(k,trayOf(m)).some(t=>t.planDate))planWeek(k);autoFill(k)}finally{QUIET=false;week=w0}}
 function go(v){if(KIDROLE()&&v!==KIDROLE())v=KIDROLE();view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render(true);scrollTo(0,0)}
 function fromHash(){const v=location.hash.slice(1);view=KIDROLE()||(K[v]?v:'mom');render(true)}
 addEventListener('hashchange',fromHash);
@@ -1138,7 +1144,7 @@ const timer=setTimeout(()=>status("Your saved data can't be reached yet. Changes
   try{db=await claude.use('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);status('Sign in to claude.ai to see and save your school data.');return}
   const cols=['days','grades','courses','events','links','comments','meta','attendance','queues','settings','focus','cycles','plans','spell','supplies','templates','shelf','digests','roles'];let first=new Set();
-  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!snap.metadata.fromCache){first.add(c);if(first.size===cols.length){clearTimeout(timer);status('')}}render()},err=>{clearTimeout(timer);status('Some saved data could not load ('+err.code+').')}));
+  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!snap.metadata.fromCache){first.add(c);if(first.size===cols.length){clearTimeout(timer);status('');if(!window.__loaded){window.__loaded=true;setTimeout(()=>{(KIDROLE()?[KIDROLE()]:GIRLS).forEach(k=>ensureWeek(k,curWeek()));render(true)},300)}}}render()},err=>{clearTimeout(timer);status('Some saved data could not load ('+err.code+').')}));
   try{mcp=await claude.use('mcp')}catch(e){mcp=null}
 })();
 }
