@@ -196,7 +196,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=25"></script>
+<script src="plan.js?v=26"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -725,10 +725,21 @@ onAuthStateChanged(auth,async u=>{
     for (const g of L) if (g.cal && g.cal.test(e.cal || "")) return g;
     for (const g of L) if (g.t.test(e.title || "")) return g;
     return { n: "Other", c: "#8a8f98" };
+  }, gRange2 = function() {
+    if (!ga) ga = addD(curWeek(), -1);
+    if (gv === "week") {
+      const f2 = addD(ga, -pd(ga).getDay());
+      return [f2, addD(f2, 6)];
+    }
+    const first = ga.slice(0, 8) + "01", f = addD(first, -pd(first).getDay());
+    const nx = pd(first);
+    nx.setMonth(nx.getMonth() + 1);
+    const last = addD(nx.getFullYear() + "-" + String(nx.getMonth() + 1).padStart(2, "0") + "-01", -1);
+    return [f, addD(last, 6 - pd(last).getDay())];
   }, gcalCard2 = function() {
     if (!window.siteCal) return "";
-    const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
-    if (GCAL.wk !== from) {
+    const [from, to] = gRange2();
+    if (GCAL.wk !== from + to) {
       GCAL.ev = null;
       GCAL.err = "";
     }
@@ -747,21 +758,25 @@ onAuthStateChanged(auth,async u=>{
       const sd = new Date(e.start), ed = new Date(new Date(e.end || e.start) - 1);
       return f(sd) <= d && d <= f(ed < sd ? sd : ed);
     };
+    const evBox = (e, small) => '<div style="font-size:'.concat(small ? 12 : 13, "px;line-height:1.3;margin:").concat(small ? 2 : 4, "px 0;padding:").concat(small ? "2px 4px" : "4px 6px", ";border-radius:6px;border-left:").concat(small ? 3 : 5, "px solid ").concat(gcat2(e).c, ";background:color-mix(in srgb, ").concat(gcat2(e).c, ' 14%, var(--bg))" title="').concat(h(gcat2(e).n), '">').concat(e.allDay ? "" : "<b>".concat(h(new Date(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase().replace(":00", "")), "</b>").concat(small ? " " : "<br>")).concat(h(e.title)).concat(!small && e.where ? '<div class="mut" style="font-size:12px">'.concat(h(e.where.split(",")[0]), "</div>") : "", "</div>");
+    const nd = Math.round((pd(to) - pd(from)) / 864e5) + 1;
     if (GCAL.ev && !GCAL.busy) {
-      const td = today();
-      body += '<div class="wcal" style="grid-template-columns:repeat(7,minmax(120px,1fr))">';
-      for (let i = 0; i < 7; i++) {
+      const td = today(), mo = pd(ga).getMonth();
+      body += '<div class="wcal" style="grid-template-columns:repeat(7,minmax('.concat(gv === "week" ? 120 : 100, 'px,1fr))">');
+      if (gv === "month") body += ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((x) => '<div class="col wcol" style="min-height:0;padding:4px 8px"><b class="mut" style="font-size:12px">'.concat(x, "</b></div>")).join("");
+      for (let i = 0; i < nd; i++) {
         const d = addD(from, i);
         const L = GCAL.ev.filter((e) => onDay(e, d)).sort((a, b) => b.allDay - a.allDay || (a.start < b.start ? -1 : 1));
-        body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(i % 6 === 0 ? " wknd" : "", '" style="min-height:120px"><div class="whd"><span>').concat(fmt(d, { weekday: "short" }).toUpperCase(), "</span> <b>").concat(pd(d).getDate(), "</b></div>").concat(L.map((e) => '<div style="font-size:13px;line-height:1.3;margin:4px 0;padding:4px 6px;border-radius:6px;border-left:5px solid '.concat(gcat2(e).c, ";background:color-mix(in srgb, ").concat(gcat2(e).c, ' 14%, var(--bg))" title="').concat(h(gcat2(e).n), '">').concat(e.allDay ? "" : "<b>".concat(h(new Date(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase()), "</b><br>")).concat(h(e.title)).concat(e.where ? '<div class="mut" style="font-size:12px">'.concat(h(e.where.split(",")[0]), "</div>") : "", "</div>")).join(""), "</div>");
+        if (gv === "week") body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(i % 6 === 0 ? " wknd" : "", '" style="min-height:120px"><div class="whd"><span>').concat(fmt(d, { weekday: "short" }).toUpperCase(), "</span> <b>").concat(pd(d).getDate(), "</b></div>").concat(L.map((e) => evBox(e, false)).join(""), "</div>");
+        else body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(pd(d).getDay() % 6 === 0 ? " wknd" : "", '" style="min-height:96px;padding:6px;').concat(pd(d).getMonth() === mo ? "" : "opacity:.45", '"><b style="font-size:13px">').concat(pd(d).getDate(), "</b>").concat(L.slice(0, 4).map((e) => evBox(e, true)).join("")).concat(L.length > 4 ? '<div class="mut" style="font-size:12px">+'.concat(L.length - 4, " more</div>") : "", "</div>");
       }
       body += "</div>";
-      const used = [...new Set(GCAL.ev.filter((e) => [0, 1, 2, 3, 4, 5, 6].some((i) => onDay(e, addD(from, i)))).map((e) => gcat2(e).n))];
+      const used = [...new Set(GCAL.ev.filter((e) => Array.from({ length: nd }, (_, i) => i).some((i) => onDay(e, addD(from, i)))).map((e) => gcat2(e).n))];
       const cats = [{ n: "Invited", c: "#d03b3b" }, ...GCATS(), { n: "Other", c: "#8a8f98" }].filter((g) => used.includes(g.n));
       body += '<div class="row" style="gap:12px;margin-top:8px;font-size:13px">'.concat(cats.map((g) => '<span><i class="sq" style="background:'.concat(g.c, '"></i> ').concat(h(g.n), "</span>")).join(""), "</div>");
     }
     const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><button class="sm" data-gauto="off" style="margin-top:6px">Turn off automatic</button></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
-    return '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">My calendar, '.concat(fmt(from, { month: "short", day: "numeric" }), " to ").concat(fmt(to, { month: "short", day: "numeric" }), "</h3>").concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
+    return '<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">My calendar, '.concat(gv === "week" ? fmt(from, { month: "short", day: "numeric" }) + " to " + fmt(to, { month: "short", day: "numeric" }) : pd(ga).toLocaleDateString(void 0, { month: "long", year: "numeric" }), '</h3><div class="row" style="gap:6px"><div class="sgm" role="group">').concat([["week", "Week"], ["month", "Month"]].map(([v, l]) => '<button data-gv="'.concat(v, '" aria-pressed="').concat(gv === v, '">').concat(l, "</button>")).join(""), '</div><button class="sm" data-gnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-gnav="0">Today</button><button class="sm" data-gnav="1" aria-label="Next">\u203A</button></div></div>').concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
   }, momToday2 = function() {
     const d = md;
     const map = {};
@@ -2204,7 +2219,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, gcat = gcat2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
@@ -2367,9 +2382,10 @@ onAuthStateChanged(auth,async u=>{
   ];
   const famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
   const gAuto = () => S.private && S.private.gcal || null;
+  let gv = "week", ga = null;
   async function loadGcal() {
-    const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
-    GCAL = { ev: GCAL.ev, busy: true, err: "", wk: from };
+    const [from, to] = gRange2();
+    GCAL = { ev: GCAL.ev, busy: true, err: "", wk: from + to };
     render2(true);
     const A = gAuto();
     try {
@@ -2380,9 +2396,9 @@ onAuthStateChanged(auth,async u=>{
         if (j.error) throw new Error("Your calendar script said: " + j.error);
         ev = j.events || [];
       } else ev = await window.siteCal.week(from, to);
-      GCAL = { ev, busy: false, err: "", wk: from };
+      GCAL = { ev, busy: false, err: "", wk: from + to };
     } catch (e) {
-      GCAL = { ev: null, busy: false, err: e && e.message && !/Failed to fetch|Load failed/.test(e.message) ? e.message : "Could not load your calendar. Check the web app URL and that access is set to Anyone.", wk: from };
+      GCAL = { ev: null, busy: false, err: e && e.message && !/Failed to fetch|Load failed/.test(e.message) ? e.message : "Could not load your calendar. Check the web app URL and that access is set to Anyone.", wk: from + to };
     }
     render2(true);
   }
@@ -2877,6 +2893,27 @@ onAuthStateChanged(auth,async u=>{
     }
     if (ds.gcal) {
       loadGcal();
+      return;
+    }
+    if (ds.gv) {
+      gv = ds.gv;
+      GCAL = { ev: null, busy: false, err: "", wk: null };
+      if (!gAuto() || !gAuto().url) loadGcal();
+      else render2(true);
+      return;
+    }
+    if (ds.gnav != null) {
+      const n = +ds.gnav;
+      if (!n) ga = today();
+      else if (gv === "week") ga = addD(ga || today(), 7 * n);
+      else {
+        const p = pd((ga || today()).slice(0, 8) + "01");
+        p.setMonth(p.getMonth() + n);
+        ga = p.getFullYear() + "-" + String(p.getMonth() + 1).padStart(2, "0") + "-01";
+      }
+      GCAL = { ev: null, busy: false, err: "", wk: null };
+      if (!gAuto() || !gAuto().url) loadGcal();
+      else render2(true);
       return;
     }
     if (ds.gcopy) {
