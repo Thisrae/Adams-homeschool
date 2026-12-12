@@ -186,7 +186,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=5"></script>
+<script src="plan.js?v=6"></script>
 <script>
 {
 const K={afton:{n:'Afton',c:'var(--a)'},chloe:{n:'Chloe',c:'var(--c)'},hazel:{n:'Hazel',c:'var(--h)'},mom:{n:'Mom',c:'var(--m)'}};
@@ -904,6 +904,7 @@ function ensureWeek(k,m){if(!window.__loaded||!GIRLS.includes(k)||m<curWeek())re
   const GEN=/^(Bible study|Math-U-See \w+ lesson|Math facts practice|Shurley English \d+ lesson|Writing assignment \(Grandma's class\)|Notgrass history lesson and review|Marine biology: (watch the lecture|notes review and flashcards|exploration activity|terms and re-teach|quiz and term review)|Typing, 15 minutes|Drums, 20 minutes|Exercise|Chore zone|Saxon [\d\/]+ lesson|Math lesson)$/;
   for(let i=0;i<5;i++){const d=addD(m,i);const L=tasks(k,d);const keep=L.filter(t=>t.done||t.planned||t.qid||t.by||t.upd||!GEN.test(t.title||''));if(keep.length!==L.length)setTasks(k,d,keep)}
   if(window.PLAN&&PLAN.chores)for(let i=0;i<5;i++){const d=addD(m,i);const L=tasks(k,d);const ci=L.findIndex(t=>subj(t.subject)==='Chores'&&t.planned&&!t.done);if(ci<0)continue;const nc=(PLAN.chores(k,d)||[]).find(x=>subj(x.subject)==='Chores');if(nc&&(nc.title!==L[ci].title||JSON.stringify(nc.steps)!==JSON.stringify(L[ci].steps))){const L2=L.slice();L2[ci]={...L[ci],title:nc.title,steps:nc.steps};setTasks(k,d,L2)}}
+  if(window.PLAN&&PLAN.mealOn)for(let i=0;i<5;i++){const d=addD(m,i);if(PLAN.HOLI.includes(d))continue;const L=tasks(k,d);const fresh=(PLAN.chores(k,d)||[]).filter(x=>x.subject==='Life skills');let ch=false;const L2=L.map(t=>{if(t.done||!/^(Cook dinner|Next week's dinner|Pick next week's dinner)/.test(t.title||''))return t;const f=fresh.find(x=>(/^Cook/.test(x.title))===(/^Cook/.test(t.title)));if(f&&(f.title!==t.title||JSON.stringify(f.steps)!==JSON.stringify(t.steps))){ch=true;return {...t,title:f.title,steps:f.steps}}return t});if(ch)setTasks(k,d,L2)}
   if(window.PLAN&&PLAN.exercise)for(let i=0;i<5;i++){const d=addD(m,i);if(PLAN.HOLI.includes(d))continue;const L=tasks(k,d);const ei=L.findIndex(t=>subj(t.subject)==='PE/Sports'&&/^Exercise/.test(t.title||'')&&!t.done);if(ei<0)continue;const ne=PLAN.exercise(k,d);if(ne.title!==L[ei].title||JSON.stringify(ne.steps)!==JSON.stringify(L[ei].steps)){const L2=L.slice();L2[ei]={...L[ei],title:ne.title,steps:ne.steps};setTasks(k,d,L2)}}
   if(window.PLAN&&PLAN.worldWatch)for(let i=0;i<5;i++){const d=addD(m,i);const L=tasks(k,d);if(L.some(t=>t.planned)&&!L.some(t=>/^WORLD Watch/i.test(t.title||''))&&!PLAN.HOLI.includes(d)){const ww=PLAN.worldWatch(k);const ix=L.findIndex(t=>subj(t.subject)==='Typing');const L2=L.slice();L2.splice(ix<0?L2.length:ix,0,{id:uid(),title:ww.title,subject:ww.subject,steps:ww.steps,gradable:false,done:false,notes:'',planned:true,fixed:true});setTasks(k,d,L2)}}
   // Afton's old movable WORLD Watch: lock it
