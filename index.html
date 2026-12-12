@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
 textarea{min-height:80px;resize:vertical}
 a{color:var(--acc2)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}body[data-v=afton] .wrap,body[data-v=chloe] .wrap,body[data-v=hazel] .wrap{max-width:1560px}
 .scroll{overflow-x:auto}
 .mut{color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -52,6 +52,7 @@ nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0
 
 <style>
 main{padding:20px 0 60px}
+.wk2{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}.wkside .card{margin-bottom:12px}.wkside .row{gap:10px!important}.wkside .row{flex-direction:column}.wkside .row>div{min-width:0!important;flex:none!important}.wk2 .wcol{padding:8px}.wk2 .tcard .tt{font-size:15px}@media(max-width:1150px){.wk2{grid-template-columns:1fr}.wkside{order:2}}
 button:disabled{opacity:.45;cursor:not-allowed}
 body.kidrole .dsel,body.kidrole [data-dg],body.kidrole [data-dc],body.kidrole [data-cg],body.kidrole #gAdd,body.kidrole .momonly{display:none!important}
 body.kidrole textarea[data-cm]{pointer-events:none;border-color:transparent;background:transparent}
@@ -315,7 +316,7 @@ function dayLoad(k,m){return [0,1,2,3,4].map(i=>tasks(k,addD(m,i)).length)}
 function planBar(k){const m=week,p=planOf(k,m),left=tasks(k,trayOf(m)).length;
   const msg={draft:left?`Place the ${left} assignment${left>1?'s':''} still in your menu, then send your plan to Mom.`:`Your week is filled in. Drag anything you want to move, then send it to Mom.`,sent:'Your plan is with Mom. Waiting for her OK.',approved:'Mom approved your plan. Work your plan!',returned:'Mom sent your plan back. Read her note, fix it, and send it again.'}[p.status]||'';
   const col={draft:'var(--line)',sent:'#c99a2e',approved:'var(--ok)',returned:'var(--brk)'}[p.status];
-  return `<div class="card" style="border-left:6px solid ${col};margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:10px"><div><b>My plan for this week</b><div class="mut">${msg}${p.changed&&p.status==='draft'?' You changed your plan after sending it, so it needs Mom\'s OK again.':''}</div>${p.status==='returned'&&p.note?`<p style="margin:6px 0 0"><b>Mom says:</b> ${h(p.note)}</p>`:''}</div>${p.status==='draft'||p.status==='returned'?`<button class="pri" data-psend="${k}" ${left?'disabled':''}>Send my plan to Mom</button>`:p.status==='sent'?'<span class="mut">Sent</span>':'<b style="color:var(--ok)">&#10003; Approved</b>'}</div></div>`}
+  return `<div class="card" style="border-left:6px solid ${col};margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>My plan for this week</b><div class="mut">${msg}${p.changed&&p.status==='draft'?' You changed your plan after sending it, so it needs Mom\'s OK again.':''}</div>${p.status==='returned'&&p.note?`<p style="margin:6px 0 0"><b>Mom says:</b> ${h(p.note)}</p>`:''}</div>${p.status==='draft'||p.status==='returned'?`<button class="pri" data-psend="${k}" ${left?'disabled':''}>Send my plan to Mom</button>`:p.status==='sent'?'<span class="mut">Sent</span>':'<b style="color:var(--ok)">&#10003; Approved</b>'}</div></div>`}
 function planCheck(d){const w0=pd(d).getDay(),m=(w0===0||w0===6)?addD(monday(d),7):monday(d);const rows=GIRLS.map(k=>{const p=planOf(k,m),L=dayLoad(k,m),left=tasks(k,trayOf(m)).length;
     const st={draft:left?`Still planning (${left} to place)`:'Still planning',sent:'<b style="color:#a87a12">Waiting for your OK</b>',approved:'<b style="color:var(--ok)">&#10003; Approved</b>',returned:'Sent back'}[p.status];
     return `<div class="trow" style="flex-wrap:wrap;gap:8px"><span class="dot" style="background:${K[k].c};margin-top:8px"></span><div class="tb"><div><b>${K[k].n}</b> · ${st}</div><div class="mut" style="font-size:13px">${['Mon','Tue','Wed','Thu','Fri'].map((x,i)=>`${x} ${L[i]}`).join(' · ')}</div>
@@ -758,11 +759,11 @@ function workView(k){const td=today();if(!wd)wd=td;if(!wm)wm=td.slice(0,8)+'01';
   const sg=(name,opts,cur)=>`<div class="sgm" role="group">${opts.map(([v,l])=>`<button data-${name}="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
   let html=`<div class="wbar">${sg('wv',[['day','Day'],['week','Week'],['month','Month']],wv)}${sg('wl',[['list','List'],['cal','Calendar']],wl)}<div class="row" style="gap:6px"><button class="sm" data-wnav="-1" aria-label="Previous">‹</button><button class="sm" data-wnav="0">Today</button><button class="sm" data-wnav="1" aria-label="Next">›</button></div><b class="wrange">${range}</b><button class="pri" data-add="${k}|${wv==='day'?wd:(week<=td&&td<=addD(week,4)?td:week)}">+ Add task</button>${sg('wf',[['all','All'],['me','Just me'],['others','With others']],wf)}<button class="sm" data-wshow="1" aria-pressed="${wshow}">${wshow?'Hide completed':'Show completed'}</button></div>`;
   html+=`${lessonsMissing()?`<p class="tip">Step-by-step lessons for the ${h(Y().label)} curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>`:''}`;
-  if(wv==='week'&&k!=='mom')html+=girlSnap(k)+zoneCard(k,week)+planBar(k);
+  const side=(k!=='mom'&&GIRLS.includes(k))?planBar(k)+girlSnap(k)+zoneCard(k,week):'';const cut=html.length;
   if(wv==='week'&&tasks(k,trayOf(week)).length)html+=trayHtml(k);
   const days=wv==='week'?[0,1,2,3,4].map(i=>addD(week,i)):wv==='day'?[wd]:null;
   if(days){
-    if(wl==='cal'){html+=`<div class="wcal" style="grid-template-columns:repeat(${days.length},minmax(${days.length>1?190:280}px,1fr))">${days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t)),all=tasks(k,d),dn=all.filter(t=>t.done).length;
+    if(wl==='cal'){html+=`<div class="wcal" style="grid-template-columns:repeat(${days.length},minmax(${days.length>1?150:280}px,1fr))">${days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t)),all=tasks(k,d),dn=all.filter(t=>t.done).length;
       return `<div class="col wcol${d===td?' today':''}" data-day="${d}" style="--kc:${K[k].c}"><div class="whd"><span>${fmt(d,{weekday:'short'}).toUpperCase()}</span> <b>${pd(d).getDate()}</b><span class="mut" style="margin-inline-start:auto;font-size:13px">${all.length?dn+'/'+all.length:''}</span></div><select data-dt="${k}|${d}" aria-label="Day type" class="dsel">${DAYTYPES.map(([v,l])=>`<option value="${v}" ${(att(k).days||{})[d]===v?'selected':''}>${l}</option>`).join('')}</select>${evs().filter(e=>d>=e.date&&d<=(e.end||e.date)).map(e=>`<p class="mut${e.kind==='break'?' brk':''}" style="margin:4px 0;font-size:13px">${h(e.title)}</p>`).join('')}${L.map((t,i)=>{const pv=L[i-1],nx=L[i+1],s1=pv&&subj(pv.subject)===subj(t.subject),s2=nx&&subj(nx.subject)===subj(t.subject);return card(k,d,t,(s1?' stk-b':'')+(s2?' stk-a':''))}).join('')}${!all.length&&!isBreak(d)&&!['sick','off'].includes((att(k).days||{})[d])?`<button class="sm" data-fill="${k}|${d}" style="margin-top:6px">Plan this day</button>`:''}${all.length&&!L.length?`<p class="mut" style="font-size:13px">${all.length-L.length} hidden${!wshow&&dn?' (completed)':''}</p>`:''}</div>`}).join('')}</div>`}
     else html+=listView(k,days);
   }else{ // month
@@ -772,7 +773,8 @@ function workView(k){const td=today();if(!wd)wd=td;if(!wm)wm=td.slice(0,8)+'01';
       cells+=`<button class="mcell${inM?'':' om'}${d===td?' td':''}${isBreak(d)&&inM?' bk':''}" data-wday="${d}"><b>${pd(d).getDate()}</b>${L.slice(0,4).map(t=>`<span class="mchip" style="background:${sc(t.subject,k)};color:${lum(sc(t.subject,k))>0.6?'#1a1712':'#fff'}">${h(t.title)}</span>`).join('')}${L.length>4?`<span class="mut" style="font-size:12px">+${L.length-4} more</span>`:''}</button>`}
       html+=`<div class="mgrid">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span class="mut" style="font-size:13px;text-align:center">${x}</span>`).join('')}${cells}</div><p class="mut">Click a day to open it.</p>`}
   }
-  html+=`<p class="mut" style="margin-top:12px">Drag a card to another day, or up and down to change the order. Daily cards stay put. The dots show who else does that lesson. Tap the arrow to see the steps.</p>`;
+  html+=`<p class="mut" style="margin-top:12px">Drag a card to another day, or up and down to change the order. Cards marked daily or together stay put. Tap the arrow to see the steps.</p>`;
+  if(side)html=html.slice(0,cut)+`<div class="wk2"><div class="wkmain">${html.slice(cut)}</div><aside class="wkside">${side}</aside></div>`;
   return html}
 function listView(k,days){let any=false;const out=days.map(d=>{const L=tasks(k,d).filter(t=>keep(k,d,t));if(!L.length)return '';any=true;return `<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 6px">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}</h3>${L.map(t=>`<div class="trow${t.done?' done':''}" style="border-left:5px solid ${sc(t.subject,k)};padding-left:10px"><input type="checkbox" data-tog="${h(k)}|${h(d)}|${h(t.id)}" ${t.done?'checked':''} aria-label="Done: ${h(t.title)}"><div class="tb"><button class="tt" data-ed="${h(k)}|${h(d)}|${h(t.id)}">${h(t.title)}</button><div class="mut" style="font-size:13px">${h(subj(t.subject))}${sharedWith(k,d,t).length?' · with '+sharedWith(k,d,t).map(x=>K[x].n).join(', '):''}</div></div></div>`).join('')}</div>`}).join('');return any?out:'<p class="mut">Nothing to show here.</p>'}
 function weekBoard(k){
