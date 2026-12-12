@@ -167,7 +167,7 @@ onAuthStateChanged(auth,async u=>{
   const hdr=document.querySelector('header .wrap');if(hdr&&!document.getElementById('signout')){const b=document.createElement('button');b.id='signout';b.textContent='Sign out';b.onclick=async()=>{b.disabled=true;b.textContent='Saving...';try{await Promise.race([waitForPendingWrites(fs),new Promise(r=>setTimeout(r,5000))])}catch(e){}try{await signOut(auth)}catch(e){}try{await terminate(fs);await clearIndexedDbPersistence(fs)}catch(e){}location.reload()};const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end';row.appendChild(b);hdr.prepend(row)}
   const db={
     collection(c){return {onSnapshot(cb,err){
-      const O={includeMetadataChanges:true};if(role.role==='mom'||(role.role==='dad'&&c!=='cycles'))return onSnapshot(collection(fs,c),O,cb,err);
+      const O={includeMetadataChanges:true};if(role.role==='mom'||(role.role==='dad'&&c!=='cycles'&&c!=='private'))return onSnapshot(collection(fs,c),O,cb,err);
       if(KIDQ.includes(c))return onSnapshot(query(collection(fs,c),where('kid','==',role.kid)),O,cb,err);
       if(IDQ.includes(c))return onSnapshot(doc(fs,c,role.kid),O,ds=>cb({docs:ds.exists()?[{id:ds.id,data:()=>ds.data()}]:[],metadata:ds.metadata}),err);
       if(SHARED.includes(c))return onSnapshot(collection(fs,c),O,cb,err);
@@ -196,7 +196,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=21"></script>
+<script src="plan.js?v=22"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -726,6 +726,8 @@ onAuthStateChanged(auth,async u=>{
       GCAL.ev = null;
       GCAL.err = "";
     }
+    const A = gAuto();
+    if (A && A.url && !GCAL.ev && !GCAL.busy && !GCAL.err) setTimeout(loadGcal, 0);
     let body = "";
     if (GCAL.busy) body = '<p class="mut" style="margin:0">Loading your calendar...</p>';
     else if (GCAL.err) body = '<p style="margin:0 0 8px;color:#9b2f2f">'.concat(h(GCAL.err), "</p>");
@@ -737,13 +739,19 @@ onAuthStateChanged(auth,async u=>{
           const s0 = e.start.slice(0, 10);
           let e0 = (e.end || e.start).slice(0, 10);
           if (e.allDay) e0 = addD(e0, -1);
+          else if (!e.allDay) {
+            const sd = new Date(e.start), ed = new Date(e.end || e.start);
+            const f = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+            return f(sd) <= d && d <= f(new Date(ed - 1));
+          }
           return s0 <= d && d <= e0;
         });
         if (L.length) days.push('<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'.concat(fmt(d, { weekday: "short", month: "short", day: "numeric" }), "</b>").concat(L.map((e) => '<div style="font-size:14px;display:flex;gap:6px;align-items:flex-start;margin-top:2px"><i class="sq" style="background:'.concat(h(e.color || "#888"), ';flex:none;margin-top:4px"></i><span>').concat(e.allDay ? '<span class="mut">All day</span> ' : "<b>".concat(h(new Date(e.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase()), "</b> ")).concat(h(e.title)).concat(e.where ? ' <span class="mut">\xB7 '.concat(h(e.where), "</span>") : "", "</span></div>")).join(""), "</div>"));
       }
       body += days.length ? days.join("") : '<p class="mut" style="margin:0">Nothing on your calendar this week.</p>';
     }
-    return '<div class="card sec"><h3 style="margin-top:0">My calendar, '.concat(fmt(from, { month: "short", day: "numeric" }), " to ").concat(fmt(to, { month: "short", day: "numeric" }), "</h3>").concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button></div>");
+    const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><button class="sm" data-gauto="off" style="margin-top:6px">Turn off automatic</button></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
+    return '<div class="card sec"><h3 style="margin-top:0">My calendar, '.concat(fmt(from, { month: "short", day: "numeric" }), " to ").concat(fmt(to, { month: "short", day: "numeric" }), "</h3>").concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
   }, momToday2 = function() {
     const d = md;
     const map = {};
@@ -2233,7 +2241,7 @@ onAuthStateChanged(auth,async u=>{
     const y = Y(), e2 = addDays(y.end, 47);
     return { s1: [y.start, y.s1end, "Semester 1"], s2: [addDays(y.s1end, 1), e2, "Semester 2"], yr: [y.start, e2, "Full year"] };
   };
-  const S = { days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
+  const S = { private: {}, days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
   let db = null, mcp = null, loaded = false, pending = false;
   let mcv = "week", mcd = null;
   let ofk = /* @__PURE__ */ new Set(), ofType = "sick", spk = "afton", spTest = null, shF = "all", qAns = {}, hwk = "afton", HW = null, retNote = {}, PG = { k: "afton", subject: "Math", title: "", type: "Daily work", date: "", key: "", files: [], keys: [], busy: false, err: "", res: null, ref: null, focus: true }, cyEdit = null, cyDel = null, nyOpen = false, wv = "week", wl = "cal", wf = "all", wshow = false, wd = null, wm = null, md = null, cpk = "afton", rpk = "afton", planSec = "week", psk = "afton", momSec = "today", gk = "afton", view = "mom", kidSec = "week", week = null, term = "s1", edit = null, gradeFrom = null;
@@ -2336,15 +2344,24 @@ onAuthStateChanged(auth,async u=>{
     return (H % 12 || 12) + ":" + m[2] + (H < 12 ? " am" : " pm");
   };
   let GCAL = { ev: null, busy: false, err: "", wk: null };
+  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k])return;seen[k]=1;\n    list.push({title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()});\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
+  const gAuto = () => S.private && S.private.gcal || null;
   async function loadGcal() {
     const m = curWeek(), from = addD(m, -1), to = addD(m, 5);
     GCAL = { ev: GCAL.ev, busy: true, err: "", wk: from };
     render2(true);
+    const A = gAuto();
     try {
-      const ev = await window.siteCal.week(from, to);
+      let ev;
+      if (A && A.url) {
+        const r = await fetch(A.url + "?key=" + encodeURIComponent(A.key) + "&from=" + from + "&to=" + to);
+        const j = await r.json();
+        if (j.error) throw new Error("Your calendar script said: " + j.error);
+        ev = j.events || [];
+      } else ev = await window.siteCal.week(from, to);
       GCAL = { ev, busy: false, err: "", wk: from };
     } catch (e) {
-      GCAL = { ev: null, busy: false, err: e.message || "Could not load your calendar.", wk: from };
+      GCAL = { ev: null, busy: false, err: e && e.message && !/Failed to fetch|Load failed/.test(e.message) ? e.message : "Could not load your calendar. Check the web app URL and that access is set to Anyone.", wk: from };
     }
     render2(true);
   }
@@ -2839,6 +2856,45 @@ onAuthStateChanged(auth,async u=>{
     }
     if (ds.gcal) {
       loadGcal();
+      return;
+    }
+    if (ds.gcopy) {
+      let A = gAuto();
+      if (!A || !A.key) {
+        A = { key: Array.from(crypto.getRandomValues(new Uint8Array(18)), (b2) => b2.toString(16).padStart(2, "0")).join("") };
+        S.private.gcal = A;
+        save2("private/gcal", A);
+      }
+      navigator.clipboard.writeText(GSCRIPT(A.key)).then(() => toast2("Code copied. Paste it into the new project."), () => toast2("Could not copy. Try again."));
+      return;
+    }
+    if (ds.gsave) {
+      const u = ($("#gUrl").value || "").trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)) {
+        toast2("Paste the Web app URL. It ends in /exec.");
+        return;
+      }
+      const A = gAuto();
+      if (!A || !A.key) {
+        toast2("Copy the code first (step 2).");
+        return;
+      }
+      const n = { ...A, url: u };
+      S.private.gcal = n;
+      save2("private/gcal", n);
+      GCAL = { ev: null, busy: false, err: "", wk: null };
+      loadGcal();
+      return;
+    }
+    if (ds.gauto) {
+      const A = gAuto();
+      if (A) {
+        const n = { key: A.key };
+        S.private.gcal = n;
+        save2("private/gcal", n);
+      }
+      GCAL = { ev: null, busy: false, err: "", wk: null };
+      render2(true);
       return;
     }
     if (ds.adddad) {
@@ -3897,7 +3953,7 @@ onAuthStateChanged(auth,async u=>{
       status2("Sign in to claude.ai to see and save your school data.");
       return;
     }
-    const cols = ["days", "grades", "courses", "events", "links", "comments", "meta", "attendance", "queues", "settings", "focus", "cycles", "plans", "spell", "supplies", "templates", "shelf", "digests", "roles"];
+    const cols = ["private", "days", "grades", "courses", "events", "links", "comments", "meta", "attendance", "queues", "settings", "focus", "cycles", "plans", "spell", "supplies", "templates", "shelf", "digests", "roles"];
     let first = /* @__PURE__ */ new Set();
     cols.forEach((c) => db.collection(c).onSnapshot((snap) => {
       const o = {};
