@@ -412,7 +412,7 @@ function momToday(){const d=md;
   side+=monthCal(d);
   side+=`<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}, with boxes to check off and every step.</p><div class="row" style="gap:6px">${GIRLS.map(k=>pill(k,psk===k,`data-psk="${k}"`)).join('')}</div><button class="pri" style="margin-top:10px" data-pday="${psk}">Download to print</button></div>`;
   side+=`<div class="card"><h3>Quick checklist</h3>${Q.map(q=>`<div class="trow${q.done?' done':''}"><input type="checkbox" data-qt="${h(q.id)}" ${q.done?'checked':''} aria-label="Done: ${h(q.text)}"><div class="tb">${h(q.text)}</div><button class="sm" data-qx="${h(q.id)}" aria-label="Remove ${h(q.text)}">×</button></div>`).join('')}<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>`;
-  side=offCard(d)+side;{const sm2=supOf(curWeek()).items.filter(x=>!x.done).length;if(sm2)side+=`<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">${sm2} thing${sm2>1?'s':''} to get for the week of ${fmt(curWeek(),{month:'short',day:'numeric'})}.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>`}
+  side=chgCard()+offCard(d)+side;{const sm2=supOf(curWeek()).items.filter(x=>!x.done).length;if(sm2)side+=`<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">${sm2} thing${sm2>1?'s':''} to get for the week of ${fmt(curWeek(),{month:'short',day:'numeric'})}.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>`}
   side+=cySide();side+=backupCard();
   side+=`<div class="card"><h3>School days</h3>${GIRLS.map(k=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:${K[k].c}"></span> ${K[k].n}</span><b>${attendance(k,Y().start,'2099-12-31')} of 180</b></div>`).join('')}</div>`;
   const wd0=pd(d).getDay(),snapTop=(wd0===6||wd0===0)?`<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly snapshots are ready</h2><button class="pri" data-psec="snap" data-goplan="1">Open snapshots</button></div></div>`:'';
@@ -470,13 +470,34 @@ Reply with JSON only, no other text:
     if(!P.title&&v.title)P.title=String(v.title);P.note=undefined;
   }catch(e){P.err=e&&e.code==='not_granted'?'Photo grading was not allowed. Press Grade it again to allow it.':e&&e.code==='rate_limited'?'Too many requests right now. Wait a minute and try again.':(e&&e.message)||'Could not read the photos.'}
   P.busy=false;render(true);const c=$('#pgCard');if(c&&P.res)c.scrollIntoView({block:'start'})}
-function pasteResults(){const raw=$('#pasteRes').value;const m=raw.match(/\{[\s\S]*\}/);let v;try{v=JSON.parse(m[0])}catch(e){toast('That does not look like a results block. Copy the whole block from Claude.');return}
+// ---------- changes from Claude (one paste applies many edits) ----------
+let CHG=null;
+function findTask(k,q){const w=curWeek(),days=[trayOf(w),...[0,1,2,3,4,5,6].map(i=>addD(w,i)),trayOf(addD(w,7)),...[0,1,2,3,4].map(i=>addD(w,7+i)),trayOf(addD(w,-7)),...[0,1,2,3,4].map(i=>addD(w,-7+i))];const ql=String(q||'').toLowerCase();
+  for(const d of days){const t=tasks(k,d).find(x=>String(x.title).toLowerCase()===ql);if(t)return {d,t}}for(const d of days){const t=tasks(k,d).find(x=>String(x.title).toLowerCase().includes(ql));if(t)return {d,t}}return null}
+const dayArg=(v,k)=>{if(!v||v==='menu')return trayOf(curWeek());if(v==='next menu')return trayOf(addD(curWeek(),7));if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const i=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'].indexOf(String(v).toLowerCase());return i>=0?addD(curWeek(),i):null};
+function describeChange(c){const who=(c.kid==='all'?'All three girls':K[c.kid]?K[c.kid].n:'?');const ds=d=>!d||isTray(d)?'her menu':fmt(d,{weekday:'long',month:'short',day:'numeric'});
+  if(c.op==='add')return `${who}: add "${c.title}" to ${ds(dayArg(c.day))}`;if(c.op==='edit')return `${who}: change "${c.find}"${c.title?` to "${c.title}"`:''}${c.steps?' (new steps)':''}${c.note?`, note: ${c.note}`:''}`;
+  if(c.op==='move')return `${who}: move "${c.find}" to ${ds(dayArg(c.to))}`;if(c.op==='remove')return `${who}: remove "${c.find}"`;if(c.op==='done')return `${who}: mark "${c.find}" ${c.undo?'not done':'done'}`;if(c.op==='grade')return `${who}: grade "${c.title}" ${c.score} / ${c.max}`;return 'Unknown change'}
+function parseChanges(){const raw=$('#chgIn').value;const m=raw.match(/\{[\s\S]*\}/);let v;try{v=JSON.parse(m[0])}catch(e){toast('That does not look like a change block. Copy the whole block from Claude.');return}
+  let L=Array.isArray(v.changes)?v.changes:(v.title&&v.max?[{op:'grade',...v}]:[]);L=L.filter(c=>c&&c.op&&(GIRLS.includes(String(c.kid).toLowerCase())||c.kid==='all')).map(c=>({...c,kid:String(c.kid).toLowerCase()}));
+  if(!L.length){toast('No changes found in that block.');return}CHG=L.map(c=>({c,on:true,txt:describeChange(c)}));render(true)}
+function applyChanges(){let n=0,miss=[];CHG.filter(x=>x.on).forEach(({c})=>{const ks=c.kid==='all'?GIRLS:[c.kid];ks.forEach(k=>{
+    if(c.op==='add'){const d=dayArg(c.day);if(!d){miss.push(c.title);return}setTasks(k,d,tasks(k,d).concat({id:uid(),title:String(c.title),subject:subj(c.subject||'Electives'),steps:Array.isArray(c.steps)?c.steps.map(String):[],notes:String(c.notes||''),gradable:!!c.gradable,done:false,upd:{at:new Date().toISOString(),note:String(c.note||'New from Mom'),seen:false}}));if(isTray(d)&&k!=='mom'){const p=planOf(k,curWeek());if(p.status!=='draft')setPlan(k,curWeek(),{...p,status:'draft',changed:true})}n++;return}
+    if(c.op==='grade'){pasteResults({...c,kid:k});n++;return}
+    const f=findTask(k,c.find);if(!f){miss.push(c.find);return}const{d,t}=f;
+    if(c.op==='edit'){setTasks(k,d,tasks(k,d).map(x=>x.id===t.id?{...x,...(c.title?{title:String(c.title)}:{}),...(Array.isArray(c.steps)?{steps:c.steps.map(String)}:{}),...(c.addSteps?{steps:(x.steps||[]).concat(c.addSteps.map(String))}:{}),...(c.subject?{subject:subj(c.subject)}:{}),...(c.gradable!==undefined?{gradable:!!c.gradable}:{}),upd:{at:new Date().toISOString(),note:String(c.note||''),seen:false}}:x));n++}
+    else if(c.op==='move'){const to=dayArg(c.to);if(!to){miss.push(c.find);return}setTasks(k,d,tasks(k,d).filter(x=>x.id!==t.id));setTasks(k,to,tasks(k,to).concat({...t,upd:{at:new Date().toISOString(),note:String(c.note||'Moved by Mom'),seen:false}}));n++}
+    else if(c.op==='remove'){setTasks(k,d,tasks(k,d).filter(x=>x.id!==t.id));n++}
+    else if(c.op==='done'){setTasks(k,d,tasks(k,d).map(x=>x.id===t.id?{...x,done:!c.undo}:x));n++}})});
+  CHG=null;$('#chgIn')&&($('#chgIn').value='');render(true);toast(`Made ${n} change${n===1?'':'s'}.${miss.length?` Could not find: ${miss.join('; ')}.`:''}`)}
+function chgCard(){return `<div class="card sec" style="border-left:6px solid var(--m)"><h3 style="margin-top:0">Changes from Claude</h3>${CHG?`<p class="mut" style="margin:0 0 6px">Check these, untick any you don't want, then apply.</p>${CHG.map((x,i)=>`<label class="trow" style="margin:0"><input type="checkbox" data-chgon="${i}" ${x.on?'checked':''} style="width:20px;min-height:0"><span${x.c.op==='remove'?' class="brk"':''}>${h(x.txt)}</span></label>`).join('')}<div class="row" style="margin-top:8px"><button class="pri" id="chgApply">Apply ${CHG.filter(x=>x.on).length}</button><button id="chgCancel">Cancel</button></div>`:`<p class="mut" style="margin:0 0 8px">Tell Claude in your homeschool chat what changed (new work, missed homework, extra steps, moves). Paste the block Claude gives you here.</p><textarea id="chgIn" style="min-height:70px" placeholder="Paste the change block"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="chgGo">Review changes</button></div>`}</div>`}
+function pasteResults(obj){let v=obj;if(!v){const raw=$('#pasteRes').value;const m=raw.match(/\{[\s\S]*\}/);try{v=JSON.parse(m[0])}catch(e){toast('That does not look like a results block. Copy the whole block from Claude.');return}}
   const k=String(v.kid||'').toLowerCase();if(!GIRLS.includes(k)||!v.title||!(+v.max>0)){toast('The results block is missing the girl, title or total.');return}
   const items=Array.isArray(v.items)?v.items.map(x=>({n:String(x.n??''),student:String(x.student??''),correct:String(x.correct??''),mark:x.mark==='wrong'||x.right===false?'wrong':x.mark==='skip'?'skip':'right',question:String(x.question??'')})):[];
   const g={kid:k,subject:subj(v.subject||'Math'),title:String(v.title),type:['Daily work','Quiz','Test'].includes(v.type)?v.type:'Daily work',score:+v.score,max:+v.max,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:today(),practice:false,note:String(v.note||''),byPhoto:true,items};
   g.attempt=1+gradeRows(k).filter(x=>subj(x.subject)===subj(g.subject)&&String(x.title).trim().toLowerCase()===g.title.trim().toLowerCase()).length;const id=uid();S.grades[id]=g;save('grades/'+id,g);
   const missed=items.filter(x=>x.mark==='wrong');if(missed.length&&!/spelling\s*(test|quiz)/i.test(g.title)){const[fid,doc]=focusDocFor(k,g.subject);const src=Array.isArray(v.focus)&&v.focus.length?v.focus:missed.map(x=>({front:x.question||('Problem '+x.n),back:x.correct}));S.focus[fid]={...doc,items:(doc.items||[]).concat(src.map(x=>({id:uid(),front:String(x.front||''),back:String(x.back||''),hint:'From '+g.title,src:baseTitle(g.title),added:today()})))};save('focus/'+fid,S.focus[fid])}
-  runRules(g,missed);$('#pasteRes').value='';toast(`Saved ${g.title} for ${K[k].n}: ${g.score} / ${g.max}.`);render(true)}
+  runRules(g,missed);if($('#pasteRes'))$('#pasteRes').value='';toast(`Saved ${g.title} for ${K[k].n}: ${g.score} / ${g.max}.`);render(true)}
 function pgSave(){const P=PG,sc2=pgScore(),title=(P.title||'').trim();if(!title){toast('Give the assignment a name first.');return}if(!sc2.max){toast('Nothing is marked to count.');return}
   const g={kid:P.k,subject:P.subject,title,type:P.type,score:sc2.right,max:sc2.max,date:P.date||today(),practice:false,note:P.note??P.res.summary??'',byPhoto:true,items:P.res.items.map(x=>({n:x.n,student:x.student,correct:x.correct,mark:x.mark}))};
   g.attempt=1+gradeRows(P.k).filter(x=>subj(x.subject)===subj(g.subject)&&String(x.title).trim().toLowerCase()===title.toLowerCase()).length;const id=uid();S.grades[id]=g;save('grades/'+id,g);
@@ -918,6 +939,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const ds=b.dataset;
   if(b.closest('#tabs')){go(ds.v);return}
   if(ds.fm){const[id,iid]=ds.fm.split('|');const d=S.focus[id];setFocus(id,{...d,items:(d.items||[]).map(x=>x.id===iid?{...x,mastered:b.checked,...(b.checked?{masteredOn:today()}:{})}:x)});return}
+  if(ds.chgon!==undefined){CHG[+ds.chgon].on=b.checked;render(true);return}
   if(ds.rule){const R={...(S.settings.rules||{}),[ds.rule]:b.checked};S.settings.rules=R;save('settings/rules',R);return}
   if(ds.supck){const doc=supOf(week);saveSup(week,{...doc,items:doc.items.map(x=>x.id===ds.supck?{...x,done:b.checked}:x)});return}
   if(ds.shkid){const[id,k]=ds.shkid.split('|');const x=S.shelf[id];const kids=b.checked?[...new Set([...(x.kids||[]),k])]:(x.kids||[]).filter(y=>y!==k);S.shelf[id]={...x,kids};save('shelf/'+id,S.shelf[id]);return}
@@ -1032,6 +1054,9 @@ document.addEventListener('click',e=>{
   if(b.id==='bk'){backup(b);return}
   if(b.id==='expAll'){exportAll();return}
   if(b.id==='pasteGo'){pasteResults();return}
+  if(b.id==='chgGo'){parseChanges();return}
+  if(b.id==='chgApply'){applyChanges();return}
+  if(b.id==='chgCancel'){CHG=null;render(true);return}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='qIn'){e.preventDefault();$('#qBtn').click()}if(e.target.id==='tdIn'){e.preventDefault();$('#tdBtn').click()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.retn)retNote[t.dataset.retn]=t.value;if(t.dataset&&t.dataset.qans)qAns[t.dataset.qans]=t.value;if(t.dataset&&t.dataset.pgf&&t.tagName!=='SELECT')PG[t.dataset.pgf]=t.value});
