@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=34"></script>
+<script src="plan.js?v=35"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2026,14 +2026,18 @@ onAuthStateChanged(auth,async u=>{
       }
     }
     if (m === "2026-12-14" && window.PLAN && PLAN.sciItems && GIRLS.includes(k) && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !t.fixed && !isFixed(t) && subj(t.subject) !== "Science"))) {
-      const have = /* @__PURE__ */ new Set();
-      Object.values(S.days).forEach((x) => {
-        if (x.kid === k) (x.tasks || []).forEach((t) => {
-          if (t.qid) have.add(t.qid);
+      const wk = new Set([0, 1, 2, 3, 4].map((i) => addD(m, i)));
+      const SCI = PLAN.sciItems(k);
+      const inWeek = (q2) => [...wk].some((d) => tasks(k, d).some((t) => t.qid === q2 || subj(t.subject) === "Science" && t.title === SCI.find((x) => x.id === q2).title));
+      SCI.forEach((it, j) => {
+        if (j > 4 || inWeek(it.id)) return;
+        let doneElse = false;
+        Object.values(S.days).filter((x) => x.kid === k && !wk.has(x.date)).forEach((x) => {
+          const L = x.tasks || [];
+          if (L.some((t) => (t.qid === it.id || t.title === it.title) && t.done)) doneElse = true;
+          else if (L.some((t) => t.qid === it.id || t.title === it.title)) setTasks2(k, x.date, L.filter((t) => !(t.qid === it.id || t.title === it.title)));
         });
-      });
-      PLAN.sciItems(k).forEach((it, j) => {
-        if (have.has(it.id) || j > 4) return;
+        if (doneElse) return;
         const d = addD(m, j);
         setTasks2(k, d, topOrder2(tasks(k, d).concat({ ...toTask(it), srt: 1 })));
       });
