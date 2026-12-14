@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=32"></script>
+<script src="plan.js?v=33"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -520,6 +520,14 @@ onAuthStateChanged(auth,async u=>{
     HW = null;
     render2(true);
   }, moveTask2 = function(k, from, to, id, before) {
+    if (k !== "mom" && from !== to) {
+      const t0 = tasks(k, from).find((x) => x.id === id);
+      if (t0 && isFixed(t0)) {
+        toast2("This one stays on its day. You can move it up or down on that day.");
+        render2(true);
+        return;
+      }
+    }
     if (k !== "mom" && from !== to && !isTray(to) && pd(to).getDay() % 6 === 0 && (isTray(from) || pd(from).getDay() % 6 !== 0) && (isTray(from) || to > from)) {
       toast2("That would push work later. You can move work earlier onto a weekend to get ahead, but not later.");
       render2(true);
@@ -560,7 +568,7 @@ onAuthStateChanged(auth,async u=>{
     }
     setTasks2(k, to, dst);
   }, taskLi2 = function(k, d, t, drag) {
-    const fx = k !== "mom" && isFixed(t), dr = drag && !fx;
+    const fx = k !== "mom" && isFixed(t), dr = drag;
     const st = t.steps || [];
     return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
   }, renderMom2 = function() {
@@ -1648,7 +1656,7 @@ onAuthStateChanged(auth,async u=>{
     return wf === "me" ? !o.length : !!o.length;
   }, card2 = function(k, d, t, cls = "") {
     const fx = isFixed(t), c = sc(t.subject, k), lt = lum(c) > 0.6, sh = sharedWith2(k, d, t);
-    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(fx ? "" : ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
+    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
       const st = t.steps, i = st.findIndex((x) => /^Deep clean today/.test(x)), j = st.findIndex((x) => /^The Dump/.test(x));
       const L = i >= 0 ? st.slice(i, j > i ? j : st.length) : [];
       return '<div class="cst">Daily jobs: see your zone at the top.</div>'.concat(L.length ? '<ul class="cst">'.concat(L.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ul>") : "");
@@ -2368,7 +2376,7 @@ onAuthStateChanged(auth,async u=>{
   const FIXED = /* @__PURE__ */ new Set(["Bible", "History", "Typing", "Music", "PE/Sports"]);
   const TOGETHER = /* @__PURE__ */ new Set(["Bible", "History"]);
   const isTogether = (t) => TOGETHER.has(subj(t.subject)) || /^Writing class|^WORLD Watch/i.test(t.title || "");
-  const isFixed = (t) => !!t.fixed || FIXED.has(subj(t.subject)) || /^Spelling|^WORLD Watch/i.test(t.title || "");
+  const isFixed = (t) => !!t.fixed || FIXED.has(subj(t.subject)) || ["Chores", "Life skills"].includes(subj(t.subject)) || /^Spelling|^WORLD Watch/i.test(t.title || "");
   const fixedPlan = (x) => FIXED.has(subj(x.subject)) || /^WORLD Watch/i.test(x.title || "") || ["Chores", "Life skills"].includes(x.subject) || /^Spelling|^Writing class/.test(x.title);
   const trayOf = (m) => "tray-" + m;
   const isTray = (d) => String(d).startsWith("tray-");
