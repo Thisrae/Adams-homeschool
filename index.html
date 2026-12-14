@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=35"></script>
+<script src="plan.js?v=36"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2023,6 +2023,27 @@ onAuthStateChanged(auth,async u=>{
         const L2 = L.slice();
         L2[ei] = { ...L[ei], title: ne.title, steps: ne.steps };
         setTasks2(k, d, L2);
+      }
+    }
+    if (k !== "afton" && window.PLAN && PLAN.queues && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !isFixed(t) && !["History", "Science"].includes(subj(t.subject))))) {
+      const myNg = PLAN.queues(k).ng || [];
+      for (let i = 0; i < 5; i++) {
+        const d = addD(m, i);
+        const A = tasks("afton", d).filter((t) => subj(t.subject) === "History" && t.qid && /^ng-/.test(t.qid));
+        if (!A.length) continue;
+        const L = tasks(k, d);
+        const mine = L.filter((t) => subj(t.subject) === "History" && t.planned && !t.done);
+        const doneQ = new Set(L.filter((t) => subj(t.subject) === "History" && t.done).map((t) => t.qid));
+        const want = A.filter((t) => !doneQ.has(t.qid));
+        if (mine.map((t) => t.qid).join() === want.map((t) => t.qid).join()) continue;
+        const add = want.map((t) => {
+          const own = myNg.find((x) => x.id === t.qid);
+          return own ? { ...toTask(own), srt: 1 } : { ...t, id: uid(), done: false, qa: [], notes: "" };
+        });
+        const pos = L.findIndex((t) => mine.includes(t));
+        const rest = L.filter((t) => !mine.includes(t));
+        const at = pos < 0 ? rest.length : Math.min(pos, rest.length);
+        setTasks2(k, d, [...rest.slice(0, at), ...add, ...rest.slice(at)]);
       }
     }
     if (m === "2026-12-14" && window.PLAN && PLAN.sciItems && GIRLS.includes(k) && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !t.fixed && !isFixed(t) && subj(t.subject) !== "Science"))) {
