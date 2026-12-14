@@ -125,5 +125,5 @@ function holiday0(k,d){return [bible(d),{subject:'Math',title:'Math facts, 20 mi
 
 function queues(k){const q={ng:ngItems(k),sci:sciItems(k),sh:k==='hazel'?sh6Items():sh7Items()};if(k==='chloe')q.math=saxItems();return q}
 function zoneOf(k,d){return ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3]}
-return {drumLesson,dinnerName,COOK,mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
+return {sciItems,drumLesson,dinnerName,COOK,mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
 })();

@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=33"></script>
+<script src="plan.js?v=34"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2024,6 +2024,19 @@ onAuthStateChanged(auth,async u=>{
         L2[ei] = { ...L[ei], title: ne.title, steps: ne.steps };
         setTasks2(k, d, L2);
       }
+    }
+    if (m === "2026-12-14" && window.PLAN && PLAN.sciItems && GIRLS.includes(k) && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !t.fixed && !isFixed(t) && subj(t.subject) !== "Science"))) {
+      const have = /* @__PURE__ */ new Set();
+      Object.values(S.days).forEach((x) => {
+        if (x.kid === k) (x.tasks || []).forEach((t) => {
+          if (t.qid) have.add(t.qid);
+        });
+      });
+      PLAN.sciItems(k).forEach((it, j) => {
+        if (have.has(it.id) || j > 4) return;
+        const d = addD(m, j);
+        setTasks2(k, d, topOrder2(tasks(k, d).concat({ ...toTask(it), srt: 1 })));
+      });
     }
     for (let i = -1; i < 6; i++) {
       const d = addD(m, i);
