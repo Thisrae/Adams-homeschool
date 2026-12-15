@@ -6,7 +6,7 @@
 <title>Adams Homeschool</title>
 <meta name="claude:search" content="A homeschool dashboard for a mother teaching three daughters. It has a Mom tab with today's tasks for every child, a to-do list, a grading queue, the academic calendar and quick links, plus a tab per child with a weekly task board, gradebook, report card and course plans. It works like a simple Asana-style board and school planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Yesteryear&family=Big+Shoulders+Display:wght@700;800&family=Josefin+Sans:wght@600&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Della+Respira&family=Josefin+Sans:wght@600&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ok:#4f7a33;--bg:#fbf7ee;--ink:#2b2620;--mut:#6f6658;--line:#e3d9c4;--card:#f4ecdb;--acc:#3a2f28;--acc2:#2f4a86;--a:#4f7fae;--c:#5f8435;--h:#7d68a8;--brk:#b03a2e;--m:#a8402f;--paper:#f6efdf;--mustard:#d9a441;--ochre:#e39a4a}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
@@ -138,19 +138,19 @@ header{border-bottom:0!important}
 header h1::after{display:none!important}
 header::after{content:"";display:block;height:8px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='8'><rect width='24' height='8' fill='%23e2e2c4'/><rect width='12' height='8' fill='%23a3ad7c'/></svg>") repeat-x;background-size:24px 8px}
 
-.scr{font-family:Yesteryear,'Brush Script MT',cursive!important;font-weight:400;letter-spacing:0;color:var(--m)}
-.caps{font-family:'Big Shoulders Display',Oswald,'Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.scr{font-family:Allura,'Brush Script MT',cursive!important;font-weight:400;letter-spacing:0;color:var(--m)}
+.caps{font-family:'Della Respira',Georgia,serif;font-weight:400;letter-spacing:.03em}
 .eyb{font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);align-self:center;margin-inline-start:6px}
 header h1{display:flex;flex-direction:column;align-items:center;gap:0}
-header h1 .scr{font-size:clamp(52px,9vw,88px);line-height:.9;transform:rotate(-4deg);margin-bottom:-6px}
-header h1 .caps{font-size:clamp(26px,4.4vw,40px);color:var(--acc);letter-spacing:.22em;padding-left:.22em}
+header h1 .scr{font-size:clamp(60px,10vw,100px);line-height:.85;margin-bottom:-4px}
+header h1 .caps{font-size:clamp(34px,5.4vw,52px);color:var(--acc);letter-spacing:.05em}
 header .sub{font-family:'Josefin Sans',sans-serif!important;font-style:normal!important;text-transform:uppercase;letter-spacing:.14em;font-size:13px!important}
-h2 .scr{font-size:1.2em;line-height:.8}h3.bh .scr{font-size:1.25em;line-height:.8;margin-inline-start:-2px}
+h2 .scr{font-size:1.45em;line-height:.8}h3.bh .scr{font-size:1.5em;line-height:.8;margin-inline-start:-2px}
 .ktabs+*{}
 
-nav button{font-family:Yesteryear,'Brush Script MT',cursive!important;font-weight:400!important;font-size:26px!important;letter-spacing:.01em!important;line-height:1.1;padding:6px 24px 8px!important}
+nav button{font-family:Allura,'Brush Script MT',cursive!important;font-weight:400!important;font-size:32px!important;letter-spacing:.01em!important;line-height:1.1;padding:6px 24px 8px!important}
 nav button[aria-selected=true]{padding-bottom:11px!important}
-.mhead .seg button{font-family:'Big Shoulders Display',Oswald,'Arial Narrow',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:17px}
+.mhead .seg button{font-family:'Della Respira',Georgia,serif;font-weight:400;letter-spacing:.02em;font-size:18px}
 .mhead .seg .badge{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
@@ -250,7 +250,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=50"></script>
+<script src="plan.js?v=51"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
