@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=43"></script>
+<script src="plan.js?v=44"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1605,7 +1605,7 @@ onAuthStateChanged(auth,async u=>{
   }, zoneCard2 = function(k, m) {
     if (!window.PLAN || !PLAN.zoneOf || isBreak2(m)) return "";
     const z = PLAN.zoneOf(k, m), nz = PLAN.zoneOf(k, addD(m, 7));
-    return '<details class="card" style="margin-bottom:12px;border-left:6px solid '.concat(sc("Chores", k), '" ').concat(pd(today()).getDay() === 1 || pd(today()).getDay() === 6 || pd(today()).getDay() === 0 ? "open" : "", '><summary style="cursor:pointer"><b>My chore zone this week: ').concat(h(z.name), "</b>").concat(z.areas ? ' <span class="mut">(plus '.concat(h(z.areas), ")</span>") : "", ' <span class="mut">\xB7 next week: ').concat(h(nz.name), '</span></summary>\n  <div class="row" style="align-items:flex-start;gap:24px;margin-top:8px"><div style="flex:2;min-width:260px"><b>Every day</b><ul style="margin:4px 0">').concat(z.daily.map((x) => "<li>".concat(h(x), "</li>")).join(""), '<li>The Dump: put away everything at the bottom of the stairs that belongs to you.</li><li>Garden: check your list on the kitchen sliding door.</li></ul></div>\n  <div style="flex:1;min-width:200px"><b>Deep clean days</b><ul style="margin:4px 0">').concat(Object.keys(z.deep).map((w) => {
+    return '<details class="card" style="margin-bottom:12px;border-left:6px solid '.concat(sc("Chores", k), '" ').concat(pd(today()).getDay() === 1 || pd(today()).getDay() === 6 || pd(today()).getDay() === 0 ? "open" : "", '><summary style="cursor:pointer"><b>My chore zone this week: ').concat(h(z.name), "</b>").concat(z.areas ? ' <span class="mut">(plus '.concat(h(z.areas), ")</span>") : "", ' <span class="mut">\xB7 next week: ').concat(h(nz.name), "</span>").concat(z.pet ? '<div style="margin-top:4px"><b>My pet job:</b> '.concat(h(z.pet), "</div>") : "", '</summary>\n  <div class="row" style="align-items:flex-start;gap:24px;margin-top:8px"><div style="flex:2;min-width:260px"><b>Every day</b><ul style="margin:4px 0">').concat(z.daily.map((x) => "<li>".concat(h(x), "</li>")).join(""), '<li>The Dump: put away everything at the bottom of the stairs that belongs to you.</li><li>Garden: check your list on the kitchen sliding door.</li></ul></div>\n  <div style="flex:1;min-width:200px"><b>Deep clean days</b><ul style="margin:4px 0">').concat(Object.keys(z.deep).map((w) => {
       const x = PLAN.deepOn(z, addD(m, (+w + 6) % 7));
       return "<li><b>".concat(DOWN[w], ":</b> ").concat(h(x[0])).concat(z.deep[w].alt ? ' <span class="mut">(takes turns with '.concat(h(z.deep[w].alt.map((a) => a[0]).filter((n) => n !== x[0]).join(", ")), ")</span>") : "", "</li>");
     }).join(""), "</ul></div></div></details>");
@@ -1652,7 +1652,7 @@ onAuthStateChanged(auth,async u=>{
     const m = curWeek();
     return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 style="margin:0">Chore zones, week of '.concat(fmt(m, { month: "short", day: "numeric" }), '</h3><span class="mut" style="font-size:13px">Zones rotate every Monday.</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px;margin-bottom:16px;overflow-x:auto">').concat(GIRLS.map((k) => {
       const z = PLAN.zoneOf(k, m);
-      return '<div style="border:1px solid var(--line);border-top:6px solid '.concat(K[k].c, ';border-radius:10px;padding:8px 10px;background:var(--bg)"><div style="font-weight:700"><span class="dot" style="background:').concat(K[k].c, '"></span> ').concat(K[k].n, '</div><div style="font-size:18px;font-weight:700;margin:2px 0">').concat(h(z.name), "</div>").concat(z.areas ? '<div class="mut" style="font-size:13px">Also: '.concat(h(z.areas), "</div>") : "", "</div>");
+      return '<div style="border:1px solid var(--line);border-top:6px solid '.concat(K[k].c, ';border-radius:10px;padding:8px 10px;background:var(--bg)"><div style="font-weight:700"><span class="dot" style="background:').concat(K[k].c, '"></span> ').concat(K[k].n, '</div><div style="font-size:18px;font-weight:700;margin:2px 0">').concat(h(z.name), "</div>").concat(z.areas ? '<div class="mut" style="font-size:13px">Also: '.concat(h(z.areas), "</div>") : "").concat(z.pet ? '<div style="font-size:13px;margin-top:3px"><b>Pets:</b> '.concat(h(z.pet), "</div>") : "", "</div>");
     }).join(""), "</div>");
   }, dinnerStrip2 = function() {
     if (!window.PLAN || !PLAN.dinnerName) return "";
@@ -1713,7 +1713,8 @@ onAuthStateChanged(auth,async u=>{
     return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(exInfo(t)).concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
       const st = t.steps, i = st.findIndex((x) => /^Deep clean today/.test(x)), j = st.findIndex((x) => /^The Dump/.test(x));
       const L = i >= 0 ? st.slice(i, j > i ? j : st.length) : [];
-      return '<div class="cst">Daily jobs: see your zone at the top.</div>'.concat(L.length ? '<ul class="cst">'.concat(L.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ul>") : "");
+      const pt = st.find((x) => /^(Dog|Cats|Birds):/.test(x));
+      return '<div class="cst">Daily jobs: see your zone at the top.</div>'.concat(pt ? '<div class="cst"><b>Pet job:</b> '.concat(h(pt.replace(/^[^:]+: /, "")), "</div>") : "").concat(L.length ? '<ul class="cst">'.concat(L.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ul>") : "");
     })() : "", '<div class="tc2">').concat(isVid(t) ? '<span class="vid">&#9654; Video</span>' : "").concat(t.gradable ? '<span class="vid" style="background:rgba(255,255,255,.85);color:#222">graded</span>' : "").concat(isTogether(t) ? '<span class="lockt">together</span>' : fx ? '<span class="lockt">daily</span>' : "").concat(t.upd ? '<span class="vid" style="background:#fff;color:#222" title="'.concat(h(t.upd.note || ""), '">').concat(t.upd.seen ? "Updated" : "&#9733; Updated by Mom", "</span>") : "", '<span class="dots">').concat(sh.map((x) => '<i title="'.concat(K[x].n, '" style="background:').concat(K[x].c, '"></i>')).join(""), "</span>").concat((() => {
       const q2 = t.qa || [], op = q2.some((x) => !x.a), ans = q2.some((x) => x.a && !x.seen);
       return ans ? '<span class="vid" style="background:#e6f4ea;color:#1d5b2c">Mom answered</span>' : op ? '<span class="vid" style="background:#fff3cd;color:#6b5200">Asked Mom</span>' : "";
