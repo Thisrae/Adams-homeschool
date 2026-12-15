@@ -181,6 +181,12 @@ button,input,select,textarea{border-radius:4px}
 .ktabs button[aria-selected=true]{border-bottom-color:var(--chart)!important}
 .mhead .seg button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important}
 button.pri{background:var(--acc)}
+
+.av.ph{width:96px;height:96px;background-size:cover;background-position:center;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pc,var(--line))}
+.av.canph{position:relative;cursor:pointer;overflow:hidden}
+.av .phhint{position:absolute;inset:auto 0 0 0;background:rgba(47,34,25,.62);color:#fbf7ef;font:500 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:3px 0;opacity:0;transition:opacity .15s}
+.av.canph:hover .phhint,.av.canph:focus .phhint{opacity:1}
+.av.canph:not(.ph) .phhint{opacity:1;font-size:8px}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -279,7 +285,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=55"></script>
+<script src="plan.js?v=56"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1006,6 +1012,7 @@ onAuthStateChanged(auth,async u=>{
     if (c.op === "move") return "".concat(who, ': move "').concat(c.find, '" to ').concat(ds(dayArg(c.to)));
     if (c.op === "remove") return "".concat(who, ': remove "').concat(c.find, '"');
     if (c.op === "done") return "".concat(who, ': mark "').concat(c.find, '" ').concat(c.undo ? "not done" : "done");
+    if (c.op === "photo") return "".concat(who, ": set her page photo");
     if (c.op === "grade") return "".concat(who, ': grade "').concat(c.title, '" ').concat(c.score, " / ").concat(c.max);
     return "Unknown change";
   }, parseChanges2 = function() {
@@ -1047,6 +1054,17 @@ onAuthStateChanged(auth,async u=>{
         }
         if (c.op === "grade") {
           pasteResults2({ ...c, kid: k });
+          n++;
+          return;
+        }
+        if (c.op === "photo") {
+          if (!/^data:image\/(jpeg|png);base64,/.test(String(c.url || ""))) {
+            miss.push("photo");
+            return;
+          }
+          const A = { ...att(k), photo: String(c.url) };
+          S.attendance[k] = A;
+          save2("attendance/" + k, A);
           n++;
           return;
         }
@@ -2059,7 +2077,10 @@ onAuthStateChanged(auth,async u=>{
     }).join(""), '</tbody></table></div>\n    <p class="mut">Scale: A 90 to 100, B 80 to 89, C 70 to 79, D 60 to 69, F below 60. Days attended counts the days before tracking began, each day logged as a school, light or trip day, and any other day with a finished task.</p><div class="row"><button class="pri" data-rcd="').concat(k, '">Download printable report card</button><button id="cpR" data-rk="').concat(k, '">Copy as text</button></div></div>');
     return html;
   }, renderKid2 = function(k) {
-    let html = '<div class="khead"><div class="av" style="background:'.concat(K[k].c, '">').concat(K[k].n[0], '</div><div><h1 style="font-size:clamp(30px,5vw,44px);margin:0">').concat(K[k].n, "'s Work</h1>").concat((() => {
+    let html = '<div class="khead">'.concat((() => {
+      const ph = att(k).photo, mom = !document.body.classList.contains("kidrole");
+      return '<div class="av'.concat(ph ? " ph" : "").concat(mom ? " canph" : "", '" ').concat(mom ? 'data-photo="'.concat(k, '" role="button" tabindex="0" title="').concat(ph ? "Change photo" : "Add a photo", '"') : "", ' style="background:').concat(K[k].c).concat(ph ? ";background-image:url(".concat(ph, ")") : "", '">').concat(ph ? "" : K[k].n[0]).concat(mom ? '<span class="phhint">'.concat(ph ? "Change" : "Add photo", "</span>") : "", "</div>");
+    })(), '<div><h1 style="font-size:clamp(30px,5vw,44px);margin:0">').concat(K[k].n, "'s Work</h1>").concat((() => {
       const a0 = addD(week, -1), b0 = addD(week, 5), A = pd(a0), B = pd(b0), mA = A.toLocaleDateString(void 0, { month: "long" }), mB = B.toLocaleDateString(void 0, { month: "long" });
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
@@ -2895,6 +2916,34 @@ onAuthStateChanged(auth,async u=>{
   const VERSES = [["Colossians 3:23", "Whatever you do, work heartily, as for the Lord and not for men."], ["Proverbs 16:3", "Commit your work to the LORD, and your plans will be established."], ["Galatians 6:9", "And let us not grow weary of doing good, for in due season we will reap, if we do not give up."], ["Philippians 4:13", "I can do all things through him who strengthens me."], ["Proverbs 3:5", "Trust in the LORD with all your heart, and do not lean on your own understanding."], ["Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom."], ["1 Corinthians 10:31", "So, whether you eat or drink, or whatever you do, do all to the glory of God."]];
   let dadSec = "snap";
   const DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest && e.target.closest("[data-photo]");
+    if (!el) return;
+    const k = el.dataset.photo;
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const bmp = await createImageBitmap(f);
+        const sz = Math.min(bmp.width, bmp.height);
+        const c = document.createElement("canvas");
+        c.width = c.height = 360;
+        const sx = (bmp.width - sz) / 2, sy = Math.max(0, (bmp.height - sz) * 0.3);
+        c.getContext("2d").drawImage(bmp, sx, sy, sz, sz, 0, 0, 360, 360);
+        const url = c.toDataURL("image/jpeg", 0.82);
+        const A = { ...att(k), photo: url };
+        S.attendance[k] = A;
+        save2("attendance/" + k, A);
+        render2(true);
+      } catch (err) {
+        alert("That photo could not be read. Try a JPG or PNG.");
+      }
+    };
+    inp.click();
+  });
   var TOOLOPEN = /* @__PURE__ */ new Set();
   document.addEventListener("toggle", (e) => {
     const t = e.target;
