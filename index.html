@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=36"></script>
+<script src="plan.js?v=37"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1956,6 +1956,41 @@ onAuthStateChanged(auth,async u=>{
       const todo = [...ws].filter((m) => !AUTOPLANNED.has(view + "|" + m)).sort();
       if (todo.length) setTimeout(() => todo.forEach((m) => ensureWeek2(view, m)), 0);
     }
+  }, histOn2 = function(d) {
+    if (d < HIST_ANCHOR.date || !window.PLAN || !PLAN.queues) return null;
+    const dw = pd(d).getDay();
+    const school = (x) => {
+      const w = pd(x).getDay();
+      return w > 0 && w < 6 && !isBreak2(x) && !(PLAN.HOLI || []).includes(x);
+    };
+    if (!school(d)) return null;
+    const L = PLAN.queues("afton").ng || [];
+    const s0 = L.findIndex((x) => x.id === HIST_ANCHOR.id);
+    if (s0 < 0) return null;
+    let n = 0;
+    for (let x = HIST_ANCHOR.date; x < d; x = addD(x, 1)) if (school(x)) n++;
+    const it = L[s0 + n];
+    return it ? it.id : null;
+  }, fixHist2 = function(k, m) {
+    if (window.PLAN && PLAN.queues && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !isFixed(t) && !["History", "Science"].includes(subj(t.subject))))) {
+      const NGQ = PLAN.queues(k).ng || [];
+      for (let i = 0; i < 5; i++) {
+        const d = addD(m, i);
+        const q2 = histOn2(d);
+        if (q2 === null) continue;
+        const it = NGQ.find((x) => x.id === q2);
+        if (!it) continue;
+        const L = tasks(k, d);
+        const H = L.filter((t) => subj(t.subject) === "History");
+        if (H.some((t) => t.qid === q2)) continue;
+        if (H.some((t) => t.done && /^ng-/.test(t.qid || ""))) continue;
+        const mine = H.filter((t) => t.planned && !t.done);
+        const pos = L.findIndex((t) => mine.includes(t));
+        const rest = L.filter((t) => !mine.includes(t));
+        const at = pos < 0 ? rest.length : Math.min(pos, rest.length);
+        setTasks2(k, d, [...rest.slice(0, at), { ...toTask(it), srt: 1 }, ...rest.slice(at)]);
+      }
+    }
   }, ensureWeek2 = function(k, m) {
     if (!window.__loaded || !GIRLS.includes(k) || m < curWeek()) return;
     const key = k + "|" + m;
@@ -2025,27 +2060,7 @@ onAuthStateChanged(auth,async u=>{
         setTasks2(k, d, L2);
       }
     }
-    if (k !== "afton" && window.PLAN && PLAN.queues && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !isFixed(t) && !["History", "Science"].includes(subj(t.subject))))) {
-      const myNg = PLAN.queues(k).ng || [];
-      for (let i = 0; i < 5; i++) {
-        const d = addD(m, i);
-        const A = tasks("afton", d).filter((t) => subj(t.subject) === "History" && t.qid && /^ng-/.test(t.qid));
-        if (!A.length) continue;
-        const L = tasks(k, d);
-        const mine = L.filter((t) => subj(t.subject) === "History" && t.planned && !t.done);
-        const doneQ = new Set(L.filter((t) => subj(t.subject) === "History" && t.done).map((t) => t.qid));
-        const want = A.filter((t) => !doneQ.has(t.qid));
-        if (mine.map((t) => t.qid).join() === want.map((t) => t.qid).join()) continue;
-        const add = want.map((t) => {
-          const own = myNg.find((x) => x.id === t.qid);
-          return own ? { ...toTask(own), srt: 1 } : { ...t, id: uid(), done: false, qa: [], notes: "" };
-        });
-        const pos = L.findIndex((t) => mine.includes(t));
-        const rest = L.filter((t) => !mine.includes(t));
-        const at = pos < 0 ? rest.length : Math.min(pos, rest.length);
-        setTasks2(k, d, [...rest.slice(0, at), ...add, ...rest.slice(at)]);
-      }
-    }
+    fixHist2(k, m);
     if (m === "2026-12-14" && window.PLAN && PLAN.sciItems && GIRLS.includes(k) && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !t.fixed && !isFixed(t) && subj(t.subject) !== "Science"))) {
       const wk = new Set([0, 1, 2, 3, 4].map((i) => addD(m, i)));
       const SCI = PLAN.sciItems(k);
@@ -2128,6 +2143,7 @@ onAuthStateChanged(auth,async u=>{
       QUIET = false;
       week = w0;
     }
+    fixHist2(k, m);
     for (let i = -1; i < 6; i++) {
       const d = addD(m, i);
       const L = tasks(k, d);
@@ -2304,7 +2320,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, histOn = histOn2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
@@ -2738,6 +2754,7 @@ onAuthStateChanged(auth,async u=>{
   const DAD = () => !!(window.ROLE && window.ROLE.role === "dad");
   const KIDROLE = () => window.ROLE && window.ROLE.role === "kid" ? window.ROLE.kid : null;
   const AUTOPLANNED = /* @__PURE__ */ new Set();
+  const HIST_ANCHOR = { date: "2026-12-14", id: "ng-129" };
   addEventListener("hashchange", fromHash2);
   const dlg = $("#dlg");
   $("#fKid").addEventListener("change", (e) => fillSub2(e.target.value === "all" ? "afton" : e.target.value));
