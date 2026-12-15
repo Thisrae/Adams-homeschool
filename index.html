@@ -152,6 +152,13 @@ nav button{font-family:Allura,'Brush Script MT',cursive!important;font-weight:40
 nav button[aria-selected=true]{padding-bottom:11px!important}
 .mhead .seg button{font-family:'Della Respira',Georgia,serif;font-weight:400;letter-spacing:.02em;font-size:18px}
 .mhead .seg .badge{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+
+h2 .scr,h3.bh .scr{font-family:inherit!important;font-size:1em!important;color:inherit!important;line-height:inherit!important;margin:0!important}
+h3.bh .eyb{font-family:inherit;text-transform:none;letter-spacing:0;font-size:.7em;font-weight:500}
+
+h3.bh{display:block!important}
+h3.bh::before{display:inline-block;vertical-align:-3px;margin-right:12px}
+h3.bh .eyb{margin-inline-start:10px}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -250,7 +257,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=51"></script>
+<script src="plan.js?v=52"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
