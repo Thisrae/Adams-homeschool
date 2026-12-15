@@ -84,9 +84,9 @@ const MBO={1:['lemon','greek','saus','pork'],2:['carn','asada','tinga','beef'],4
 const MBX={3:["Rae's chili",'Creamy chicken soup','Zuppa toscana','Turkey taco soup'],5:['Chicken fried rice','Bibimbap','Egg roll bowls','Chicken ramen'],6:['Hamburgers','Pizza night','Steak night','Beef bourguignon']};
 const MNAME={chili:"Rae's chili",chix:'Creamy chicken soup',zuppa:'Zuppa toscana',tts:'Turkey taco soup',frice:'Chicken fried rice',bibim:'Bibimbap',eggroll:'Egg roll bowls',ramen:'Chicken ramen',burg:'Hamburgers',pizza:'Pizza night',steak:'Steak night',bourg:'Beef bourguignon',left:'Leftovers',out:'Eating out'};
 Object.keys(MBM).forEach(k=>{MNAME[k]=MBM[k][0]});
-const MEAL_SEED={start:'2026-12-14',tpl:[["lemon","carn","chili","spag","frice","burg","left"],["greek","asada","chix","lasag","bibim","pizza","left"],["saus","tinga","zuppa","ziti","eggroll","steak","left"],["pork","beef","tts","alf","ramen","bourg","left"]],ov:{"0":{"0":"out","4":"frice","5":"burg"}}};
+const MEAL_SEED={start:'2026-12-14',tpl:[["lemon","carn","chili","spag","frice","burg","left"],["greek","asada","chix","lasag","bibim","pizza","left"],["saus","tinga","zuppa","ziti","eggroll","steak","left"],["pork","beef","tts","alf","ramen","bourg","left"]],ov:{"0":{"0":"out","4":"frice","5":"burg"}},chk:{},st:{},store:"Costco",was:{"0-0":"lemon"}};
 let MEALST=MEAL_SEED;function setMeals(st){if(st&&st.start&&Array.isArray(st.tpl))MEALST=st}
-function mealIdOn(d){const st=MEALST;const n=wk(monday(d),monday(st.start));if(n<0||n>=MB_WEEKS)return null;const k=(dow(d)+6)%7;const o=st.ov&&st.ov[n];return (o&&o[k]!=null)?o[k]:st.tpl[n%4][k]}
+function mealIdOn(d){const st=MEALST;const n=wk(monday(d),monday(st.start));if(n<0||n>=MB_WEEKS)return null;const k=(dow(d)+6)%7;const o=st.ov&&st.ov[n];const id=(o&&o[k]!=null)?o[k]:st.tpl[n%4][k];return id==='eggroll'?'left':id}
 function mealSlot(d){const n=wk(monday(d),monday(MEALST.start));return {i:n,k:(dow(d)+6)%7}}
 function dinnerName(d){const id=mealIdOn(d);return id?(MNAME[id]||id):null}
 function mealOn(d){const id=mealIdOn(d);if(!id||id==='out'||id==='left')return null;return MBM[id]||[MNAME[id]||id,'','','the ingredients for '+(MNAME[id]||id),'Follow the recipe on the Meal Board.']}

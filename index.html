@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=40"></script>
+<script src="plan.js?v=41"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -573,10 +573,11 @@ onAuthStateChanged(auth,async u=>{
     return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
   }, renderMom2 = function() {
     if (!md) md = today();
-    if (!["today", "mcal", "grading", "friday", "planning"].includes(momSec)) momSec = "today";
+    if (!["today", "mcal", "meals", "grading", "friday", "planning"].includes(momSec)) momSec = "today";
     const nG = gradeQueue2().filter((x) => x.date < md || x.done).length;
-    let html = '<div class="mhead"><div class="seg" role="group" style="margin:0">'.concat([["today", "Today"], ["mcal", "Calendar"], ["grading", "Grading"], ["friday", "Friday check"], ["planning", "Planning"]].map(([v, l]) => '<button data-msec="'.concat(v, '" aria-pressed="').concat(momSec === v, '">').concat(l).concat(v === "grading" && nG ? ' <span class="badge">'.concat(nG, "</span>") : "", "</button>")).join(""), '</div><div class="row"><button class="sm" data-md="-1" aria-label="Previous day">\u2039</button><b style="min-width:8.5em;text-align:center">').concat(fmt(md), '</b><button class="sm" data-md="1" aria-label="Next day">\u203A</button>').concat(md !== today() ? '<button class="sm" data-md="0">Today</button>' : "", "</div></div>");
+    let html = '<div class="mhead"><div class="seg" role="group" style="margin:0">'.concat([["today", "Today"], ["mcal", "Calendar"], ["meals", "Meals"], ["grading", "Grading"], ["friday", "Friday check"], ["planning", "Planning"]].map(([v, l]) => '<button data-msec="'.concat(v, '" aria-pressed="').concat(momSec === v, '">').concat(l).concat(v === "grading" && nG ? ' <span class="badge">'.concat(nG, "</span>") : "", "</button>")).join(""), '</div><div class="row"><button class="sm" data-md="-1" aria-label="Previous day">\u2039</button><b style="min-width:8.5em;text-align:center">').concat(fmt(md), '</b><button class="sm" data-md="1" aria-label="Next day">\u203A</button>').concat(md !== today() ? '<button class="sm" data-md="0">Today</button>' : "", "</div></div>");
     if (momSec === "mcal") return html + momCal2();
+    if (momSec === "meals") return html + '<iframe id="mealsFrame" title="Meal board" src="meals.html?v=1" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:14px"></iframe>';
     if (momSec === "grading") return html + gradingHtml2();
     if (momSec === "friday") return html + fridayHtml2();
     if (momSec === "planning") {
@@ -779,7 +780,7 @@ onAuthStateChanged(auth,async u=>{
         const d = addD(from, i);
         const L = GCAL.ev.filter((e) => onDay(e, d)).sort((a, b) => b.allDay - a.allDay || (a.start < b.start ? -1 : 1));
         if (gv === "week") body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(i % 6 === 0 ? " wknd" : "", '" style="min-height:120px"><div class="whd"><span>').concat(fmt(d, { weekday: "short" }).toUpperCase(), "</span> <b>").concat(pd(d).getDate(), "</b></div>").concat(L.map((e) => evBox(e, false)).join(""), "</div>");
-        else body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(pd(d).getDay() % 6 === 0 ? " wknd" : "", '" style="min-height:96px;padding:6px;').concat(pd(d).getMonth() === mo ? "" : "opacity:.45", '"><b style="font-size:13px">').concat(pd(d).getDate(), "</b>").concat(L.slice(0, 4).map((e) => evBox(e, true)).join("")).concat(L.length > 4 ? '<div class="mut" style="font-size:12px">+'.concat(L.length - 4, " more</div>") : "", "</div>");
+        else body += '<div class="col wcol'.concat(d === td ? " today" : "").concat(pd(d).getDay() % 6 === 0 ? " wknd" : "", '" style="min-height:96px;padding:6px;').concat(pd(d).getMonth() === mo ? "" : "opacity:.45", '"><b style="font-size:13px">').concat(pd(d).getDate(), "</b>").concat((GEXP.has(d) ? L : L.slice(0, 4)).map((e) => evBox(e, true)).join("")).concat(L.length > 4 ? '<button class="sm" data-gmore="'.concat(d, '" style="min-height:0;padding:2px 8px;font-size:12px">').concat(GEXP.has(d) ? "Show less" : "+" + (L.length - 4) + " more", "</button>") : "", "</div>");
       }
       body += "</div>";
       const used = [...new Set(GCAL.ev.filter((e) => Array.from({ length: nd }, (_, i) => i).some((i) => onDay(e, addD(from, i)))).map((e) => gcat2(e).n))];
@@ -808,12 +809,18 @@ onAuthStateChanged(auth,async u=>{
     const mine = tasks("mom", d).slice().sort((x, y) => (x.time || "99") < (y.time || "99") ? -1 : 1);
     let main = '<div class="card"><h2 style="margin-bottom:4px">What I\'m teaching</h2><p class="mut" style="margin:0 0 10px">Check a lesson when you\'ve taught it. The name tags show which girls have checked off their own work; tap one to mark hers done.</p><p><b>'.concat(all.length - nd, ' left</b> <span class="mut">').concat(nd, " of ").concat(all.length, " done</span></p>");
     if (!all.length) main += '<p class="mut">Nothing planned for this day yet. Use Plan this week on each girl\'s tab.</p>';
-    names.forEach((n) => {
+    main += '<div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><div class="sgm" role="group" aria-label="Show">'.concat([["all", "Everyone"], ...GIRLS.map((k) => [k, K[k].n]), ["me", "Just me"]].map(([v, l]) => '<button data-tf="'.concat(v, '" aria-pressed="').concat(TF === v, '">').concat(h(l), "</button>")).join(""), '</div><button class="sm" data-tdone="1">').concat(TDONE ? "Hide checked" : "Show checked", "</button></div>");
+    if (TF !== "me") names.forEach((n) => {
       const G = groups[n];
+      if (TF !== "all" && !G.ks.includes(TF)) return;
       const gd = G.list.filter(isDone).length;
-      main += '<div class="grp"><div class="ghead"><span class="gbar">'.concat(G.ks.map((k) => '<i style="background:'.concat(K[k].c, '"></i>')).join(""), "</span><b>").concat(h(n), '</b><span class="mut">').concat(gd, " of ").concat(G.list.length, " done</span></div>").concat(G.list.map((g) => '<div class="trow'.concat(isDone(g) ? " done" : "", '"><input type="checkbox" data-taught="').concat(h(d), "|").concat(h(g.key), '" ').concat(isDone(g) ? "checked" : "", ' aria-label="Taught: ').concat(h(g.title), '"><div class="tb"><div>').concat(sq(g.subject)).concat(h(g.title), '</div><div class="row" style="gap:6px;margin-top:4px"><span class="mut" style="font-size:13px">').concat(h(subj(g.subject)), "</span>").concat(g.items.map((x) => pill(x.k, x.t.done, 'data-kt="'.concat(x.k, "|").concat(h(d), "|").concat(h(x.t.id), '" aria-label="').concat(K[x.k].n, " done: ").concat(h(x.t.title), '"'))).join(""), "</div></div></div>")).join(""), "</div>");
+      const vis = TDONE ? G.list : G.list.filter((g) => !isDone(g));
+      if (!vis.length && !TDONE) return;
+      main += '<div class="grp"><div class="ghead"><span class="gbar">'.concat(G.ks.map((k) => '<i style="background:'.concat(K[k].c, '"></i>')).join(""), "</span><b>").concat(h(n), '</b><span class="mut">').concat(gd, " of ").concat(G.list.length, " done</span></div>").concat(vis.map((g) => '<div class="trow'.concat(isDone(g) ? " done" : "", '"><input type="checkbox" data-taught="').concat(h(d), "|").concat(h(g.key), '" ').concat(isDone(g) ? "checked" : "", ' aria-label="Taught: ').concat(h(g.title), '"><div class="tb"><div>').concat(sq(g.subject)).concat(h(g.title), '</div><div class="row" style="gap:6px;margin-top:4px"><span class="mut" style="font-size:13px">').concat(h(subj(g.subject)), "</span>").concat(g.items.map((x) => pill(x.k, x.t.done, 'data-kt="'.concat(x.k, "|").concat(h(d), "|").concat(h(x.t.id), '" aria-label="').concat(K[x.k].n, " done: ").concat(h(x.t.title), '"'))).join(""), "</div></div></div>")).join(""), "</div>");
     });
-    main += '<div class="grp"><div class="ghead"><span class="gbar"><i style="background:var(--m)"></i></span><b>Just me</b><span class="mut">'.concat(mine.filter((t) => t.done).length, " of ").concat(mine.length, " done</span></div>").concat(mine.map((t) => taskLi2("mom", d, t)).join("") || '<p class="mut">Nothing on your list for this day.</p>', "</div></div>");
+    const mineV = TDONE ? mine : mine.filter((t) => !t.done);
+    if (TF === "all" || TF === "me") main += '<div class="grp"><div class="ghead"><span class="gbar"><i style="background:var(--m)"></i></span><b>Just me</b><span class="mut">'.concat(mine.filter((t) => t.done).length, " of ").concat(mine.length, " done</span></div>").concat(mineV.map((t) => taskLi2("mom", d, t)).join("") || '<p class="mut">Nothing left on your list for this day.</p>', "</div>");
+    main += "</div>";
     const lo = addD(d, -30), od = {};
     GIRLS.forEach((k) => Object.values(S.days).forEach((x) => {
       if (x.kid !== k || isTray(x.date) || x.date >= d || x.date < lo) return;
@@ -825,22 +832,22 @@ onAuthStateChanged(auth,async u=>{
     main += '<div class="card sec"><h2 style="margin-bottom:4px">Kids\' overdue work</h2><p class="mut" style="margin:0 0 8px">'.concat(nOd ? nOd + " unfinished from earlier days (last 30 days)" : "Nothing overdue.", "</p>").concat(GIRLS.filter((k) => od[k]).map((k) => '<div class="grp"><div class="ghead"><span class="gbar"><i style="background:'.concat(K[k].c, '"></i></span><b>').concat(K[k].n, '</b><span class="mut">').concat(od[k].length, ' overdue</span><button class="sm" style="margin-inline-start:auto" data-alldone="').concat(k, '|od">Select all as done</button></div>').concat(subjBtns(k, "od", od[k])).concat(od[k].sort((a, b) => a.date < b.date ? -1 : 1).map((t) => '<div class="trow od"><input type="checkbox" data-tog="'.concat(k, "|").concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><div>').concat(sq(t.subject, k)).concat(h(t.title), '</div><div class="mut" style="font-size:13px">').concat(fmt(t.date), "</div></div></div>")).join(""), "</div>")).join(""), "</div>");
     const todo = Object.values(S.days).filter((x) => x.kid === "mom" && x.date <= d).flatMap((x) => (x.tasks || []).filter((t) => !t.done).map((t) => ({ ...t, date: x.date }))).sort((a, b) => a.date < b.date ? -1 : 1);
     const Q = (S.settings.quick || {}).items || [];
-    let side = '<div class="card"><h3>My to-dos <span class="mut" style="font-weight:400;font-size:14px">due this day or past due</span></h3>'.concat(todo.map((t) => '<div class="trow'.concat(t.date < d ? " od" : "", '"><input type="checkbox" data-tog="mom|').concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="mom|').concat(h(t.date), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), '</button><div class="mut" style="font-size:13px">').concat(fmt(t.date)).concat(t.subject && t.subject !== "Teacher tasks" ? " \xB7 " + h(t.subject) : "", "</div></div></div>")).join("") || '<p class="mut">All caught up.</p>', '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tdIn" placeholder="Add a to-do for ').concat(fmt(d), '"><button class="sm pri" id="tdBtn">Add</button></div></div>');
+    let side = '<div class="card"><h3>My to-dos <span class="mut" style="font-weight:400;font-size:14px">due this day or past due</span></h3>'.concat(todo.map((t) => '<div class="trow'.concat(t.date < d ? " od" : "", '"><input type="checkbox" data-tog="mom|').concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="mom|').concat(h(t.date), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), '</button><div class="mut" style="font-size:13px">').concat(fmt(t.date)).concat(t.subject && t.subject !== "Mom tasks" ? " \xB7 " + h(t.subject) : "", "</div></div></div>")).join("") || '<p class="mut">All caught up.</p>', '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tdIn" placeholder="Add a to-do for ').concat(fmt(d), '"><button class="sm pri" id="tdBtn">Add</button></div></div>');
     side += monthCal2(d);
     side += '<div class="card"><h3>Print a day sheet</h3><p class="mut" style="margin:0 0 8px">'.concat(fmt(d, { weekday: "long", month: "short", day: "numeric" }), ', with boxes to check off and every step.</p><div class="row" style="gap:6px">').concat(GIRLS.map((k) => pill(k, psk === k, 'data-psk="'.concat(k, '"'))).join(""), '</div><button class="pri" style="margin-top:10px" data-pday="').concat(psk, '">Download to print</button></div>');
     side += '<div class="card"><h3>Quick checklist</h3>'.concat(Q.map((q2) => '<div class="trow'.concat(q2.done ? " done" : "", '"><input type="checkbox" data-qt="').concat(h(q2.id), '" ').concat(q2.done ? "checked" : "", ' aria-label="Done: ').concat(h(q2.text), '"><div class="tb">').concat(h(q2.text), '</div><button class="sm" data-qx="').concat(h(q2.id), '" aria-label="Remove ').concat(h(q2.text), '">\xD7</button></div>')).join(""), '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>');
     const hasDad = Object.values(S.roles || {}).some((r) => r && r.role === "dad");
-    side = needsMe2() + (window.siteRoles && !hasDad ? '<div class="card sec" style="border-left:6px solid #c9a227"><h3 style="margin-top:0">Share with Dad</h3><p class="mut" style="margin:0 0 8px">Dad signs in at this same web address with his Google account. He sees the weekly snapshots and the girls\' calendar, can\'t change anything, and can\'t see cycle logs.</p><div class="row" style="flex-wrap:nowrap"><input id="dadEm" type="email" placeholder="Dad\'s Gmail address"><button class="pri" data-adddad="1">Give access</button></div></div>' : "") + chgCard2() + offCard2(d) + side;
+    const dadCard = window.siteRoles && !hasDad ? '<div class="card sec" style="border-left:6px solid #c9a227"><h3 style="margin-top:0">Share with Dad</h3><p class="mut" style="margin:0 0 8px">Dad signs in at this same web address with his Google account. He sees the weekly snapshots and the girls\' calendar, can\'t change anything, and can\'t see cycle logs.</p><div class="row" style="flex-wrap:nowrap"><input id="dadEm" type="email" placeholder="Dad\'s Gmail address"><button class="pri" data-adddad="1">Give access</button></div></div>' : "";
+    side = needsMe2() + chgCard2() + offCard2(d) + side;
     {
       const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
       if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
     }
-    side += zoneMom2();
     side += cySide2();
     side += backupCard2();
     side += '<div class="card"><h3>School days</h3>'.concat(GIRLS.map((k) => '<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:'.concat(K[k].c, '"></span> ').concat(K[k].n, "</span><b>").concat(attendance2(k, Y().start, "2099-12-31"), " of 180</b></div>")).join(""), "</div>");
     const wd0 = pd(d).getDay(), snapTop = wd0 === 6 || wd0 === 0 ? '<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly snapshots are ready</h2><button class="pri" data-psec="snap" data-goplan="1">Open snapshots</button></div></div>' : "";
-    return dinnerStrip2() + gcalCard2() + '<div class="two"><div>'.concat(snapTop).concat(qCard2()).concat(skipCard2()).concat(main, '</div><div class="side">').concat(side, "</div></div>");
+    return dinnerStrip2() + choreStrip2() + gcalCard2() + '<div class="two"><div>'.concat(snapTop).concat(qCard2()).concat(skipCard2()).concat(main, '</div><div class="side">').concat(side, "</div></div>") + dadCard;
   }, monthCal2 = function(d) {
     const [y, m] = d.split("-").map(Number);
     const first = ymd(new Date(y, m - 1, 1));
@@ -1409,7 +1416,7 @@ onAuthStateChanged(auth,async u=>{
     const ni = L.findIndex((x) => x.status === "next");
     if (ni < 0) {
       saveSpell2(k, { ...doc, lists: L });
-      const t = { id: uid(), title: "Make the next spelling list for ".concat(K[k].n), subject: "Teacher tasks", done: false, notes: missed.length ? "Missed words to carry over: " + missed.join(", ") : "", steps: [] };
+      const t = { id: uid(), title: "Make the next spelling list for ".concat(K[k].n), subject: "Mom tasks", done: false, notes: missed.length ? "Missed words to carry over: " + missed.join(", ") : "", steps: [] };
       setTasks2("mom", today(), tasks("mom", today()).concat(t));
       syncSpellFocus2(k);
       return "".concat(K[k].n, "'s list is finished; no next list yet, so a to-do was added for you");
@@ -1640,6 +1647,13 @@ onAuthStateChanged(auth,async u=>{
     }));
     toast2("Dinners swapped.");
     render2(true);
+  }, choreStrip2 = function() {
+    if (!window.PLAN || !PLAN.zoneOf) return "";
+    const m = curWeek();
+    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 style="margin:0">Chore zones, week of '.concat(fmt(m, { month: "short", day: "numeric" }), '</h3><span class="mut" style="font-size:13px">Zones rotate every Monday.</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px;margin-bottom:16px;overflow-x:auto">').concat(GIRLS.map((k) => {
+      const z = PLAN.zoneOf(k, m);
+      return '<div style="border:1px solid var(--line);border-top:6px solid '.concat(K[k].c, ';border-radius:10px;padding:8px 10px;background:var(--bg)"><div style="font-weight:700"><span class="dot" style="background:').concat(K[k].c, '"></span> ').concat(K[k].n, '</div><div style="font-size:18px;font-weight:700;margin:2px 0">').concat(h(z.name), "</div>").concat(z.areas ? '<div class="mut" style="font-size:13px">Also: '.concat(h(z.areas), "</div>") : "", "</div>");
+    }).join(""), "</div>");
   }, dinnerStrip2 = function() {
     if (!window.PLAN || !PLAN.dinnerName) return "";
     const td = today(), sun = addD(td, -pd(td).getDay());
@@ -1964,6 +1978,17 @@ onAuthStateChanged(auth,async u=>{
     return html;
   }, termSel2 = function() {
     return '<div class="row" style="margin-bottom:14px"><label class="mut">Term <select id="term" style="width:auto">'.concat(Object.entries(TERMS()).map(([v, x]) => '<option value="'.concat(v, '" ').concat(v === term ? "selected" : "", ">").concat(x[2], "</option>")).join(""), "</select></label></div>");
+  }, mealPing2 = function() {
+    const st = mealsState2();
+    const j = JSON.stringify(st || null);
+    if (j === MEAL_LAST) return;
+    MEAL_LAST = j;
+    MEAL_CBS.forEach((cb) => {
+      try {
+        cb({ metadata: { fromCache: false, hasPendingWrites: false }, exists: !!st, data: () => ({ state: JSON.parse(j) }) });
+      } catch (e) {
+      }
+    });
   }, mealsState2 = function() {
     return S.settings && S.settings.meals && S.settings.meals.tpl ? S.settings.meals : null;
   }, render2 = function(force) {
@@ -1990,6 +2015,10 @@ onAuthStateChanged(auth,async u=>{
     if (DAD()) {
       document.querySelectorAll("#tabs button").forEach((b) => b.hidden = true);
       $("#view").innerHTML = dadView2();
+      return;
+    }
+    if (view === "mom" && momSec === "meals" && document.getElementById("mealsFrame")) {
+      mealPing2();
       return;
     }
     $("#view").innerHTML = view === "mom" ? renderMom2() : renderKid2(view);
@@ -2371,15 +2400,15 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
-  const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
+  const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Mom tasks": "#4a1c1f" };
   const LIGHT = /* @__PURE__ */ new Set(["Art", "PE/Sports", "Life skills", "Chores", "Electives", "Reading"]);
-  const ALIAS = { Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
+  const ALIAS = { "Teacher tasks": "Mom tasks", Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
   const subj = (s) => ALIAS[s] || s;
-  const SUBJ = Object.keys(COL).filter((x) => x !== "Teacher tasks");
-  const MOMCAT = ["Teacher tasks", "Personal", "Appointments", "School prep", "Grading", "Printing", "Ordering", "Errands", "Business"];
+  const SUBJ = Object.keys(COL).filter((x) => x !== "Mom tasks");
+  const MOMCAT = ["Mom tasks", "Personal", "Appointments", "School prep", "Grading", "Printing", "Ordering", "Errands", "Business"];
   const subSet = () => S.settings.subjects && S.settings.subjects.list || {};
   const colOf = (n) => subSet()[n] && subSet()[n].color || COL[n];
   const lum = (c) => {
@@ -2388,12 +2417,12 @@ onAuthStateChanged(auth,async u=>{
     const v = parseInt(m[1], 16);
     return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255;
   };
-  const SWATCH = [["Art, music and electives", "pinks", ["#fbe4ec", "#f7d3df", "#f3bfd1", "#f0afc4", "#ec9cb7", "#e88aa9", "#e0779b", "#d9668e", "#cd5582", "#c24a76", "#a83d65", "#8c3254"]], ["History", "beiges and browns", ["#f1e8d6", "#e5d7bb", "#ddccab", "#d6c29f", "#c9ad7e", "#bc9b6c", "#b08a5c", "#9e7a52", "#8c6b4e", "#765a42", "#5f4636", "#46342a"]], ["Language arts and reading", "oranges", ["#f7e0c8", "#f0d0b0", "#eabd8e", "#e6aa63", "#dd9a42", "#e08a46", "#d67a4a", "#c96a3c", "#b65e38", "#a9552f", "#8e4727"]], ["Math", "reds", ["#f2b8ad", "#e88f80", "#d9644f", "#d64a2a", "#c64b35", "#b33427", "#a52a2a", "#8f3a33", "#7a2a26", "#5e2522", "#451b19"]], ["Science", "greens", ["#d9dcae", "#c7c991", "#b5b57c", "#9e9e5c", "#8a8a3d", "#7a8a48", "#6e7e40", "#5f8a3a", "#4b7b2f", "#4a5a2e", "#3d4d26", "#2f3b1e"]], ["Typing and life skills", "blues", ["#d6e2ee", "#bccfe0", "#a8b0b4", "#8fa7bf", "#7f9fb4", "#6c8fb0", "#5c7b99", "#3f6fb0", "#2d82b5", "#637085", "#2a3f8f", "#23355c", "#333652", "#1c2742"]], ["Bible", "purples", ["#e6dcef", "#d3c3e3", "#bba3e0", "#a897b8", "#9c86c4", "#8e6aa8", "#94687f", "#8a6687", "#7b5ba8", "#8b3c86", "#7f4466", "#625e82", "#55509a", "#644a6c", "#4a3560"]], ["Chores and service", "yellows", ["#f8efc2", "#f2e3a3", "#ead88c", "#e6cf74", "#dcc26e", "#e9b93f", "#e6b34a", "#c8ad62", "#b9a24f", "#b89032"]], ["PE and sports", "green-blues", ["#d3e7e4", "#bcdcd8", "#a6cac6", "#8cbfb2", "#6fa9a2", "#4f8c8a", "#3a7a6a", "#336b6b", "#2e5f5a", "#234a46"]], ["Foreign language", "gray-greens", ["#cbd4c6", "#b9c4b3", "#a8b5a2", "#a9b553", "#8f9a88", "#7f8a76", "#6f7a68", "#646e66", "#4f574f"]], ["Teacher tasks and breaks", "grays", ["#e6e6ea", "#d2d2d6", "#b8b8be", "#a0a0a8", "#8a8478", "#727279", "#52525a", "#4a1c1f", "#3a3a40"]], ["Any subject", "rust reds", ["#f0c9b6", "#e3a88c", "#d68a6c", "#c8724f", "#b8603e", "#a5483f", "#9b2f2f", "#8a3b22", "#78331e", "#622a19", "#4c2014"]], ["Any subject", "golds", ["#f6e7b8", "#efd894", "#e8c86f", "#dfb84f", "#d4a637", "#c6952b", "#b38424", "#9f741f", "#8a641b", "#735316"]], ["Any subject", "navies and slates", ["#c9d1de", "#a9b6c9", "#8a9bb3", "#6d809c", "#546886", "#3e5272", "#2e405f", "#22314d", "#1a253b"]], ["Any subject", "mauves and plums", ["#e9d3dc", "#d9b6c4", "#c799ad", "#b37d96", "#9d6480", "#864f6c", "#6f3e59", "#592f47"]]];
-  const FAM = { Art: 0, Music: 0, Electives: 0, History: 1, Language: 2, Reading: 2, Math: 3, Science: 4, Typing: 5, "Life skills": 5, Bible: 6, Chores: 7, "PE/Sports": 8, "Foreign language": 9, "Teacher tasks": 10 };
+  const SWATCH = [["Art, music and electives", "pinks", ["#fbe4ec", "#f7d3df", "#f3bfd1", "#f0afc4", "#ec9cb7", "#e88aa9", "#e0779b", "#d9668e", "#cd5582", "#c24a76", "#a83d65", "#8c3254"]], ["History", "beiges and browns", ["#f1e8d6", "#e5d7bb", "#ddccab", "#d6c29f", "#c9ad7e", "#bc9b6c", "#b08a5c", "#9e7a52", "#8c6b4e", "#765a42", "#5f4636", "#46342a"]], ["Language arts and reading", "oranges", ["#f7e0c8", "#f0d0b0", "#eabd8e", "#e6aa63", "#dd9a42", "#e08a46", "#d67a4a", "#c96a3c", "#b65e38", "#a9552f", "#8e4727"]], ["Math", "reds", ["#f2b8ad", "#e88f80", "#d9644f", "#d64a2a", "#c64b35", "#b33427", "#a52a2a", "#8f3a33", "#7a2a26", "#5e2522", "#451b19"]], ["Science", "greens", ["#d9dcae", "#c7c991", "#b5b57c", "#9e9e5c", "#8a8a3d", "#7a8a48", "#6e7e40", "#5f8a3a", "#4b7b2f", "#4a5a2e", "#3d4d26", "#2f3b1e"]], ["Typing and life skills", "blues", ["#d6e2ee", "#bccfe0", "#a8b0b4", "#8fa7bf", "#7f9fb4", "#6c8fb0", "#5c7b99", "#3f6fb0", "#2d82b5", "#637085", "#2a3f8f", "#23355c", "#333652", "#1c2742"]], ["Bible", "purples", ["#e6dcef", "#d3c3e3", "#bba3e0", "#a897b8", "#9c86c4", "#8e6aa8", "#94687f", "#8a6687", "#7b5ba8", "#8b3c86", "#7f4466", "#625e82", "#55509a", "#644a6c", "#4a3560"]], ["Chores and service", "yellows", ["#f8efc2", "#f2e3a3", "#ead88c", "#e6cf74", "#dcc26e", "#e9b93f", "#e6b34a", "#c8ad62", "#b9a24f", "#b89032"]], ["PE and sports", "green-blues", ["#d3e7e4", "#bcdcd8", "#a6cac6", "#8cbfb2", "#6fa9a2", "#4f8c8a", "#3a7a6a", "#336b6b", "#2e5f5a", "#234a46"]], ["Foreign language", "gray-greens", ["#cbd4c6", "#b9c4b3", "#a8b5a2", "#a9b553", "#8f9a88", "#7f8a76", "#6f7a68", "#646e66", "#4f574f"]], ["Mom tasks and breaks", "grays", ["#e6e6ea", "#d2d2d6", "#b8b8be", "#a0a0a8", "#8a8478", "#727279", "#52525a", "#4a1c1f", "#3a3a40"]], ["Any subject", "rust reds", ["#f0c9b6", "#e3a88c", "#d68a6c", "#c8724f", "#b8603e", "#a5483f", "#9b2f2f", "#8a3b22", "#78331e", "#622a19", "#4c2014"]], ["Any subject", "golds", ["#f6e7b8", "#efd894", "#e8c86f", "#dfb84f", "#d4a637", "#c6952b", "#b38424", "#9f741f", "#8a641b", "#735316"]], ["Any subject", "navies and slates", ["#c9d1de", "#a9b6c9", "#8a9bb3", "#6d809c", "#546886", "#3e5272", "#2e405f", "#22314d", "#1a253b"]], ["Any subject", "mauves and plums", ["#e9d3dc", "#d9b6c4", "#c799ad", "#b37d96", "#9d6480", "#864f6c", "#6f3e59", "#592f47"]]];
+  const FAM = { Art: 0, Music: 0, Electives: 0, History: 1, Language: 2, Reading: 2, Math: 3, Science: 4, Typing: 5, "Life skills": 5, Bible: 6, Chores: 7, "PE/Sports": 8, "Foreign language": 9, "Mom tasks": 10 };
   const kidCol = (k) => ((S.settings.kidcolors || {}).map || {})[k] || {};
   const sc = (s, k) => {
     const n = subj(s);
-    return k && k !== "mom" && kidCol(k)[n] || colOf(n) || (k === "mom" ? colOf("Teacher tasks") : "#8a8a94");
+    return k && k !== "mom" && kidCol(k)[n] || colOf(n) || (k === "mom" ? colOf("Mom tasks") : "#8a8a94");
   };
   const chip = (s, k) => {
     const n = subj(s);
@@ -2535,6 +2564,7 @@ onAuthStateChanged(auth,async u=>{
   const famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
   const gAuto = () => S.private && S.private.gcal || null;
   let gv = "week", ga = null;
+  const GEXP = /* @__PURE__ */ new Set();
   async function syncSchool(force) {
     const A = gAuto();
     if (!A || !A.url) return;
@@ -2585,6 +2615,7 @@ onAuthStateChanged(auth,async u=>{
     }
     render2(true);
   }
+  let TF = "all", TDONE = false;
   async function printDay(k, d) {
     const L = tasks(k, d);
     if (!L.length) {
@@ -2799,6 +2830,36 @@ onAuthStateChanged(auth,async u=>{
     }
   }
   let HOLD = false;
+  let MEAL_CBS = [], MEAL_LAST = "";
+  window.mealDb = { doc() {
+    return {
+      set: async (v) => {
+        const st = v && v.state;
+        if (!st || !st.tpl) return;
+        S.settings.meals = st;
+        MEAL_LAST = JSON.stringify(st);
+        save2("settings/meals", st);
+        if (window.PLAN && PLAN.setMeals) PLAN.setMeals(st);
+        const td = today();
+        const ws = /* @__PURE__ */ new Set([monday(td), addD(monday(td), 7), addD(monday(td), -7)]);
+        GIRLS.forEach((k) => ws.forEach((m) => {
+          try {
+            syncMeals2(k, m);
+          } catch (e) {
+          }
+        }));
+      },
+      onSnapshot(cb) {
+        MEAL_CBS.push(cb);
+        const st = mealsState2();
+        MEAL_LAST = JSON.stringify(st || null);
+        setTimeout(() => cb({ metadata: { fromCache: false, hasPendingWrites: false }, exists: !!st, data: () => ({ state: JSON.parse(MEAL_LAST) }) }), 0);
+        return () => {
+          MEAL_CBS = MEAL_CBS.filter((x) => x !== cb);
+        };
+      }
+    };
+  } };
   document.addEventListener("focusout", () => setTimeout(() => {
     if (pending) render2();
   }, 50));
@@ -3227,6 +3288,21 @@ onAuthStateChanged(auth,async u=>{
       loadGcal();
       return;
     }
+    if (ds.gmore) {
+      GEXP.has(ds.gmore) ? GEXP.delete(ds.gmore) : GEXP.add(ds.gmore);
+      render2(true);
+      return;
+    }
+    if (ds.tf) {
+      TF = ds.tf;
+      render2(true);
+      return;
+    }
+    if (ds.tdone) {
+      TDONE = !TDONE;
+      render2(true);
+      return;
+    }
     if (ds.gschool) {
       syncSchool(true);
       return;
@@ -3492,7 +3568,7 @@ onAuthStateChanged(auth,async u=>{
     if (ds.suptodo) {
       const doc = supOf(week), L = doc.items.filter((x) => !x.done);
       const d = today() >= week && today() <= addD(week, 6) ? today() : week;
-      setTasks2("mom", d, tasks("mom", d).concat(L.map((x) => ({ id: uid(), title: "Get: " + x.text, subject: "Teacher tasks", notes: x.who || "", steps: [], done: false }))));
+      setTasks2("mom", d, tasks("mom", d).concat(L.map((x) => ({ id: uid(), title: "Get: " + x.text, subject: "Mom tasks", notes: x.who || "", steps: [], done: false }))));
       toast2("Added ".concat(L.length, " to your to-dos."));
       return;
     }
@@ -3917,7 +3993,7 @@ onAuthStateChanged(auth,async u=>{
     if (b.id === "tdBtn") {
       const v = $("#tdIn").value.trim();
       if (!v) return;
-      setTasks2("mom", md, tasks("mom", md).concat({ id: uid(), title: v, subject: "Teacher tasks", done: false, notes: "" }));
+      setTasks2("mom", md, tasks("mom", md).concat({ id: uid(), title: v, subject: "Mom tasks", done: false, notes: "" }));
       return;
     }
     if (b.id === "qBtn") {
