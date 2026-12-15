@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=38"></script>
+<script src="plan.js?v=39"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1998,7 +1998,6 @@ onAuthStateChanged(auth,async u=>{
         const L = tasks(k, d);
         const H = L.filter((t) => subj(t.subject) === "History");
         if (H.some((t) => t.qid === q2)) continue;
-        if (H.some((t) => t.done && /^ng-/.test(t.qid || ""))) continue;
         const mine = H.filter((t) => t.planned && !t.done);
         const pos = L.findIndex((t) => mine.includes(t));
         const rest = L.filter((t) => !mine.includes(t));
@@ -2080,6 +2079,11 @@ onAuthStateChanged(auth,async u=>{
       const wk = new Set([0, 1, 2, 3, 4].map((i) => addD(m, i)));
       const SCI = PLAN.sciItems(k);
       const inWeek = (q2) => [...wk].some((d) => tasks(k, d).some((t) => t.qid === q2 || subj(t.subject) === "Science" && t.title === SCI.find((x) => x.id === q2).title));
+      [...wk].forEach((d) => {
+        const L = tasks(k, d);
+        const bad = L.filter((t) => subj(t.subject) === "Science" && !t.done && !SCI.some((x) => x.id === t.qid || x.title === t.title));
+        if (bad.length) setTasks2(k, d, L.filter((t) => !bad.includes(t)));
+      });
       SCI.forEach((it, j) => {
         if (j > 4 || inWeek(it.id)) return;
         let doneElse = false;
@@ -2088,7 +2092,6 @@ onAuthStateChanged(auth,async u=>{
           if (L.some((t) => (t.qid === it.id || t.title === it.title) && t.done)) doneElse = true;
           else if (L.some((t) => t.qid === it.id || t.title === it.title)) setTasks2(k, x.date, L.filter((t) => !(t.qid === it.id || t.title === it.title)));
         });
-        if (doneElse) return;
         const d = addD(m, j);
         setTasks2(k, d, topOrder2(tasks(k, d).concat({ ...toTask(it), srt: 1 })));
       });
