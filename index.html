@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=42"></script>
+<script src="plan.js?v=43"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2798,7 +2798,7 @@ onAuthStateChanged(auth,async u=>{
   const isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
   let wsub = "";
   const MATHLINK = { chloe: /my ?math ?assistant|saxon/i, afton: /math-?u-?see|demme/i, hazel: /math-?u-?see|demme/i };
-  const exInfo = (t) => /^Exercise/.test(t.title || "") && (t.steps || []).length ? '<div class="cst" style="font-size:13px">'.concat(h(String(t.steps[0]).replace(/\s*Do this before math\.$/, "")), "</div>") : "";
+  const exInfo = (t) => /^Exercise/.test(t.title || "") && (t.steps || []).length ? '<ul class="cst" style="font-size:13px;margin:2px 0 0;padding-left:18px">'.concat(t.steps.filter((x) => !/^Do this before math/.test(x)).map((x) => "<li>".concat(h(String(x).replace(/\s*Do this before math\.$/, "")), "</li>")).join(""), "</ul>") : "";
   let AHEAD = null;
   const colorsHtml = (k) => colorRows2(k);
   const FOCUS_ORDER = ["Language", "Math", "Science", "History", "Bible", "Reading", "Foreign language", "Electives", "Other"];
