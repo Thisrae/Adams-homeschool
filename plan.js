@@ -82,15 +82,21 @@ ziti:['Baked ziti','Southern Living','https://www.southernliving.com/baked-ziti-
 alf:['Chicken Alfredo casserole','Southern Living','https://www.southernliving.com/recipes/creamy-chicken-alfredo-casserole-recipe','the casserole (it needs a full thaw)','Bake covered at 375 until hot in the center, then add the cheese for 5 minutes. Top with basil and paprika.']};
 const MBO={1:['lemon','greek','saus','pork'],2:['carn','asada','tinga','beef'],4:['spag','lasag','ziti','alf']};
 const MBX={3:["Rae's chili",'Creamy chicken soup','Zuppa toscana','Turkey taco soup'],5:['Chicken fried rice','Bibimbap','Egg roll bowls','Chicken ramen'],6:['Hamburgers','Pizza night','Steak night','Beef bourguignon']};
-function dinnerName(d){const w=dow(d);const n=wk(monday(d),MB_START);if(n<0||n>=MB_WEEKS)return null;if(w===0)return 'Leftovers';if(MBO[w])return MBM[MBO[w][n%4]][0];return MBX[w][n%4]}
-function mealOn(d){const w=dow(d);if(!MBO[w])return null;const n=wk(monday(d),MB_START);if(n<0||n>=MB_WEEKS)return null;return MBM[MBO[w][n%4]]}
+const MNAME={chili:"Rae's chili",chix:'Creamy chicken soup',zuppa:'Zuppa toscana',tts:'Turkey taco soup',frice:'Chicken fried rice',bibim:'Bibimbap',eggroll:'Egg roll bowls',ramen:'Chicken ramen',burg:'Hamburgers',pizza:'Pizza night',steak:'Steak night',bourg:'Beef bourguignon',left:'Leftovers',out:'Eating out'};
+Object.keys(MBM).forEach(k=>{MNAME[k]=MBM[k][0]});
+const MEAL_SEED={start:'2026-12-14',tpl:[["lemon","carn","chili","spag","frice","burg","left"],["greek","asada","chix","lasag","bibim","pizza","left"],["saus","tinga","zuppa","ziti","eggroll","steak","left"],["pork","beef","tts","alf","ramen","bourg","left"]],ov:{"0":{"0":"out","4":"frice","5":"burg"}}};
+let MEALST=MEAL_SEED;function setMeals(st){if(st&&st.start&&Array.isArray(st.tpl))MEALST=st}
+function mealIdOn(d){const st=MEALST;const n=wk(monday(d),monday(st.start));if(n<0||n>=MB_WEEKS)return null;const k=(dow(d)+6)%7;const o=st.ov&&st.ov[n];return (o&&o[k]!=null)?o[k]:st.tpl[n%4][k]}
+function mealSlot(d){const n=wk(monday(d),monday(MEALST.start));return {i:n,k:(dow(d)+6)%7}}
+function dinnerName(d){const id=mealIdOn(d);return id?(MNAME[id]||id):null}
+function mealOn(d){const id=mealIdOn(d);if(!id||id==='out'||id==='left')return null;return MBM[id]||[MNAME[id]||id,'','','the ingredients for '+(MNAME[id]||id),'Follow the recipe on the Meal Board.']}
 const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const ROT={hazel:0,afton:1,chloe:2},COOK={afton:1,chloe:2,hazel:4};
 function monday(d){const w=dow(d);const[a,b,c]=d.split('-').map(Number);const t=new Date(a,b-1,c);t.setDate(t.getDate()-(w===0?6:w-1));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function deepOn(z,d){const x=z.deep[dow(d)];if(!x)return null;return x.alt?x.alt[((Math.floor(wk(monday(d),'2026-10-26')/3)%2)+2)%2]:x}
 function chores(k,d){const z=ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3],w=dow(d);const st=z.daily.slice();const dc=deepOn(z,d);if(dc){st.push('Deep clean today: '+dc[0]+'.');dc[1].forEach(x=>st.push(x))}st.push('The Dump: put away everything at the bottom of the stairs that belongs to you.','Garden: check your list on the kitchen sliding door and do today\'s garden jobs.');
   const o=[{subject:'Chores',title:'Chore zone: '+z.name+(dc?' (deep clean: '+dc[0]+')':''),steps:st}];
-  if(w===COOK[k]&&!['2026-12-23','2026-12-25','2026-12-26'].includes(d)){const ml=mealOn(d);o.push(ml?{subject:'Life skills',title:'Cook dinner: '+ml[0],steps:['Check the fridge for '+ml[3]+'. It should have come out of the freezer last night.',ml[4],'Recipe: '+ml[1]+(ml[2]?' ('+ml[2]+')':'')+'. See the Meal Board for the full recipe and sides.','Start by 5:00. Clean up as you go.']}:{subject:'Life skills',title:'Cook dinner',steps:['Make the dinner you picked on Friday: ______________________.','Start by 5:00. Clean up as you go.']})}
+  if(w===COOK[k]&&!['2026-12-23','2026-12-25','2026-12-26'].includes(d)&&mealIdOn(d)!=='out'){const ml=mealOn(d);o.push(ml?{subject:'Life skills',title:'Cook dinner: '+ml[0],steps:['Check the fridge for '+ml[3]+'. It should have come out of the freezer last night.',ml[4],'Recipe: '+ml[1]+(ml[2]?' ('+ml[2]+')':'')+'. See the Meal Board for the full recipe and sides.','Start by 5:00. Clean up as you go.']}:{subject:'Life skills',title:'Cook dinner',steps:['Make the dinner you picked on Friday: ______________________.','Start by 5:00. Clean up as you go.']})}
   const NOCOOK=['2026-12-23','2026-12-25','2026-12-26'];
   {const add2=(n)=>{const[a2,b2,c2]=d.split('-').map(Number);const t=new Date(a2,b2-1,c2+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
    const tgt=COOK[k]===1?(w===0?add2(1):null):(w===COOK[k]-1?add2(1):null);
@@ -125,5 +131,5 @@ function holiday0(k,d){return [bible(d),{subject:'Math',title:'Math facts, 20 mi
 
 function queues(k){const q={ng:ngItems(k),sci:sciItems(k),sh:k==='hazel'?sh6Items():sh7Items()};if(k==='chloe')q.math=saxItems();return q}
 function zoneOf(k,d){return ZONES[(((ROT[k]+wk(monday(d),'2026-10-26'))%3)+3)%3]}
-return {sciItems,drumLesson,dinnerName,COOK,mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
+return {MNAME,setMeals,mealIdOn,mealSlot,MEALST:()=>MEALST,sciItems,drumLesson,dinnerName,COOK,mealOn,exercise,worldWatch,deepOn,year:'2026-27',queues,daily,holiday,chores,mus,HOLI,dow,ZONES,zoneOf};
 })();

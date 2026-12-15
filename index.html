@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=39"></script>
+<script src="plan.js?v=40"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1605,22 +1605,47 @@ onAuthStateChanged(auth,async u=>{
   }, dinnerOn2 = function(dd) {
     const NO = ["2026-12-23", "2026-12-25", "2026-12-26"];
     if (NO.includes(dd)) return { no: true };
+    const id = PLAN.mealIdOn ? PLAN.mealIdOn(dd) : null;
+    const name = PLAN.dinnerName(dd);
     const wd2 = pd(dd).getDay();
     const cook = GIRLS.find((k) => PLAN.COOK[k] === wd2);
-    let name = null;
-    if (cook) {
-      const t = tasks(cook, dd).find((x) => /^Cook dinner/.test(x.title || ""));
-      if (t) name = t.title.replace(/^Cook dinner:?\s*/, "") || null;
+    const who = cook && id !== "out" && !(isBreak2(dd) && !tasks(cook, dd).some((x) => /^Cook dinner/.test(x.title || ""))) ? cook : null;
+    return { id, name, who };
+  }, swapMeals2 = function(a, b) {
+    if (a === b || !PLAN.mealSlot) return;
+    const st = JSON.parse(JSON.stringify(mealsState2() || PLAN.MEALST()));
+    const A = PLAN.mealSlot(a), B = PLAN.mealSlot(b);
+    if (A.i < 0 || B.i < 0 || A.i >= 12 || B.i >= 12) {
+      toast2("That day is outside the meal plan.");
+      return;
     }
-    if (!name) name = PLAN.dinnerName(dd);
-    const who = cook && !(isBreak2(dd) && !tasks(cook, dd).some((x) => /^Cook dinner/.test(x.title || ""))) ? cook : null;
-    return { name, who };
+    const ia = PLAN.mealIdOn(a), ib = PLAN.mealIdOn(b);
+    st.ov = st.ov || {};
+    st.ov[A.i] = st.ov[A.i] || {};
+    st.ov[B.i] = st.ov[B.i] || {};
+    st.ov[A.i][A.k] = ib;
+    st.ov[B.i][B.k] = ia;
+    S.settings.meals = st;
+    save2("settings/meals", st);
+    PLAN.setMeals(st);
+    const ws = /* @__PURE__ */ new Set([monday(a), monday(b)]);
+    [...ws].forEach((m) => {
+      ws.add(addD(m, -7));
+    });
+    GIRLS.forEach((k) => ws.forEach((m) => {
+      try {
+        syncMeals2(k, m);
+      } catch (e) {
+      }
+    }));
+    toast2("Dinners swapped.");
+    render2(true);
   }, dinnerStrip2 = function() {
     if (!window.PLAN || !PLAN.dinnerName) return "";
     const td = today(), sun = addD(td, -pd(td).getDay());
-    return '<div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
+    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 style="margin:0">Dinner plan</h3><span class="mut" style="font-size:13px">Drag a dinner onto another day to swap them.</span></div><div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
       const dd = addD(sun, i), r = dinnerOn2(dd), c = r.who ? K[r.who].c : "var(--line)";
-      return '<div style="border:1px solid var(--line);border-top:5px solid '.concat(c, ";border-radius:10px;padding:6px 8px;background:").concat(dd === td ? "color-mix(in srgb, var(--acc, #3b6fb6) 10%, var(--bg))" : "var(--bg)", '"><div style="font-size:12px;font-weight:700;letter-spacing:.04em">').concat(fmt(dd, { weekday: "short" }).toUpperCase(), " ").concat(pd(dd).getDate(), '</div><div style="font-size:14px;line-height:1.25;margin:3px 0">').concat(r.no ? '<span class="mut">No assigned dinner</span>' : r.name ? h(r.name) : r.who ? '<span class="mut">Her pick</span>' : '<span class="mut">Not planned</span>', "</div>").concat(r.who ? '<div style="font-size:12px"><span class="dot" style="background:'.concat(K[r.who].c, '"></span> ').concat(K[r.who].n, " cooks</div>") : "", "</div>");
+      return '<div data-meal="'.concat(dd, '" style="cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid var(--line);border-top:5px solid ').concat(c, ";border-radius:10px;padding:6px 8px;background:").concat(dd === td ? "color-mix(in srgb, var(--acc, #3b6fb6) 10%, var(--bg))" : "var(--bg)", '"><div style="font-size:12px;font-weight:700;letter-spacing:.04em">').concat(fmt(dd, { weekday: "short" }).toUpperCase(), " ").concat(pd(dd).getDate(), '</div><div style="font-size:14px;line-height:1.25;margin:3px 0">').concat(r.no ? '<span class="mut">No assigned dinner</span>' : r.name ? r.id === "out" ? '<span class="mut">Eating out</span>' : h(r.name) : '<span class="mut">Not planned</span>', "</div>").concat(r.who ? '<div style="font-size:12px"><span class="dot" style="background:'.concat(K[r.who].c, '"></span> ').concat(K[r.who].n, " cooks</div>") : "", "</div>");
     }).join(""), "</div>");
   }, dinnersMom2 = function(d) {
     if (!window.PLAN || !PLAN.dinnerName) return "";
@@ -1939,8 +1964,14 @@ onAuthStateChanged(auth,async u=>{
     return html;
   }, termSel2 = function() {
     return '<div class="row" style="margin-bottom:14px"><label class="mut">Term <select id="term" style="width:auto">'.concat(Object.entries(TERMS()).map(([v, x]) => '<option value="'.concat(v, '" ').concat(v === term ? "selected" : "", ">").concat(x[2], "</option>")).join(""), "</select></label></div>");
+  }, mealsState2 = function() {
+    return S.settings && S.settings.meals && S.settings.meals.tpl ? S.settings.meals : null;
   }, render2 = function(force) {
     if (HOLD) return;
+    if (window.PLAN && PLAN.setMeals) {
+      const ms = mealsState2();
+      if (ms) PLAN.setMeals(ms);
+    }
     const a = document.activeElement;
     if (KIDROLE()) view = KIDROLE();
     document.body.dataset.v = view;
@@ -1986,6 +2017,39 @@ onAuthStateChanged(auth,async u=>{
     for (let x = HIST_ANCHOR.date; x < d; x = addD(x, 1)) if (school(x)) n++;
     const it = L[s0 + n];
     return it ? it.id : null;
+  }, syncMeals2 = function(k, m) {
+    if (window.PLAN && PLAN.mealOn) for (let i = 0; i < 7; i++) {
+      const d = addD(m, i);
+      const L = tasks(k, d);
+      const fresh = (PLAN.chores(k, d) || []).filter((x) => x.subject === "Life skills");
+      let ch = false;
+      const L2 = L.map((t) => {
+        if (t.done || !/^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "")) return t;
+        const f = fresh.find((x) => KD(x.title) === KD(t.title));
+        if (f && (f.title !== t.title || JSON.stringify(f.steps) !== JSON.stringify(t.steps))) {
+          ch = true;
+          return { ...t, title: f.title, steps: f.steps };
+        }
+        return t;
+      });
+      {
+        const n0 = L2.length;
+        for (let j = L2.length - 1; j >= 0; j--) {
+          const t = L2[j];
+          if (t.planned && !t.done && /^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "") && !fresh.some((f) => KD(f.title) === KD(t.title))) L2.splice(j, 1);
+        }
+        if (L2.length !== n0) ch = true;
+      }
+      if (L.some((t) => t.planned)) {
+        fresh.forEach((f) => {
+          if (!L2.some((t) => /^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "") && KD(t.title) === KD(f.title))) {
+            ch = true;
+            L2.push({ ...toTask(f), fixed: true, ...L.some((t) => t.brk) ? { brk: true } : {} });
+          }
+        });
+      }
+      if (ch) setTasks2(k, d, L2);
+    }
   }, fixHist2 = function(k, m) {
     if (window.PLAN && PLAN.queues && [0, 1, 2, 3, 4].some((i) => tasks(k, addD(m, i)).some((t) => t.planned && !isFixed(t) && !["History", "Science"].includes(subj(t.subject))))) {
       const NGQ = PLAN.queues(k).ng || [];
@@ -2029,38 +2093,7 @@ onAuthStateChanged(auth,async u=>{
         setTasks2(k, d, L2);
       }
     }
-    if (window.PLAN && PLAN.mealOn) for (let i = 0; i < 7; i++) {
-      const d = addD(m, i);
-      const L = tasks(k, d);
-      const fresh = (PLAN.chores(k, d) || []).filter((x) => x.subject === "Life skills");
-      let ch = false;
-      const L2 = L.map((t) => {
-        if (t.done || !/^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "")) return t;
-        const f = fresh.find((x) => KD(x.title) === KD(t.title));
-        if (f && (f.title !== t.title || JSON.stringify(f.steps) !== JSON.stringify(t.steps))) {
-          ch = true;
-          return { ...t, title: f.title, steps: f.steps };
-        }
-        return t;
-      });
-      {
-        const n0 = L2.length;
-        for (let j = L2.length - 1; j >= 0; j--) {
-          const t = L2[j];
-          if (t.planned && !t.done && /^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "") && !fresh.some((f) => KD(f.title) === KD(t.title))) L2.splice(j, 1);
-        }
-        if (L2.length !== n0) ch = true;
-      }
-      if (L.some((t) => t.planned)) {
-        fresh.forEach((f) => {
-          if (!L2.some((t) => /^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "") && KD(t.title) === KD(f.title))) {
-            ch = true;
-            L2.push({ ...toTask(f), fixed: true, ...L.some((t) => t.brk) ? { brk: true } : {} });
-          }
-        });
-      }
-      if (ch) setTasks2(k, d, L2);
-    }
+    syncMeals2(k, m);
     if (window.PLAN && PLAN.exercise) for (let i = 0; i < 5; i++) {
       const d = addD(m, i);
       if (PLAN.HOLI.includes(d)) continue;
@@ -2338,7 +2371,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, render = render2, histOn = histOn2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Teacher tasks": "#4a1c1f" };
@@ -2857,6 +2890,99 @@ onAuthStateChanged(auth,async u=>{
     e.preventDefault();
     doDrop2(c, e.target, e.clientY, e.dataTransfer.getData("text/plain"));
   });
+  (function() {
+    let src = null, ghost = null, tm = null, on = false, sx = 0, sy = 0, over = null;
+    const fin = (x, y, drop) => {
+      clearTimeout(tm);
+      if (ghost) ghost.remove();
+      document.querySelectorAll("[data-meal].over").forEach((e) => e.classList.remove("over"));
+      const s0 = src;
+      src = null;
+      ghost = null;
+      const was = on;
+      on = false;
+      if (!drop || !was || !s0) return;
+      const u = document.elementFromPoint(x, y);
+      const t = u && u.closest && u.closest("[data-meal]");
+      if (t && t.dataset.meal !== s0.dataset.meal) swapMeals2(s0.dataset.meal, t.dataset.meal);
+    };
+    const start = (el, x, y) => {
+      on = true;
+      const r = el.getBoundingClientRect();
+      ghost = el.cloneNode(true);
+      ghost.style.cssText += ";position:fixed;z-index:9999;pointer-events:none;opacity:.9;width:" + r.width + "px;left:" + (x - r.width / 2) + "px;top:" + (y - 20) + "px;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+      document.body.appendChild(ghost);
+    };
+    const mv = (x, y) => {
+      if (!ghost) return;
+      ghost.style.left = x - ghost.offsetWidth / 2 + "px";
+      ghost.style.top = y - 20 + "px";
+      const u = document.elementFromPoint(x, y);
+      const t = u && u.closest && u.closest("[data-meal]");
+      if (over && over !== t) over.classList.remove("over");
+      if (t) {
+        t.classList.add("over");
+        t.style.outline = "3px solid var(--acc,#3b6fb6)";
+      }
+      if (over && over !== t) over.style.outline = "";
+      over = t;
+    };
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const el = e.target.closest && e.target.closest("[data-meal]");
+      if (!el) return;
+      src = el;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || !src) return;
+      if (!on && Math.hypot(e.clientX - sx, e.clientY - sy) > 6) start(src, e.clientX, e.clientY);
+      if (on) mv(e.clientX, e.clientY);
+    });
+    document.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse" || !src) return;
+      if (over) over.style.outline = "";
+      fin(e.clientX, e.clientY, true);
+    });
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      const el = e.target.closest && e.target.closest("[data-meal]");
+      if (!el) return;
+      const t = e.touches[0];
+      src = el;
+      sx = t.clientX;
+      sy = t.clientY;
+      tm = setTimeout(() => {
+        if (src) start(src, sx, sy);
+      }, 350);
+    }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (!src) return;
+      const t = e.touches[0];
+      if (!on) {
+        if (Math.hypot(t.clientX - sx, t.clientY - sy) > 10) {
+          clearTimeout(tm);
+          src = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      mv(t.clientX, t.clientY);
+    }, { passive: false });
+    document.addEventListener("touchend", (e) => {
+      if (!src) return;
+      if (!on) {
+        clearTimeout(tm);
+        src = null;
+        return;
+      }
+      e.preventDefault();
+      if (over) over.style.outline = "";
+      const t = e.changedTouches[0];
+      fin(t.clientX, t.clientY, true);
+    }, { passive: false });
+  })();
   (function() {
     let tm = null, src = null, ghost = null, sx = 0, sy = 0, over = null, on = false;
     const end = () => {
@@ -4241,6 +4367,11 @@ onAuthStateChanged(auth,async u=>{
             window.__loaded = true;
             setTimeout(() => {
               if (DAD()) return;
+              if (!KIDROLE() && !mealsState2() && window.PLAN && PLAN.MEALST) {
+                const st = JSON.parse(JSON.stringify(PLAN.MEALST()));
+                S.settings.meals = st;
+                save2("settings/meals", st);
+              }
               if (!KIDROLE() && ((S.settings.plan || {}).ver || 0) < 2) {
                 replanFuture2();
                 const pv = { ver: 2, at: (/* @__PURE__ */ new Date()).toISOString() };
