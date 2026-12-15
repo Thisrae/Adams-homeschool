@@ -6,10 +6,10 @@
 <title>Adams Homeschool</title>
 <meta name="claude:search" content="A homeschool dashboard for a mother teaching three daughters. It has a Mom tab with today's tasks for every child, a to-do list, a grading queue, the academic calendar and quick links, plus a tab per child with a weekly task board, gradebook, report card and course plans. It works like a simple Asana-style board and school planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--ok:light-dark(#2f7a3a,#7fc98a);--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6170,#a3a6b8);--line:light-dark(#e3e4ea,#272a3d);--card:light-dark(#f6f7fa,#151829);--acc:#24242c;--acc2:light-dark(#24242c,#d6d6e0);--a:light-dark(#3f6fb0,#8fb0e0);--c:light-dark(#5f8a3a,#a9c97e);--h:light-dark(#7b5ba8,#bba3e0);--brk:light-dark(#b42318,#ff8a80);--m:light-dark(#9b2f2f,#e0958c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ok:#4f7a33;--bg:#fbf7ee;--ink:#2b2620;--mut:#6f6658;--line:#e3d9c4;--card:#f4ecdb;--acc:#3a2f28;--acc2:#2f4a86;--a:#4f7fae;--c:#5f8435;--h:#7d68a8;--brk:#b03a2e;--m:#a8402f;--paper:#f6efdf;--mustard:#d9a441;--ochre:#e39a4a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
@@ -26,7 +26,7 @@ a{color:var(--acc2)}
 .scroll{overflow-x:auto}
 .mut{color:var(--mut);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-[data-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}@supports not (color: light-dark(#000,#fff)){:root{--ok:#2f7a3a;--bg:#fff;--ink:#14110f;--mut:#5d6170;--line:#e3e4ea;--card:#f6f7fa;--acc2:#24242c;--a:#3f6fb0;--c:#5f8a3a;--h:#7b5ba8;--brk:#b42318;--m:#9b2f2f}}</style>
+[data-drag]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}@supports not (color: light-dark(#000,#fff)){:root{}}</style>
 </head>
 <body>
 <style>
@@ -43,10 +43,10 @@ nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0
 <h1>Adams Homeschool</h1>
 <p class="sub" id="sub">Loading your school year</p>
 <nav role="tablist" id="tabs">
-<button role="tab" data-v="mom" style="--tc:#9b2f2f">Mom</button>
-<button role="tab" data-v="afton" style="--tc:#3f6fb0">Afton</button>
-<button role="tab" data-v="chloe" style="--tc:#5f8a3a">Chloe</button>
-<button role="tab" data-v="hazel" style="--tc:#7b5ba8">Hazel</button>
+<button role="tab" data-v="mom" style="--tc:#a8402f">Mom</button>
+<button role="tab" data-v="afton" style="--tc:#4f7fae">Afton</button>
+<button role="tab" data-v="chloe" style="--tc:#5f8435">Chloe</button>
+<button role="tab" data-v="hazel" style="--tc:#7d68a8">Hazel</button>
 </nav>
 </div></header>
 
@@ -101,6 +101,38 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:8px;bor
 .trow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.trow input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--ink)}.trow.done .tb>div:first-child,.trow.done .tb>button{text-decoration:line-through;color:var(--mut)}.trow.od .tb>div:first-child{color:var(--brk);font-weight:600}
 .sq{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:8px;vertical-align:-1px}.pill{display:inline-block;border:1.5px solid var(--kc);color:var(--kc);border-radius:12px;padding:0 9px;font-size:13px;font-weight:600;min-height:0;line-height:22px;background:none}.pill.on{background:var(--kc);color:#fff}button.pill{cursor:pointer}
 .mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.mcal span{font-size:12px;color:var(--mut)}.cd{min-height:34px;padding:0;border:0;background:none;border-radius:6px;font-size:14px}.cd.sd{background:color-mix(in srgb,var(--a) 20%,transparent);font-weight:600}.cd.bk{color:var(--brk)}.cd.om{opacity:.3}.cd.sel{outline:2px solid var(--ink)}.cd.td{text-decoration:underline}.traygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:16px}.tray{background:var(--bg);border-style:dashed}.sw{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.lock{font-size:12px;color:var(--mut)}
+
+/* ---- Warm vintage theme (from Rae's color chart) ---- */
+body{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink)}
+h1,h2,h3,.lg,.big,.wrange,.av{font-family:Fraunces,Spectral,Georgia,serif!important;font-variation-settings:"SOFT" 50;letter-spacing:-.01em}
+h2{font-size:30px;font-weight:650}h3{font-size:20px;font-weight:600}
+header{background:transparent!important;color:var(--ink)!important;padding:28px 0 0!important;text-align:center;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(38px,7vw,64px)!important;font-weight:700;line-height:1;color:var(--acc)}
+header h1::after{content:"";display:block;width:120px;height:6px;margin:14px auto 0;background:linear-gradient(90deg,var(--m) 0 25%,var(--mustard) 25% 50%,var(--c) 50% 75%,var(--a) 75%);border-radius:3px}
+header .sub{color:var(--mut);opacity:1!important;font-style:italic;font-family:Fraunces,Georgia,serif;font-size:17px;margin:10px 0 18px!important}
+nav{justify-content:center;gap:8px!important;flex-wrap:wrap}
+nav button{border-radius:12px 12px 0 0!important;padding:10px 22px!important;font-size:17px;letter-spacing:.02em;box-shadow:none!important;opacity:.82}
+nav button[aria-selected=true]{opacity:1;padding-bottom:13px!important;margin-top:-3px;box-shadow:inset 0 -4px 0 rgba(255,255,255,.6)!important}
+#signout{color:var(--mut)!important;border-color:var(--line)!important;background:var(--bg)!important}
+.card,.col{background:var(--bg);border-color:var(--line);box-shadow:0 1px 0 rgba(58,47,40,.05),0 6px 18px -12px rgba(58,47,40,.25)}
+.wcal,.wcol,.mcell,.tile,input,select,textarea,button{background-color:var(--bg)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fbf7ee}
+.seg button[aria-pressed=true],.sgm button[aria-pressed=true]{background:var(--acc);color:#fbf7ee;border-color:var(--acc)}
+.ktabs button[aria-selected=true]{border-bottom-color:var(--mustard)}
+h3.bh{font-size:clamp(26px,3.2vw,32px);font-weight:700;color:var(--acc);display:flex;align-items:center;gap:12px}
+h3.bh::before{content:"";width:10px;height:28px;border-radius:3px;background:var(--mustard);flex:none}
+.vid{background:var(--acc)}
+
+.tools details{border-top:1px solid var(--line)}.tools details:first-of-type{border-top:0}
+.tools summary{cursor:pointer;list-style:none;padding:11px 2px;font-weight:600;display:flex;align-items:center;gap:10px}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.tools details[open]>summary::before{transform:rotate(45deg)}
+.tools details>.card{border:0!important;box-shadow:none!important;background:none!important;padding:0 0 12px!important;margin:0!important}
+.tools details>.card>h3:first-child{display:none}
+details.grp>summary{cursor:pointer;list-style:none}details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"Show";margin-inline-start:auto;font-size:13px;color:var(--mut);text-decoration:underline}details.grp[open]>summary::after{content:"Hide"}
+.krange{font-family:Fraunces,Georgia,serif;font-size:clamp(20px,2.6vw,26px);font-weight:600;color:var(--pc,var(--acc));margin-top:2px}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -199,7 +231,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=44"></script>
+<script src="plan.js?v=45"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -788,7 +820,7 @@ onAuthStateChanged(auth,async u=>{
       body += '<div class="row" style="gap:12px;margin-top:8px;font-size:13px">'.concat(cats.map((g) => '<span><i class="sq" style="background:'.concat(g.c, '"></i> ').concat(h(g.n), "</span>")).join(""), "</div>");
     }
     const setup = A && A.url ? '<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Automatic calendar is on</summary><p style="margin:8px 0 6px;font-size:14px">To update your calendar script: copy the code, paste it over everything in your script.google.com project and save, then click <b>Deploy</b>, <b>Manage deployments</b>, the pencil, <b>Version: New version</b>, and <b>Deploy</b>. The web address stays the same.</p><div class="row" style="gap:6px"><button class="pri sm" data-gcopy="1">Copy the code</button><button class="sm" data-gschool="1">Send girls\' schedule now</button><button class="sm" data-gauto="off">Turn off automatic</button></div><p class="mut" style="font-size:13px;margin:6px 0 0">Each time you open your dashboard (once a day), the girls\' next three weeks go to a Google calendar called Adams School, one item per girl per day. Skylight can show that calendar.</p></details>' : '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Show it automatically</b> <span class="mut">(one-time setup, 5 minutes)</span></summary><ol style="padding-left:18px;margin:8px 0;display:grid;gap:6px;font-size:14px">\n     <li>On a computer, open <b>script.google.com</b> signed in as you, and click <b>New project</b>.</li>\n     <li>Delete what\'s there, then paste this code: <button class="sm" data-gcopy="1">Copy the code</button></li>\n     <li>Click <b>Deploy</b>, then <b>New deployment</b>. Click the gear and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Click <b>Deploy</b> and allow access (click <b>Advanced</b>, then <b>Go to</b> if Google warns you).</li>\n     <li>Copy the <b>Web app URL</b> and paste it here:<div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="gUrl" placeholder="https://script.google.com/macros/s/.../exec"><button class="pri sm" data-gsave="1">Save</button></div></li></ol>\n     <p class="mut" style="font-size:13px;margin:0">The code has a private key only your dashboard knows, so no one else can read your calendar through it.</p></details>';
-    return '<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">My calendar, '.concat(gv === "week" ? fmt(from, { month: "short", day: "numeric" }) + " to " + fmt(to, { month: "short", day: "numeric" }) : pd(ga).toLocaleDateString(void 0, { month: "long", year: "numeric" }), '</h3><div class="row" style="gap:6px"><div class="sgm" role="group">').concat([["week", "Week"], ["month", "Month"]].map(([v, l]) => '<button data-gv="'.concat(v, '" aria-pressed="').concat(gv === v, '">').concat(l, "</button>")).join(""), '</div><button class="sm" data-gnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-gnav="0">Today</button><button class="sm" data-gnav="1" aria-label="Next">\u203A</button></div></div>').concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
+    return '<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 class="bh" style="margin:0">My calendar, '.concat(gv === "week" ? fmt(from, { month: "short", day: "numeric" }) + " to " + fmt(to, { month: "short", day: "numeric" }) : pd(ga).toLocaleDateString(void 0, { month: "long", year: "numeric" }), '</h3><div class="row" style="gap:6px"><div class="sgm" role="group">').concat([["week", "Week"], ["month", "Month"]].map(([v, l]) => '<button data-gv="'.concat(v, '" aria-pressed="').concat(gv === v, '">').concat(l, "</button>")).join(""), '</div><button class="sm" data-gnav="-1" aria-label="Previous">\u2039</button><button class="sm" data-gnav="0">Today</button><button class="sm" data-gnav="1" aria-label="Next">\u203A</button></div></div>').concat(body, '<button class="sm').concat(GCAL.ev ? "" : " pri", '" data-gcal="1" style="margin-top:8px"').concat(GCAL.busy ? " disabled" : "", ">").concat(GCAL.ev ? "Refresh" : "Show my Google Calendar", "</button>").concat(setup, "</div>");
   }, momToday2 = function() {
     const d = md;
     const map = {};
@@ -807,7 +839,7 @@ onAuthStateChanged(auth,async u=>{
     const tm = taughtMap(), isDone = (g) => !!tm[d + "|" + g.key] || g.items.every((x) => x.t.done);
     const all = Object.values(map), nd = all.filter(isDone).length;
     const mine = tasks("mom", d).slice().sort((x, y) => (x.time || "99") < (y.time || "99") ? -1 : 1);
-    let main = '<div class="card"><h2 style="margin-bottom:4px">What I\'m teaching</h2><p class="mut" style="margin:0 0 10px">Check a lesson when you\'ve taught it. The name tags show which girls have checked off their own work; tap one to mark hers done.</p><p><b>'.concat(all.length - nd, ' left</b> <span class="mut">').concat(nd, " of ").concat(all.length, " done</span></p>");
+    let main = '<div class="card"><h2 style="margin-bottom:4px">What I\'m teaching</h2><p class="mut" style="margin:0 0 10px">Check a lesson once it\'s taught. Tap a girl\'s tag to mark her done.</p><p><b>'.concat(all.length - nd, ' left</b> <span class="mut">').concat(nd, " of ").concat(all.length, " done</span></p>");
     if (!all.length) main += '<p class="mut">Nothing planned for this day yet. Use Plan this week on each girl\'s tab.</p>';
     main += '<div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><div class="sgm" role="group" aria-label="Show">'.concat([["all", "Everyone"], ...GIRLS.map((k) => [k, K[k].n]), ["me", "Just me"]].map(([v, l]) => '<button data-tf="'.concat(v, '" aria-pressed="').concat(TF === v, '">').concat(h(l), "</button>")).join(""), '</div><button class="sm" data-tdone="1">').concat(TDONE ? "Hide checked" : "Show checked", "</button></div>");
     if (TF !== "me") names.forEach((n) => {
@@ -829,7 +861,7 @@ onAuthStateChanged(auth,async u=>{
       });
     }));
     const nOd = Object.values(od).flat().length;
-    main += '<div class="card sec"><h2 style="margin-bottom:4px">Kids\' overdue work</h2><p class="mut" style="margin:0 0 8px">'.concat(nOd ? nOd + " unfinished from earlier days (last 30 days)" : "Nothing overdue.", "</p>").concat(GIRLS.filter((k) => od[k]).map((k) => '<div class="grp"><div class="ghead"><span class="gbar"><i style="background:'.concat(K[k].c, '"></i></span><b>').concat(K[k].n, '</b><span class="mut">').concat(od[k].length, ' overdue</span><button class="sm" style="margin-inline-start:auto" data-alldone="').concat(k, '|od">Select all as done</button></div>').concat(subjBtns(k, "od", od[k])).concat(od[k].sort((a, b) => a.date < b.date ? -1 : 1).map((t) => '<div class="trow od"><input type="checkbox" data-tog="'.concat(k, "|").concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><div>').concat(sq(t.subject, k)).concat(h(t.title), '</div><div class="mut" style="font-size:13px">').concat(fmt(t.date), "</div></div></div>")).join(""), "</div>")).join(""), "</div>");
+    main += '<div class="card sec"><h2 style="margin-bottom:4px">Kids\' overdue work</h2><p class="mut" style="margin:0 0 8px">'.concat(nOd ? nOd + " unfinished from earlier days (last 30 days)" : "Nothing overdue.", "</p>").concat(GIRLS.filter((k) => od[k]).map((k) => '<details class="grp" data-tool="od-'.concat(k, '"').concat(TOOLOPEN.has("od-" + k) ? " open" : "", '><summary class="ghead"><span class="gbar"><i style="background:').concat(K[k].c, '"></i></span><b>').concat(K[k].n, '</b><span class="mut">').concat(od[k].length, ' overdue</span></summary><div class="row" style="margin:6px 0"><button class="sm" data-alldone="').concat(k, '|od">Select all as done</button></div>').concat(subjBtns(k, "od", od[k])).concat(od[k].sort((a, b) => a.date < b.date ? -1 : 1).map((t) => '<div class="trow od"><input type="checkbox" data-tog="'.concat(k, "|").concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><div>').concat(sq(t.subject, k)).concat(h(t.title), '</div><div class="mut" style="font-size:13px">').concat(fmt(t.date), "</div></div></div>")).join(""), "</details>")).join(""), "</div>");
     const todo = Object.values(S.days).filter((x) => x.kid === "mom" && x.date <= d).flatMap((x) => (x.tasks || []).filter((t) => !t.done).map((t) => ({ ...t, date: x.date }))).sort((a, b) => a.date < b.date ? -1 : 1);
     const Q = (S.settings.quick || {}).items || [];
     let side = '<div class="card"><h3>My to-dos <span class="mut" style="font-weight:400;font-size:14px">due this day or past due</span></h3>'.concat(todo.map((t) => '<div class="trow'.concat(t.date < d ? " od" : "", '"><input type="checkbox" data-tog="mom|').concat(h(t.date), "|").concat(h(t.id), '" aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="mom|').concat(h(t.date), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), '</button><div class="mut" style="font-size:13px">').concat(fmt(t.date)).concat(t.subject && t.subject !== "Mom tasks" ? " \xB7 " + h(t.subject) : "", "</div></div></div>")).join("") || '<p class="mut">All caught up.</p>', '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="tdIn" placeholder="Add a to-do for ').concat(fmt(d), '"><button class="sm pri" id="tdBtn">Add</button></div></div>');
@@ -838,14 +870,32 @@ onAuthStateChanged(auth,async u=>{
     side += '<div class="card"><h3>Quick checklist</h3>'.concat(Q.map((q2) => '<div class="trow'.concat(q2.done ? " done" : "", '"><input type="checkbox" data-qt="').concat(h(q2.id), '" ').concat(q2.done ? "checked" : "", ' aria-label="Done: ').concat(h(q2.text), '"><div class="tb">').concat(h(q2.text), '</div><button class="sm" data-qx="').concat(h(q2.id), '" aria-label="Remove ').concat(h(q2.text), '">\xD7</button></div>')).join(""), '<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="qIn" placeholder="Add something quick"><button class="sm pri" id="qBtn">Add</button></div></div>');
     const hasDad = Object.values(S.roles || {}).some((r) => r && r.role === "dad");
     const dadCard = window.siteRoles && !hasDad ? '<div class="card sec" style="border-left:6px solid #c9a227"><h3 style="margin-top:0">Share with Dad</h3><p class="mut" style="margin:0 0 8px">Dad signs in at this same web address with his Google account. He sees the weekly snapshots and the girls\' calendar, can\'t change anything, and can\'t see cycle logs.</p><div class="row" style="flex-wrap:nowrap"><input id="dadEm" type="email" placeholder="Dad\'s Gmail address"><button class="pri" data-adddad="1">Give access</button></div></div>' : "";
-    side = needsMe2() + chgCard2() + offCard2(d) + side;
     {
-      const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
-      if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
+      const _cut = side.indexOf('<div class="card"><h3>Print a day sheet');
+      const todoCard = side.slice(0, side.indexOf(monthCal2(d)));
+      const rest = side.slice(todoCard.length);
+      const _p = rest.indexOf('<div class="card"><h3>Print a day sheet'), _q = rest.indexOf('<div class="card"><h3>Quick checklist');
+      const calH = rest.slice(0, _p), printH = rest.slice(_p, _q), quickH = rest.slice(_q);
+      const bk = backupCard2(), bkLate = /var\(--brk\)/.test(bk.slice(0, 80));
+      const schoolH = '<div class="card"><h3>School days</h3>'.concat(GIRLS.map((k) => '<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:'.concat(K[k].c, '"></span> ').concat(K[k].n, "</span><b>").concat(attendance2(k, Y().start, "2099-12-31"), " of 180</b></div>")).join(""), "</div>");
+      const T = [["chg", "Changes from Claude", CHG ? "" : chgCard2()], ["off", "Sick day or day off", offCard2(d)], ["cal", "Pick a day", calH], ["print", "Print a day sheet", printH], ["quick", "Quick checklist", quickH], ["bk", "Backup to Google Drive", bkLate ? "" : bk], ["days", "School days", schoolH]].filter((x) => x[2]);
+      side = needsMe2() + (CHG ? chgCard2() : "") + todoCard + (bkLate ? bk : "");
+      {
+        const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
+        if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
+      }
+      side += cySide2();
+      side += '<div class="card tools"><h3>Tools</h3>'.concat(T.map(([key, ttl, html]) => '<details data-tool="'.concat(key, '"').concat(TOOLOPEN.has(key) ? " open" : "", "><summary>").concat(ttl, "</summary>").concat(html, "</details>")).join(""), "</div>");
     }
-    side += cySide2();
-    side += backupCard2();
-    side += '<div class="card"><h3>School days</h3>'.concat(GIRLS.map((k) => '<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:'.concat(K[k].c, '"></span> ').concat(K[k].n, "</span><b>").concat(attendance2(k, Y().start, "2099-12-31"), " of 180</b></div>")).join(""), "</div>");
+    if (false) {
+      {
+        const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
+        if (sm2) side += '<div class="card sec"><h3 style="margin-top:0">Supplies</h3><p style="margin:0 0 8px">'.concat(sm2, " thing").concat(sm2 > 1 ? "s" : "", " to get for the week of ").concat(fmt(curWeek(), { month: "short", day: "numeric" }), '.</p><button class="sm" data-psec="supplies" data-goplan="1">Open supply list</button></div>');
+      }
+      side += cySide2();
+      side += backupCard2();
+      side += '<div class="card"><h3>School days</h3>'.concat(GIRLS.map((k) => '<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:'.concat(K[k].c, '"></span> ').concat(K[k].n, "</span><b>").concat(attendance2(k, Y().start, "2099-12-31"), " of 180</b></div>")).join(""), "</div>");
+    }
     const wd0 = pd(d).getDay(), snapTop = wd0 === 6 || wd0 === 0 ? '<div class="card sec"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Weekly snapshots are ready</h2><button class="pri" data-psec="snap" data-goplan="1">Open snapshots</button></div></div>' : "";
     return dinnerStrip2() + choreStrip2() + gcalCard2() + '<div class="two"><div>'.concat(snapTop).concat(qCard2()).concat(skipCard2()).concat(main, '</div><div class="side">').concat(side, "</div></div>") + dadCard;
   }, monthCal2 = function(d) {
@@ -1650,14 +1700,14 @@ onAuthStateChanged(auth,async u=>{
   }, choreStrip2 = function() {
     if (!window.PLAN || !PLAN.zoneOf) return "";
     const m = curWeek();
-    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 style="margin:0">Chore zones, week of '.concat(fmt(m, { month: "short", day: "numeric" }), '</h3><span class="mut" style="font-size:13px">Zones rotate every Monday.</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px;margin-bottom:16px;overflow-x:auto">').concat(GIRLS.map((k) => {
+    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Chore zones, week of '.concat(fmt(m, { month: "short", day: "numeric" }), '</h3><span class="mut" style="font-size:13px">Zones rotate every Monday.</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:8px;margin-bottom:16px;overflow-x:auto">').concat(GIRLS.map((k) => {
       const z = PLAN.zoneOf(k, m);
       return '<div style="border:1px solid var(--line);border-top:6px solid '.concat(K[k].c, ';border-radius:10px;padding:8px 10px;background:var(--bg)"><div style="font-weight:700"><span class="dot" style="background:').concat(K[k].c, '"></span> ').concat(K[k].n, '</div><div style="font-size:18px;font-weight:700;margin:2px 0">').concat(h(z.name), "</div>").concat(z.areas ? '<div class="mut" style="font-size:13px">Also: '.concat(h(z.areas), "</div>") : "").concat(z.pet ? '<div style="font-size:13px;margin-top:3px"><b>Pets:</b> '.concat(h(z.pet), "</div>") : "", "</div>");
     }).join(""), "</div>");
   }, dinnerStrip2 = function() {
     if (!window.PLAN || !PLAN.dinnerName) return "";
     const td = today(), sun = addD(td, -pd(td).getDay());
-    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 style="margin:0">Dinner plan</h3><span class="mut" style="font-size:13px">Drag a dinner onto another day to swap them.</span></div><div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
+    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Dinner plan</h3><span class="mut" style="font-size:13px">Drag a dinner onto another day to swap them.</span></div><div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
       const dd = addD(sun, i), r = dinnerOn2(dd), c = r.who ? K[r.who].c : "var(--line)";
       return '<div data-meal="'.concat(dd, '" style="cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid var(--line);border-top:5px solid ').concat(c, ";border-radius:10px;padding:6px 8px;background:").concat(dd === td ? "color-mix(in srgb, var(--acc, #3b6fb6) 10%, var(--bg))" : "var(--bg)", '"><div style="font-size:12px;font-weight:700;letter-spacing:.04em">').concat(fmt(dd, { weekday: "short" }).toUpperCase(), " ").concat(pd(dd).getDate(), '</div><div style="font-size:14px;line-height:1.25;margin:3px 0">').concat(r.no ? '<span class="mut">No assigned dinner</span>' : r.name ? r.id === "out" ? '<span class="mut">Eating out</span>' : h(r.name) : '<span class="mut">Not planned</span>', "</div>").concat(r.who ? '<div style="font-size:12px"><span class="dot" style="background:'.concat(K[r.who].c, '"></span> ').concat(K[r.who].n, " cooks</div>") : "", "</div>");
     }).join(""), "</div>");
@@ -1961,7 +2011,10 @@ onAuthStateChanged(auth,async u=>{
     }).join(""), '</tbody></table></div>\n    <p class="mut">Scale: A 90 to 100, B 80 to 89, C 70 to 79, D 60 to 69, F below 60. Days attended counts the days before tracking began, each day logged as a school, light or trip day, and any other day with a finished task.</p><div class="row"><button class="pri" data-rcd="').concat(k, '">Download printable report card</button><button id="cpR" data-rk="').concat(k, '">Copy as text</button></div></div>');
     return html;
   }, renderKid2 = function(k) {
-    let html = '<div class="khead"><div class="av" style="background:'.concat(K[k].c, '">').concat(K[k].n[0], '</div><div><div class="mut">Adams Homeschool</div><h1 style="font-size:clamp(28px,5vw,40px);margin:0">').concat(K[k].n, '\'s Work</h1></div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
+    let html = '<div class="khead"><div class="av" style="background:'.concat(K[k].c, '">').concat(K[k].n[0], '</div><div><h1 style="font-size:clamp(30px,5vw,44px);margin:0">').concat(K[k].n, "'s Work</h1>").concat((() => {
+      const a0 = addD(week, -1), b0 = addD(week, 5), A = pd(a0), B = pd(b0), mA = A.toLocaleDateString(void 0, { month: "long" }), mB = B.toLocaleDateString(void 0, { month: "long" });
+      return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
+    })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
     if (kidSec === "week") html += workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
@@ -2404,7 +2457,7 @@ onAuthStateChanged(auth,async u=>{
   var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
-  const COL = { "Bible": "#8b3c86", "Math": "#2a3f8f", "Language": "#d64a2a", "History": "#a5483f", "Reading": "#b07a78", "Science": "#4b7b2f", "Foreign language": "#2d82b5", "Art": "#e9b93f", "Music": "#8e6aa8", "PE/Sports": "#eb9a3e", "Typing": "#55509a", "Life skills": "#a9b553", "Electives": "#7f9fb4", "Chores": "#b9a24f", "Mom tasks": "#4a1c1f" };
+  const COL = { "Bible": "#7a3b6e", "Math": "#2f4a86", "Language": "#c8553a", "History": "#8e3b32", "Reading": "#c39a8e", "Science": "#4f7a33", "Foreign language": "#3f7fae", "Art": "#e2b24c", "Music": "#8a6aa6", "PE/Sports": "#e39a4a", "Typing": "#5b5397", "Life skills": "#b9bd6a", "Electives": "#9fb2bf", "Chores": "#cdb36e", "Mom tasks": "#4a1c1f" };
   const LIGHT = /* @__PURE__ */ new Set(["Art", "PE/Sports", "Life skills", "Chores", "Electives", "Reading"]);
   const ALIAS = { "Teacher tasks": "Mom tasks", Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
   const subj = (s) => ALIAS[s] || s;
@@ -2794,6 +2847,13 @@ onAuthStateChanged(auth,async u=>{
   const VERSES = [["Colossians 3:23", "Whatever you do, work heartily, as for the Lord and not for men."], ["Proverbs 16:3", "Commit your work to the LORD, and your plans will be established."], ["Galatians 6:9", "And let us not grow weary of doing good, for in due season we will reap, if we do not give up."], ["Philippians 4:13", "I can do all things through him who strengthens me."], ["Proverbs 3:5", "Trust in the LORD with all your heart, and do not lean on your own understanding."], ["Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom."], ["1 Corinthians 10:31", "So, whether you eat or drink, or whatever you do, do all to the glory of God."]];
   let dadSec = "snap";
   const DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var TOOLOPEN = /* @__PURE__ */ new Set();
+  document.addEventListener("toggle", (e) => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.tool) {
+      t.open ? TOOLOPEN.add(t.dataset.tool) : TOOLOPEN.delete(t.dataset.tool);
+    }
+  }, true);
   const KD = (x) => /^Cook/.test(x) ? "c" : /^Freezer/.test(x) ? "t" : "n";
   const tkey = (t) => subj(t.subject) + "|" + String(t.title).trim().toLowerCase();
   const isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
