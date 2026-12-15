@@ -199,7 +199,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=41"></script>
+<script src="plan.js?v=42"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -570,7 +570,7 @@ onAuthStateChanged(auth,async u=>{
   }, taskLi2 = function(k, d, t, drag) {
     const fx = k !== "mom" && isFixed(t), dr = drag;
     const st = t.steps || [];
-    return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
+    return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(exInfo(t)).concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
   }, renderMom2 = function() {
     if (!md) md = today();
     if (!["today", "mcal", "meals", "grading", "friday", "planning"].includes(momSec)) momSec = "today";
@@ -1710,7 +1710,7 @@ onAuthStateChanged(auth,async u=>{
     return wf === "me" ? !o.length : !!o.length;
   }, card2 = function(k, d, t, cls = "") {
     const fx = isFixed(t), c = sc(t.subject, k), lt = lum(c) > 0.6, sh = sharedWith2(k, d, t);
-    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
+    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(exInfo(t)).concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
       const st = t.steps, i = st.findIndex((x) => /^Deep clean today/.test(x)), j = st.findIndex((x) => /^The Dump/.test(x));
       const L = i >= 0 ? st.slice(i, j > i ? j : st.length) : [];
       return '<div class="cst">Daily jobs: see your zone at the top.</div>'.concat(L.length ? '<ul class="cst">'.concat(L.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ul>") : "");
@@ -1792,7 +1792,7 @@ onAuthStateChanged(auth,async u=>{
       const L = tasks(k, d).filter((t) => keep2(k, d, t));
       if (!L.length) return "";
       any = true;
-      return '<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 6px">'.concat(fmt(d, { weekday: "long", month: "short", day: "numeric" }), "</h3>").concat(L.map((t) => '<div class="trow'.concat(t.done ? " done" : "", '" style="border-left:5px solid ').concat(sc(t.subject, k), ';padding-left:10px"><input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(h(t.title), '</button><div class="mut" style="font-size:13px">').concat(h(subj(t.subject))).concat(sharedWith2(k, d, t).length ? " \xB7 with " + sharedWith2(k, d, t).map((x) => K[x].n).join(", ") : "", "</div></div></div>")).join(""), "</div>");
+      return '<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 6px">'.concat(fmt(d, { weekday: "long", month: "short", day: "numeric" }), "</h3>").concat(L.map((t) => '<div class="trow'.concat(t.done ? " done" : "", '" style="border-left:5px solid ').concat(sc(t.subject, k), ';padding-left:10px"><input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(h(t.title), "</button>").concat(exInfo(t), '<div class="mut" style="font-size:13px">').concat(h(subj(t.subject))).concat(sharedWith2(k, d, t).length ? " \xB7 with " + sharedWith2(k, d, t).map((x) => K[x].n).join(", ") : "", "</div></div></div>")).join(""), "</div>");
     }).join("");
     return any ? out : '<p class="mut">Nothing to show here.</p>';
   }, weekBoard2 = function(k) {
@@ -2798,6 +2798,7 @@ onAuthStateChanged(auth,async u=>{
   const isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
   let wsub = "";
   const MATHLINK = { chloe: /my ?math ?assistant|saxon/i, afton: /math-?u-?see|demme/i, hazel: /math-?u-?see|demme/i };
+  const exInfo = (t) => /^Exercise/.test(t.title || "") && (t.steps || []).length ? '<div class="cst" style="font-size:13px">'.concat(h(String(t.steps[0]).replace(/\s*Do this before math\.$/, "")), "</div>") : "";
   let AHEAD = null;
   const colorsHtml = (k) => colorRows2(k);
   const FOCUS_ORDER = ["Language", "Math", "Science", "History", "Bible", "Reading", "Foreign language", "Electives", "Other"];
