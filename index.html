@@ -279,7 +279,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=54"></script>
+<script src="plan.js?v=55"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -657,7 +657,7 @@ onAuthStateChanged(auth,async u=>{
     const nG = gradeQueue2().filter((x) => x.date < md || x.done).length;
     let html = '<div class="mhead"><div class="seg" role="group" style="margin:0">'.concat([["today", "Today"], ["mcal", "Calendar"], ["meals", "Meals"], ["grading", "Grading"], ["friday", "Friday check"], ["planning", "Planning"]].map(([v, l]) => '<button data-msec="'.concat(v, '" aria-pressed="').concat(momSec === v, '">').concat(l).concat(v === "grading" && nG ? ' <span class="badge">'.concat(nG, "</span>") : "", "</button>")).join(""), '</div><div class="row"><button class="sm" data-md="-1" aria-label="Previous day">\u2039</button><b style="min-width:8.5em;text-align:center">').concat(fmt(md), '</b><button class="sm" data-md="1" aria-label="Next day">\u203A</button>').concat(md !== today() ? '<button class="sm" data-md="0">Today</button>' : "", "</div></div>");
     if (momSec === "mcal") return html + momCal2();
-    if (momSec === "meals") return html + '<iframe id="mealsFrame" title="Meal board" src="meals.html?v=1" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:14px"></iframe>';
+    if (momSec === "meals") return html + '<iframe id="mealsFrame" title="Meal board" src="meals.html?v=2" style="display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:14px"></iframe>';
     if (momSec === "grading") return html + gradingHtml2();
     if (momSec === "friday") return html + fridayHtml2();
     if (momSec === "planning") {

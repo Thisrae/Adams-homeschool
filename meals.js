@@ -1,9 +1,9 @@
 {
-const CAT={sheet:['Sheet pan','#f2c14e'],mex:['Mexican','#e4572e'],soup:['Soup','#76b041'],pasta:['Pasta','#c06c84'],asian:['Asian','#2e86ab'],spec:['Special','#8a5cc2'],left:['Leftovers','#999'],out:['Eating out','#3aa6a0']};
+const CAT={sheet:['Sheet pan','#d4a843'],mex:['Mexican','#b0532f'],soup:['Soup','#6f7f52'],pasta:['Pasta','#9a6a6f'],asian:['Asian','#2f74a8'],spec:['Special','#7a6788'],left:['Leftovers','#a39a8c'],out:['Eating out','#5f8a82']};
 const DAYS=[['Mon','Monday','sheet'],['Tue','Tuesday','mex'],['Wed','Wednesday','soup'],['Thu','Thursday','pasta'],['Fri','Friday','asian'],['Sat','Saturday','spec'],['Sun','Sunday','left']];
 const SEC={M:'Meat to buy fresh',P:'Produce',D:'Dairy, eggs & deli',B:'Bread & tortillas',G:'Pasta, rice & grains',C:'Cans, jars & snacks',F:'Frozen',W:'Wine & broth'};
 const FRIDGE='Move to the fridge the night before.';
-const STORES=['Costco','Kroger','Publix'],SCOL={Costco:'#e31837',Kroger:'#1f5fbf',Publix:'#3c8a2e'};
+const STORES=['Costco','Kroger','Publix'],SCOL={Costco:'#a8402a',Kroger:'#2f5f8f',Publix:'#5f7a3e'};
 const M={
 carn:{n:'Carnitas tacos',c:'mex',s:'Serious Eats',u:'https://www.seriouseats.com/recipes/2010/07/no-waste-tacos-de-carnitas-with-salsa-verde-recipe.html',f:'Shredded pork with its fat; salsa verde.',t:FRIDGE,h:'Broil the pork 4 inches from the heat about 6 minutes, stir, then 6 more until crisp. Warm the tortillas.',b:[['Corn tortillas',30,'ct','B'],['White onion',1,'','P'],['Cilantro',1,'bunch','P'],['Limes',3,'','P'],['Queso fresco',10,'oz','D'],['Black beans (side)',2,'cans','C']]},
 asada:{n:'Carne asada street tacos',c:'mex',s:'Serious Eats',u:'https://www.seriouseats.com/recipes/2015/09/carne-asada-food-lab-recipe-kenji.html',f:'Skirt steak in its marinade; reserved salsa.',t:'Move to the fridge the day before, so it marinates as it thaws.',h:'Wipe off the marinade and sear over very high heat until charred and 110 in the center, 5 to 10 minutes. Rest 5 minutes and slice thin against the grain.',b:[['Corn tortillas',30,'ct','B'],['White onion',1,'','P'],['Cilantro',1,'bunch','P'],['Limes',4,'','P'],['Avocados',3,'','P'],['Pinto beans (side)',2,'cans','C']]},

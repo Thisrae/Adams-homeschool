@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter Meal Board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.claude={use:async n=>(n==='db'&&window.parent&&window.parent!==window&&window.parent.mealDb)?window.parent.mealDb:null};</script>
 <style>
-:root{color-scheme:light;--bg:#f7f5f0;--paper:#fff;--ink:#22262b;--mute:#66707a;--line:#e3e0d8;--head:#c9ccd0;--acc:#d9482b;
---w1:#cfe0ee;--w1b:#8fb5d3;--w2:#f8dcc0;--w2b:#eab184;--w3:#f7e7ad;--w3b:#e8cd6a;--w4:#d6e7c9;--w4b:#a3c78c}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15171a;--paper:#1f2226;--ink:#eceae5;--mute:#a3aab2;--line:#33373d;--head:#3a3f46;--acc:#ff7a5c;--w1:#24384a;--w1b:#3d6588;--w2:#4a3524;--w2b:#8a5a33;--w3:#4a4120;--w3b:#8c7a2e;--w4:#2c3f25;--w4b:#557d43}}
+:root{color-scheme:light;--bg:#f6efdf;--paper:#fbf7ef;--ink:#2f2219;--mute:#77695a;--line:#e2d7c3;--head:#e8dfcc;--acc:#7a4a2e;
+--w1:#e3e9ee;--w1b:#b7c7d4;--w2:#f2e2d6;--w2b:#ddb9a0;--w3:#f3ead0;--w3b:#dcc98f;--w4:#e6eadb;--w4b:#bcc6a4}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -153,6 +153,21 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--paper);border:
 .sheet a{color:var(--acc);font-weight:800}
 .sheet ul{margin:4px 0 0;padding-left:20px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+
+/* match the homeschool site */
+body{font-family:Inter,system-ui,sans-serif!important;font-weight:400}
+h1,h2,.wkhead b,.mhead b,.sh,.tonight h2,.dcard h2,.sheet h2,.groc h2{font-family:'EB Garamond',Garamond,Georgia,serif!important;font-weight:500!important;letter-spacing:0!important}
+h1{font-weight:400!important}
+.meal .nm,.cell,.mmeal,.it .q,.day .dn,.lrow .dt{font-weight:600!important}
+.tag,.btn,.tabs button,.swapbar,.swapbar button,.sec h3,.mlist h3,.board thead th,.board .band th,.dates,.mc .dt,.strip,.tonight .k,.dcard h3,.sheet h3{font-weight:600!important}
+.tabs{border-radius:4px}.tabs button{border-radius:2px;font-family:'EB Garamond',Georgia,serif;text-transform:uppercase;letter-spacing:.14em;font-size:14px;font-weight:500!important}
+.btn,.nav,.sw,.ist.none{border-radius:4px}
+.card,.mlist,.dcard,.scroll,.mc{border-radius:6px}
+.tonight{border-radius:6px;background:#3b2a20;color:#fbf7ef}
+.tonight .tm{border-radius:4px;background:#6f7f52}
+.sheet{border-radius:8px 8px 0 0}@media(min-width:700px){.sheet{border-radius:8px}}
+.ghost{border-radius:4px;background:#3b2a20}
+.swapbar{background:#7a4a2e}
 </style>
 </head>
 <body>
@@ -203,6 +218,6 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--paper);border:
   <p class="bnote">Pizza dough: Brad's Dough Guy dough, mixed 3 days ahead.</p>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sh-name"><div class="sheet" id="sheet"></div></div>
-<script src="meals.js"></script>
+<script src="meals.js?v=2"></script>
 </body>
 </html>
