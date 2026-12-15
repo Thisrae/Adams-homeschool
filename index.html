@@ -6,9 +6,9 @@
 <title>Adams Homeschool</title>
 <meta name="claude:search" content="A homeschool dashboard for a mother teaching three daughters. It has a Mom tab with today's tasks for every child, a to-do list, a grading queue, the academic calendar and quick links, plus a tab per child with a weekly task board, gradebook, report card and course plans. It works like a simple Asana-style board and school planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Allura&family=Della+Respira&family=Josefin+Sans:wght@600&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ok:#4f7a33;--bg:#fbf7ee;--ink:#2b2620;--mut:#6f6658;--line:#e3d9c4;--card:#f4ecdb;--acc:#3a2f28;--acc2:#2f4a86;--a:#4f7fae;--c:#5f8435;--h:#7d68a8;--brk:#b03a2e;--m:#a8402f;--paper:#f6efdf;--mustard:#d9a441;--ochre:#e39a4a}
+:root{color-scheme:light;--ok:#5f7a3e;--bg:#fbf7ef;--ink:#2f2219;--mut:#77695a;--line:#e2d7c3;--card:#f3ebdc;--acc:#3b2a20;--acc2:#2f6fa3;--a:#2f74a8;--c:#6f7f52;--h:#b0532f;--brk:#a8402a;--m:#7a4a2e;--chart:#b5ba38;--paper:#f6efdf;--mustard:#d9a441;--ochre:#e39a4a}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -40,13 +40,13 @@ nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0
 #status{font-size:14px;padding:8px 0;color:var(--mut)}
 </style>
 <header><div class="wrap">
-<h1><span class="scr">Adams</span><span class="caps">Homeschool</span></h1>
+<h1>Adams Homeschool</h1>
 <p class="sub" id="sub">Loading your school year</p>
 <nav role="tablist" id="tabs">
-<button role="tab" data-v="mom" style="--tc:#a8402f">Mom</button>
-<button role="tab" data-v="afton" style="--tc:#4f7fae">Afton</button>
-<button role="tab" data-v="chloe" style="--tc:#5f8435">Chloe</button>
-<button role="tab" data-v="hazel" style="--tc:#7d68a8">Hazel</button>
+<button role="tab" data-v="mom" style="--tc:#7a4a2e">Mom</button>
+<button role="tab" data-v="afton" style="--tc:#2f74a8">Afton</button>
+<button role="tab" data-v="chloe" style="--tc:#6f7f52">Chloe</button>
+<button role="tab" data-v="hazel" style="--tc:#b0532f">Hazel</button>
 </nav>
 </div></header>
 
@@ -136,7 +136,7 @@ details.grp>summary::after{content:"Show";margin-inline-start:auto;font-size:13p
 
 header{border-bottom:0!important}
 header h1::after{display:none!important}
-header::after{content:"";display:block;height:8px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='8'><rect width='24' height='8' fill='%23e2e2c4'/><rect width='12' height='8' fill='%23a3ad7c'/></svg>") repeat-x;background-size:24px 8px}
+header::after{content:"";display:block;height:8px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='8'><rect width='24' height='8' fill='%23ece8c8'/><rect width='12' height='8' fill='%23b5ba38'/></svg>") repeat-x;background-size:24px 8px}
 
 .scr{font-family:Allura,'Brush Script MT',cursive!important;font-weight:400;letter-spacing:0;color:var(--m)}
 .caps{font-family:'Della Respira',Georgia,serif;font-weight:400;letter-spacing:.03em}
@@ -159,6 +159,28 @@ h3.bh .eyb{font-family:inherit;text-transform:none;letter-spacing:0;font-size:.7
 h3.bh{display:block!important}
 h3.bh::before{display:inline-block;vertical-align:-3px;margin-right:12px}
 h3.bh .eyb{margin-inline-start:10px}
+
+/* ---- Quiet, refined pass (State of Sage direction) ---- */
+h1,h2,h3,.lg,.big,.wrange,.av,.krange{font-family:'EB Garamond',Garamond,Georgia,serif!important;font-variation-settings:normal!important;letter-spacing:0!important}
+h2{font-size:32px;font-weight:500}h3{font-size:21px;font-weight:500}
+header{padding:34px 0 0!important}
+header h1{display:block!important;font-size:clamp(40px,6.5vw,62px)!important;font-weight:400!important;color:var(--ink)!important;letter-spacing:.01em!important}
+header .sub{font-family:'EB Garamond',Georgia,serif!important;font-size:14px!important;letter-spacing:.22em!important;text-transform:uppercase;color:var(--mut);margin:12px 0 22px!important}
+nav button{font-family:'EB Garamond',Georgia,serif!important;font-size:15px!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.18em!important;padding:9px 22px 10px!important;border-radius:2px 2px 0 0!important;opacity:.78}
+nav button[aria-selected=true]{opacity:1;box-shadow:none!important;padding-bottom:13px!important}
+.mhead .seg button{font-family:'EB Garamond',Georgia,serif!important;font-size:14px!important;font-weight:500;text-transform:uppercase;letter-spacing:.16em!important;border-radius:2px;border-color:var(--line)}
+.mhead .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+h3.bh{font-size:clamp(28px,3vw,34px)!important;font-weight:500!important;color:var(--ink)!important}
+h3.bh::before{display:none!important}
+h3.bh .eyb{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:.62em;color:var(--mut)}
+.card,.col{border-radius:6px;box-shadow:none!important}
+button,input,select,textarea{border-radius:4px}
+.tools summary,.ghead b{font-weight:500}
+.krange{font-style:italic;font-weight:400!important;color:var(--mut)!important}
+
+.ktabs button[aria-selected=true]{border-bottom-color:var(--chart)!important}
+.mhead .seg button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important}
+button.pri{background:var(--acc)}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -257,7 +279,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=52"></script>
+<script src="plan.js?v=53"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2483,7 +2505,7 @@ onAuthStateChanged(auth,async u=>{
   var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
-  const COL = { "Bible": "#7a3b6e", "Math": "#2f4a86", "Language": "#c8553a", "History": "#8e3b32", "Reading": "#c39a8e", "Science": "#4f7a33", "Foreign language": "#3f7fae", "Art": "#e2b24c", "Music": "#8a6aa6", "PE/Sports": "#e39a4a", "Typing": "#5b5397", "Life skills": "#b9bd6a", "Electives": "#9fb2bf", "Chores": "#cdb36e", "Mom tasks": "#4a1c1f" };
+  const COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#8a6f8e", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
   const LIGHT = /* @__PURE__ */ new Set(["Art", "PE/Sports", "Life skills", "Chores", "Electives", "Reading"]);
   const ALIAS = { "Teacher tasks": "Mom tasks", Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
   const subj = (s) => ALIAS[s] || s;
