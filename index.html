@@ -223,6 +223,10 @@ body.hasbg main{background-color:var(--paper);border-radius:18px 18px 0 0;box-sh
 body.bgadj header{cursor:grab;outline:3px dashed rgba(255,255,255,.7);outline-offset:-10px}
 #bgbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--bg);border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px)}
 nav button[aria-selected=true]{padding:11px 24px!important;margin-top:0!important;box-shadow:0 0 0 2px rgba(255,250,240,.95),0 4px 12px -4px rgba(0,0,0,.35)!important}
+
+.qg{margin-top:10px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.qgrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.qgrow label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.qgrow input{width:90px}.qgrow .qgN{flex:1;min-width:160px}.qgrow .qgN input{width:100%}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -321,7 +325,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=61"></script>
+<script src="plan.js?v=62"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1158,6 +1162,9 @@ onAuthStateChanged(auth,async u=>{
         return;
       }
     }
+    if (v.pct != null && v.max == null) {
+      v = { ...v, score: +v.pct, max: 100 };
+    }
     const k = String(v.kid || "").toLowerCase();
     if (!GIRLS.includes(k) || !v.title || !(+v.max > 0)) {
       toast2("The results block is missing the girl, title or total.");
@@ -1219,6 +1226,12 @@ onAuthStateChanged(auth,async u=>{
     toast2("Saved ".concat(title, ": ").concat(sc2.right, " / ").concat(sc2.max, "."));
     PG = { ...PG, title: "", key: "", files: [], keys: [], res: null, ref: null, err: "", note: void 0 };
     render2(true);
+  }, guessType2 = function(t) {
+    t = String(t || "");
+    return /final/i.test(t) ? "Final exam" : /midterm/i.test(t) ? "Midterm" : /\btest\b|exam/i.test(t) ? "Test" : /quiz/i.test(t) ? "Quiz" : "Daily work";
+  }, qgForm2 = function(x) {
+    const key = "".concat(x.kid, "|").concat(x.date, "|").concat(x.id);
+    return '<div class="qg" data-qgkey="'.concat(h(key), '"><div class="qgrow">').concat(QGPCT ? '<label>Percent<span class="row" style="gap:4px;align-items:center"><input class="qgS" inputmode="decimal" placeholder="95">%</span></label>' : '<label>Score<input class="qgS" inputmode="decimal" placeholder="19"></label><label>Out of<input class="qgM" inputmode="decimal" placeholder="20"></label>', '<label>Type<select class="qgY">').concat(GTYPES.map((y) => "<option ".concat(y === guessType2(x.title) ? "selected" : "", ">").concat(y, "</option>")).join(""), '</select></label><label class="qgN">Note<input class="qgNote" placeholder="Optional"></label></div>\n  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sm pri" data-qgsave="').concat(h(key), '">Save grade</button><button class="sm" data-qgpct="1">').concat(QGPCT ? "Enter as points instead" : "Enter as a percent instead", '</button><button class="sm" data-qgx="1">Cancel</button><button class="sm" data-grade="').concat(h(key), '" data-full="1">More options</button></div></div>');
   }, gradingHtml2 = function() {
     const d = md, [f, t, name] = TERMS()[term];
     const alerts = [];
@@ -1232,7 +1245,7 @@ onAuthStateChanged(auth,async u=>{
       if (x.gradable) todayL.push({ ...x, kid: k, date: d });
     }));
     const earlier = gradeQueue2().filter((x) => x.date < d);
-    const row = (x, old) => '<div class="trow'.concat(x.graded ? " done" : "").concat(old ? " od" : "", '"><input type="checkbox" data-chk="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '" ').concat(x.graded ? "checked" : "", ' aria-label="Checked: ').concat(h(x.title), '"><div class="tb"><div>').concat(sq(x.subject, x.kid)).concat(h(x.title), '</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px">').concat(pill(x.kid, false)).concat(old ? '<b class="brk">Due '.concat(fmt(x.date), "</b>") : "").concat(x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>').concat(x.graded ? '<b style="color:var(--ok)">&#10003; Checked</b>' : '<button class="sm" data-grade="'.concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Enter grade</button><button class="sm" data-pgfrom="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Grade by photo</button>'), "</div></div></div>");
+    const row = (x, old) => '<div class="trow'.concat(x.graded ? " done" : "").concat(old ? " od" : "", '"><input type="checkbox" data-chk="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '" ').concat(x.graded ? "checked" : "", ' aria-label="Checked: ').concat(h(x.title), '"><div class="tb"><div>').concat(sq(x.subject, x.kid)).concat(h(x.title), '</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px">').concat(pill(x.kid, false)).concat(old ? '<b class="brk">Due '.concat(fmt(x.date), "</b>") : "").concat(x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>').concat(x.graded ? '<b style="color:var(--ok)">&#10003; Checked</b>' : '<button class="sm'.concat(QG === x.kid + "|" + x.date + "|" + x.id ? " pri" : "", '" data-grade="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Enter grade</button><button class="sm" data-pgfrom="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Grade by photo</button>'), "</div>").concat(!x.graded && QG === x.kid + "|" + x.date + "|" + x.id ? qgForm2(x) : "", "</div></div>");
     html += '<div class="card sec"><h2 style="margin-bottom:4px">Turning in '.concat(d === today() ? "today" : "on " + fmt(d), '</h2><p class="mut" style="margin:0 0 8px">').concat(todayL.filter((x) => !x.graded).length, " of ").concat(todayL.length, " left to check").concat(earlier.length ? " \xB7 ".concat(earlier.length, " from earlier days") : "", "</p>").concat(todayL.map((x) => row(x, false)).join("") || '<p class="mut">No graded work planned for this day.</p>', "\n  ").concat(earlier.length ? '<div class="row" style="margin:16px 0 4px"><h3 class="brk" style="margin:0">Not checked from earlier days ('.concat(earlier.length, ')</h3><button class="sm" id="chkAll">Mark all as checked</button></div>').concat(earlier.map((x) => row(x, true)).join("")) : "", '<p class="mut" style="margin-top:12px">Check one off once you\'ve looked it over. Enter grade opens the gradebook below with the assignment filled in and checks it off when you save. Earlier items stay here in red until you check them (looks back 45 days).</p></div>');
     const sub = {};
     GIRLS.forEach((k) => Object.values(S.days).forEach((x) => {
@@ -2239,7 +2252,7 @@ onAuthStateChanged(auth,async u=>{
       }).join(""), '\n      <div class="row" style="margin-top:10px"><select id="wtSub">').concat(SUBJ.filter((x) => !BS[x]).map((x) => "<option>".concat(x, "</option>")).join(""), '</select><button class="sm" id="wtAdd">Give this subject its own weights</button></div></details>');
     }
     const g = gradeFrom || {};
-    html += '<div class="card sec momonly"><h3>Add a grade</h3><div class="form"><label>Subject<select id="gS">'.concat(GSUBJ().map((s) => "<option ".concat(g.subject === s ? "selected" : "", ">").concat(s, "</option>")).join(""), '</select></label><label>Assignment or test<input id="gT" value="').concat(h(g.title || ""), '" placeholder="Epsilon Lesson 9 test"></label><label>Type<select id="gY">').concat(GTYPES.map((y) => "<option ".concat(y === "Test" ? "selected" : "", ">").concat(y, "</option>")).join(""), '</select></label><label>Score<input id="gP" inputmode="decimal"></label><label>Out of<input id="gM" inputmode="decimal"></label><label>Date<input type="date" id="gD" value="').concat(h(g.date || today()), '"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="gX" style="width:22px;min-height:0">Practice only (not counted)</label><label style="grid-column:1/-1">Note<input id="gN"></label><button class="pri" id="gAdd">Save grade</button></div><p class="mut">A retake is saved under the same assignment name. All attempts are averaged together as extra credit. Subject grades weigh tests 50%, quizzes 30% and daily work 20%.</p></div>');
+    html += '<div class="card sec momonly"><h3>Add a grade</h3><div class="form"><label>Subject<select id="gS">'.concat(GSUBJ().map((s) => "<option ".concat(g.subject === s ? "selected" : "", ">").concat(s, "</option>")).join(""), '</select></label><label>Assignment or test<input id="gT" value="').concat(h(g.title || ""), '" placeholder="Epsilon Lesson 9 test"></label><label>Type<select id="gY">').concat(GTYPES.map((y) => "<option ".concat(y === "Test" ? "selected" : "", ">").concat(y, "</option>")).join(""), '</select></label><label>Score<input id="gP" inputmode="decimal" placeholder="Points, or a percent"></label><label>Out of<input id="gM" inputmode="decimal" placeholder="Leave blank for a percent"></label><label>Date<input type="date" id="gD" value="').concat(h(g.date || today()), '"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="gX" style="width:22px;min-height:0">Practice only (not counted)</label><label style="grid-column:1/-1">Note<input id="gN"></label><button class="pri" id="gAdd">Save grade</button></div><p class="mut">A retake is saved under the same assignment name. All attempts are averaged together as extra credit. Subject grades weigh tests 50%, quizzes 30% and daily work 20%.</p></div>');
     const rows = gradeRows2(k);
     html += '<div class="sec scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Assignment</th><th>Score</th><th>Percent</th><th></th></tr></thead><tbody>'.concat(rows.map((r) => "<tr><td>".concat(fmt(r.date, { month: "short", day: "numeric" }), "</td><td>").concat(chip(r.subject, k), "</td><td>").concat(h(r.title), ' <span class="chip">').concat(gtype(r.type, r.title), "</span>").concat(r.attempt > 1 ? ' <span class="chip">retake '.concat(r.attempt - 1, "</span>") : "").concat(r.practice ? ' <span class="chip">practice</span>' : "").concat(r.note ? '<div class="mut">'.concat(h(r.note), "</div>") : "", "</td><td>").concat(h(r.score), " / ").concat(h(r.max), "</td><td>").concat(r.max > 0 ? (r.score / r.max * 100).toFixed(0) + "%" : "", '</td><td><button class="sm" data-dg="').concat(h(r.id), '">Delete</button></td></tr>')).join(""), "</tbody></table>").concat(rows.length ? "" : '<p class="mut">No grades entered.</p>', "</div>");
     return html;
@@ -2822,7 +2835,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, bgDoc = bgDoc2, applyBg = applyBg2, bgUpload = bgUpload2, bgAdjust = bgAdjust2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, guessType = guessType2, qgForm = qgForm2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, bgDoc = bgDoc2, applyBg = applyBg2, bgUpload = bgUpload2, bgAdjust = bgAdjust2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#9a7f8a", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
@@ -2872,6 +2885,13 @@ onAuthStateChanged(auth,async u=>{
   const S = { private: {}, days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
   let db = null, mcp = null, loaded = false, pending = false;
   let mcv = "week", mcd = null;
+  var QG = null, QGPCT = (() => {
+    try {
+      return localStorage.getItem("qgpct") === "1";
+    } catch (e) {
+      return false;
+    }
+  })();
   let ofk = /* @__PURE__ */ new Set(), ofType = "sick", spk = "afton", spTest = null, shF = "all", qAns = {}, hwk = "afton", HW = null, retNote = {}, PG = { k: "afton", subject: "Math", title: "", type: "Daily work", date: "", key: "", files: [], keys: [], busy: false, err: "", res: null, ref: null, focus: true }, cyEdit = null, cyDel = null, nyOpen = false, wv = "week", wl = "cal", wf = "all", wshow = false, wd = null, wm = null, md = null, cpk = "afton", rpk = "afton", planSec = "week", psk = "afton", momSec = "today", gk = "afton", view = "mom", kidSec = "week", week = null, term = "s1", edit = null, gradeFrom = null;
   const $ = (s) => document.querySelector(s);
   const h = (v) => String(v != null ? v : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -4487,6 +4507,62 @@ onAuthStateChanged(auth,async u=>{
       autoFill2(k);
       return;
     }
+    if (ds.grade && !ds.full) {
+      QG = QG === ds.grade ? null : ds.grade;
+      render2(true);
+      const f = document.querySelector(".qg .qgS");
+      if (f) f.focus({ preventScroll: true });
+      return;
+    }
+    if (ds.qgx) {
+      QG = null;
+      render2(true);
+      return;
+    }
+    if (ds.qgpct) {
+      QGPCT = !QGPCT;
+      try {
+        localStorage.setItem("qgpct", QGPCT ? "1" : "0");
+      } catch (e2) {
+      }
+      render2(true);
+      const f = document.querySelector(".qg .qgS");
+      if (f) f.focus({ preventScroll: true });
+      return;
+    }
+    if (ds.qgsave) {
+      const QL = [...document.querySelectorAll("[data-grade]:not([data-full])")].map((e2) => e2.dataset.grade);
+      const box = b.closest(".qg");
+      const [k, d, id] = ds.qgsave.split("|");
+      const t = tasks(k, d).find((x) => x.id === id);
+      if (!t) {
+        QG = null;
+        render2(true);
+        return;
+      }
+      let score = parseFloat(box.querySelector(".qgS").value), max = QGPCT ? 100 : parseFloat((box.querySelector(".qgM") || {}).value);
+      if (isNaN(score) || isNaN(max) || max <= 0) {
+        toast2(QGPCT ? "Enter the percent." : "Enter the score and what it was out of.");
+        return;
+      }
+      const g = { kid: k, subject: subj(t.subject), title: t.title, type: box.querySelector(".qgY").value, score, max, date: d, practice: false, note: box.querySelector(".qgNote").value, pct: QGPCT || void 0 };
+      if (!QGPCT) delete g.pct;
+      g.attempt = 1 + gradeRows2(k).filter((x) => subj(x.subject) === subj(g.subject) && String(x.title).trim().toLowerCase() === g.title.trim().toLowerCase()).length;
+      const gid = uid();
+      S.grades[gid] = g;
+      save2("grades/" + gid, g);
+      setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, graded: true } : x));
+      runRules2(g, null);
+      const y = window.scrollY;
+      const ci = QL.indexOf(ds.qgsave), L = QL, nxt = L.slice(ci + 1).concat(L.slice(0, Math.max(ci, 0))).filter((v) => v !== ds.qgsave)[0];
+      QG = nxt || null;
+      render2(true);
+      window.scrollTo(0, y);
+      toast2("Grade saved: ".concat(Math.round(score / max * 1e3) / 10, "%").concat(QG ? ". Next one is open." : ""));
+      const f = document.querySelector(".qg .qgS");
+      if (f) f.focus({ preventScroll: true });
+      return;
+    }
     if (ds.grade) {
       const [k, d, id] = ds.grade.split("|");
       const t = tasks(k, d).find((x) => x.id === id);
@@ -4504,7 +4580,7 @@ onAuthStateChanged(auth,async u=>{
       return;
     }
     if (b.id === "gAdd") {
-      const score = parseFloat($("#gP").value), max = parseFloat($("#gM").value), title = $("#gT").value.trim();
+      const score = parseFloat($("#gP").value), max = $("#gM").value.trim() === "" ? 100 : parseFloat($("#gM").value), title = $("#gT").value.trim();
       if (!title || isNaN(score) || isNaN(max) || max <= 0) {
         toast2("Enter the assignment name, the score and what it was out of.");
         return;
