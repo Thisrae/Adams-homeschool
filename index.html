@@ -325,7 +325,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=62"></script>
+<script src="plan.js?v=63"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1056,6 +1056,7 @@ onAuthStateChanged(auth,async u=>{
     if (c.op === "move") return "".concat(who, ': move "').concat(c.find, '" to ').concat(ds(dayArg(c.to)));
     if (c.op === "remove") return "".concat(who, ': remove "').concat(c.find, '"');
     if (c.op === "done") return "".concat(who, ': mark "').concat(c.find, '" ').concat(c.undo ? "not done" : "done");
+    if (c.op === "bg") return "Set the header photo";
     if (c.op === "photo") return "".concat(who, ": set her page photo");
     if (c.op === "grade") return "".concat(who, ': grade "').concat(c.title, '" ').concat(c.score, " / ").concat(c.max);
     return "Unknown change";
@@ -1080,6 +1081,17 @@ onAuthStateChanged(auth,async u=>{
   }, applyChanges2 = function() {
     let n = 0, miss = [];
     CHG.filter((x) => x.on).forEach(({ c }) => {
+      if (c.op === "bg") {
+        if (!/^data:image\/(jpeg|png);base64,/.test(String(c.url || ""))) {
+          miss.push("header photo");
+          return;
+        }
+        const b = { url: String(c.url), x: c.x == null ? 50 : +c.x, y: c.y == null ? 35 : +c.y, z: +c.z || 1 };
+        S.settings.bg = b;
+        save2("settings/bg", b);
+        n++;
+        return;
+      }
       const ks = c.kid === "all" ? GIRLS : [c.kid];
       ks.forEach((k) => {
         if (c.op === "add") {
@@ -1928,7 +1940,7 @@ onAuthStateChanged(auth,async u=>{
       fr.onload = () => {
         const im = new Image();
         im.onload = () => {
-          let q2 = 0.74, mx = 2e3, url = "";
+          let q2 = 0.72, mx = 1600, url = "";
           for (let i = 0; i < 6; i++) {
             const sc2 = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight));
             const c = document.createElement("canvas");
@@ -1936,13 +1948,14 @@ onAuthStateChanged(auth,async u=>{
             c.height = Math.round(im.naturalHeight * sc2);
             c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
             url = c.toDataURL("image/jpeg", q2);
-            if (url.length < 85e4) break;
+            if (url.length < 6e5) break;
             q2 -= 0.08;
             mx -= 200;
           }
           const b = { url, x: 50, y: 35, z: 1 };
           S.settings.bg = b;
           save2("settings/bg", b);
+          toast2("Header photo saved.");
           render2(true);
           if (after) after();
         };
