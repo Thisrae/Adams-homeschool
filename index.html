@@ -285,7 +285,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=56"></script>
+<script src="plan.js?v=57"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1068,7 +1068,12 @@ onAuthStateChanged(auth,async u=>{
           n++;
           return;
         }
-        const f = findTask2(k, c.find);
+        const f = c.day && c.op !== "add" ? (() => {
+          const d2 = dayArg(c.day);
+          const ql = String(c.find || "").toLowerCase();
+          const t2 = d2 && tasks(k, d2).find((x) => String(x.title).toLowerCase().includes(ql));
+          return t2 ? { d: d2, t: t2 } : null;
+        })() : findTask2(k, c.find);
         if (!f) {
           miss.push(c.find);
           return;
