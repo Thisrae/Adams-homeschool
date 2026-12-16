@@ -182,11 +182,17 @@ button,input,select,textarea{border-radius:4px}
 .mhead .seg button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important}
 button.pri{background:var(--acc)}
 
-.av.ph{width:96px;height:96px;background-size:cover;background-position:center;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pc,var(--line))}
+.av.ph{width:96px;height:96px;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pc,var(--line))}
 .av.canph{position:relative;cursor:pointer;overflow:hidden}
 .av .phhint{position:absolute;inset:auto 0 0 0;background:rgba(47,34,25,.62);color:#fbf7ef;font:500 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:3px 0;opacity:0;transition:opacity .15s}
 .av.canph:hover .phhint,.av.canph:focus .phhint{opacity:1}
 .av.canph:not(.ph) .phhint{opacity:1;font-size:8px}
+
+#phEd{position:fixed;inset:0;z-index:50;background:rgba(43,29,22,.55);display:grid;place-items:center;padding:16px}
+#phEd .phbox{background:var(--bg);border-radius:8px;padding:20px;width:min(360px,100%);box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
+#phEd .phframe{width:280px;height:280px;max-width:100%;aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px var(--line);touch-action:none;cursor:grab;background:#ddd}
+#phEd canvas{width:100%;height:100%;display:block;touch-action:none}
+#phEd .phzoom{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}#phEd .phzoom input{flex:1}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -285,7 +291,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=57"></script>
+<script src="plan.js?v=58"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -1730,6 +1736,123 @@ onAuthStateChanged(auth,async u=>{
       const x = PLAN.deepOn(z, addD(m, (+w + 6) % 7));
       return "<li><b>".concat(DOWN[w], ":</b> ").concat(h(x[0])).concat(z.deep[w].alt ? ' <span class="mut">(takes turns with '.concat(h(z.deep[w].alt.map((a) => a[0]).filter((n) => n !== x[0]).join(", ")), ")</span>") : "", "</li>");
     }).join(""), "</ul></div></div></details>");
+  }, pickPhoto2 = function(cb) {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const sc2 = Math.min(1, 1e3 / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement("canvas");
+          c.width = Math.round(im.naturalWidth * sc2);
+          c.height = Math.round(im.naturalHeight * sc2);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          cb(c.toDataURL("image/jpeg", 0.82));
+        };
+        im.onerror = () => alert("That photo could not be read. Try a JPG or PNG.");
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    };
+    inp.click();
+  }, photoEditor2 = function(k, src) {
+    const old = document.getElementById("phEd");
+    if (old) old.remove();
+    const W = 280;
+    const ov = document.createElement("div");
+    ov.id = "phEd";
+    ov.innerHTML = '<div class="phbox"><h3 style="margin:0 0 4px">'.concat(K[k].n, '\'s photo</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Drag the photo to move it. Use the slider to zoom in.</p><div class="phframe"><canvas width="').concat(W * 2, '" height="').concat(W * 2, '"></canvas></div><label class="phzoom"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1"></label><div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap"><button data-ph="new">Choose a different photo</button><span class="row" style="gap:8px"><button data-ph="cancel">Cancel</button><button class="pri" data-ph="save">Save</button></span></div></div>');
+    document.body.appendChild(ov);
+    const cv = ov.querySelector("canvas"), ctx = cv.getContext("2d"), zr = ov.querySelector("input[type=range]");
+    const im = new Image();
+    let base = 1, z = 1, cx = 0, cy = 0;
+    const vw = () => W / (base * z);
+    const clamp = () => {
+      const v = vw();
+      cx = Math.min(Math.max(cx, v / 2), im.naturalWidth - v / 2);
+      cy = Math.min(Math.max(cy, v / 2), im.naturalHeight - v / 2);
+    };
+    const draw = () => {
+      clamp();
+      const v = vw();
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(im, cx - v / 2, cy - v / 2, v, v, 0, 0, cv.width, cv.height);
+    };
+    im.onload = () => {
+      base = Math.max(W / im.naturalWidth, W / im.naturalHeight);
+      z = 1;
+      zr.value = 1;
+      cx = im.naturalWidth / 2;
+      cy = im.naturalHeight * (im.naturalHeight > im.naturalWidth ? 0.4 : 0.5);
+      draw();
+    };
+    im.src = src;
+    let drag = null;
+    const pt = (e) => {
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    };
+    const down = (e) => {
+      drag = pt(e);
+      e.preventDefault();
+    }, move = (e) => {
+      if (!drag) return;
+      const p = pt(e);
+      const r = cv.getBoundingClientRect(), f = W / r.width;
+      cx -= (p.x - drag.x) * f / (base * z);
+      cy -= (p.y - drag.y) * f / (base * z);
+      drag = p;
+      draw();
+      e.preventDefault();
+    }, up = () => {
+      drag = null;
+    };
+    cv.addEventListener("mousedown", down);
+    cv.addEventListener("touchstart", down, { passive: false });
+    window.addEventListener("mousemove", move);
+    cv.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("mouseup", up);
+    cv.addEventListener("touchend", up);
+    zr.addEventListener("input", () => {
+      z = parseFloat(zr.value) || 1;
+      draw();
+    });
+    const close = () => {
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", up);
+      ov.remove();
+    };
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ph]");
+      if (e.target === ov) {
+        close();
+        return;
+      }
+      if (!b) return;
+      const a = b.dataset.ph;
+      if (a === "cancel") close();
+      else if (a === "new") pickPhoto2((u) => {
+        im.src = u;
+        src = u;
+      });
+      else if (a === "save") {
+        const v = vw();
+        const o = document.createElement("canvas");
+        o.width = o.height = 360;
+        o.getContext("2d").drawImage(im, cx - v / 2, cy - v / 2, v, v, 0, 0, 360, 360);
+        const url = o.toDataURL("image/jpeg", 0.85);
+        const A = { ...att(k), photo: url, photoSrc: src };
+        S.attendance[k] = A;
+        save2("attendance/" + k, A);
+        close();
+        render2(true);
+      }
+    });
   }, dinnerOn2 = function(dd) {
     const NO = ["2026-12-23", "2026-12-25", "2026-12-26"];
     if (NO.includes(dd)) return { no: true };
@@ -2084,7 +2207,7 @@ onAuthStateChanged(auth,async u=>{
   }, renderKid2 = function(k) {
     let html = '<div class="khead">'.concat((() => {
       const ph = att(k).photo, mom = !document.body.classList.contains("kidrole");
-      return '<div class="av'.concat(ph ? " ph" : "").concat(mom ? " canph" : "", '" ').concat(mom ? 'data-photo="'.concat(k, '" role="button" tabindex="0" title="').concat(ph ? "Change photo" : "Add a photo", '"') : "", ' style="background:').concat(K[k].c).concat(ph ? ";background-image:url(".concat(ph, ")") : "", '">').concat(ph ? "" : K[k].n[0]).concat(mom ? '<span class="phhint">'.concat(ph ? "Change" : "Add photo", "</span>") : "", "</div>");
+      return '<div class="av'.concat(ph ? " ph" : "").concat(mom ? " canph" : "", '" ').concat(mom ? 'data-photo="'.concat(k, '" role="button" tabindex="0" title="').concat(ph ? "Move or change photo" : "Add a photo", '"') : "", ' style="background:').concat(K[k].c).concat(ph ? ";background-image:url(".concat(ph, ")") : "", '">').concat(ph ? "" : K[k].n[0]).concat(mom ? '<span class="phhint">'.concat(ph ? "Adjust" : "Add photo", "</span>") : "", "</div>");
     })(), '<div><h1 style="font-size:clamp(30px,5vw,44px);margin:0">').concat(K[k].n, "'s Work</h1>").concat((() => {
       const a0 = addD(week, -1), b0 = addD(week, 5), A = pd(a0), B = pd(b0), mA = A.toLocaleDateString(void 0, { month: "long" }), mB = B.toLocaleDateString(void 0, { month: "long" });
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
@@ -2528,7 +2651,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#9a7f8a", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
@@ -2925,29 +3048,9 @@ onAuthStateChanged(auth,async u=>{
     const el = e.target.closest && e.target.closest("[data-photo]");
     if (!el) return;
     const k = el.dataset.photo;
-    const inp = document.createElement("input");
-    inp.type = "file";
-    inp.accept = "image/*";
-    inp.onchange = async () => {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      try {
-        const bmp = await createImageBitmap(f);
-        const sz = Math.min(bmp.width, bmp.height);
-        const c = document.createElement("canvas");
-        c.width = c.height = 360;
-        const sx = (bmp.width - sz) / 2, sy = Math.max(0, (bmp.height - sz) * 0.3);
-        c.getContext("2d").drawImage(bmp, sx, sy, sz, sz, 0, 0, 360, 360);
-        const url = c.toDataURL("image/jpeg", 0.82);
-        const A = { ...att(k), photo: url };
-        S.attendance[k] = A;
-        save2("attendance/" + k, A);
-        render2(true);
-      } catch (err) {
-        alert("That photo could not be read. Try a JPG or PNG.");
-      }
-    };
-    inp.click();
+    const A = att(k);
+    if (A.photo) photoEditor2(k, A.photoSrc || A.photo);
+    else pickPhoto2((u) => photoEditor2(k, u));
   });
   var TOOLOPEN = /* @__PURE__ */ new Set();
   document.addEventListener("toggle", (e) => {
