@@ -329,7 +329,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=64"></script>
+<script src="plan.js?v=65"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2096,12 +2096,12 @@ onAuthStateChanged(auth,async u=>{
       const z = PLAN.zoneOf(k, m);
       return '<div style="border:1px solid var(--line);border-top:6px solid '.concat(K[k].c, ';border-radius:10px;padding:8px 10px;background:var(--bg)"><div style="font-weight:700"><span class="dot" style="background:').concat(K[k].c, '"></span> ').concat(K[k].n, '</div><div style="font-size:18px;font-weight:700;margin:2px 0">').concat(h(z.name), "</div>").concat(z.areas ? '<div class="mut" style="font-size:13px">Also: '.concat(h(z.areas), "</div>") : "").concat(z.pet ? '<div style="font-size:13px;margin-top:3px"><b>Pets:</b> '.concat(h(z.pet), "</div>") : "", "</div>");
     }).join(""), "</div>");
-  }, dinnerStrip2 = function() {
+  }, dinnerStrip2 = function(ro) {
     if (!window.PLAN || !PLAN.dinnerName) return "";
     const td = today(), sun = addD(td, -pd(td).getDay());
-    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Dinner <span class="scr">plan</span></h3><span class="mut" style="font-size:13px">Drag a dinner onto another day to swap them.</span></div><div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">'.concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
+    return '<div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Dinner <span class="scr">plan</span></h3>'.concat(ro ? "" : '<span class="mut" style="font-size:13px">Drag a dinner onto another day to swap them.</span>', '</div><div class="dstrip" style="display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;margin-bottom:14px;overflow-x:auto">').concat([0, 1, 2, 3, 4, 5, 6].map((i) => {
       const dd = addD(sun, i), r = dinnerOn2(dd), c = r.who ? K[r.who].c : "var(--line)";
-      return '<div data-meal="'.concat(dd, '" style="cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid var(--line);border-top:5px solid ').concat(c, ";border-radius:10px;padding:6px 8px;background:").concat(dd === td ? "color-mix(in srgb, var(--acc, #3b6fb6) 10%, var(--bg))" : "var(--bg)", '"><div style="font-size:12px;font-weight:700;letter-spacing:.04em">').concat(fmt(dd, { weekday: "short" }).toUpperCase(), " ").concat(pd(dd).getDate(), '</div><div style="font-size:14px;line-height:1.25;margin:3px 0">').concat(r.no ? '<span class="mut">No assigned dinner</span>' : r.name ? r.id === "out" ? '<span class="mut">Eating out</span>' : h(r.name) : '<span class="mut">Not planned</span>', "</div>").concat(r.who ? '<div style="font-size:12px"><span class="dot" style="background:'.concat(K[r.who].c, '"></span> ').concat(K[r.who].n, " cooks</div>") : "", "</div>");
+      return "<div ".concat(ro ? "" : 'data-meal="'.concat(dd, '"'), ' style="cursor:').concat(ro ? "default" : "grab", ";-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:1px solid var(--line);border-top:5px solid ").concat(c, ";border-radius:10px;padding:6px 8px;background:").concat(dd === td ? "color-mix(in srgb, var(--acc, #3b6fb6) 10%, var(--bg))" : "var(--bg)", '"><div style="font-size:12px;font-weight:700;letter-spacing:.04em">').concat(fmt(dd, { weekday: "short" }).toUpperCase(), " ").concat(pd(dd).getDate(), '</div><div style="font-size:14px;line-height:1.25;margin:3px 0">').concat(r.no ? '<span class="mut">No assigned dinner</span>' : r.name ? r.id === "out" ? '<span class="mut">Eating out</span>' : h(r.name) : '<span class="mut">Not planned</span>', "</div>").concat(r.who ? '<div style="font-size:12px"><span class="dot" style="background:'.concat(K[r.who].c, '"></span> ').concat(K[r.who].n, " cooks</div>") : "", "</div>");
     }).join(""), "</div>");
   }, dinnersMom2 = function(d) {
     if (!window.PLAN || !PLAN.dinnerName) return "";
@@ -2410,7 +2410,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
-    if (kidSec === "week") html += workView2(k);
+    if (kidSec === "week") html += dinnerStrip2(true) + workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
     if (kidSec === "links") html += '<div class="card"><h2>Logins and links</h2><div class="tiles">'.concat(kidLinks2(k).map((l) => {
       const u = safeUrl(l.url);
