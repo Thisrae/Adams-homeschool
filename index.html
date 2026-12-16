@@ -321,7 +321,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=60"></script>
+<script src="plan.js?v=61"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -845,6 +845,10 @@ onAuthStateChanged(auth,async u=>{
         if (tasks(k, d).some((t) => !t.done && subj(t.subject) === "Math" && /______/.test(t.title || ""))) ds.push(fmt(d, { weekday: "short" }));
       }
       if (ds.length) out.push("<li>Fill in <b>".concat(K[k].n, "</b>'s math lesson: ").concat(ds.join(", "), ' <button class="sm" data-psec="homework" data-goplan="1">Edit homework</button></li>'));
+    });
+    GIRLS.forEach((k) => {
+      const n = tasks(k, trayOf(m)).filter((t) => !t.done).length;
+      if (n) out.push("<li><b>".concat(K[k].n, "</b> has ").concat(n, " assignment").concat(n > 1 ? "s" : "", " this week not on a day yet: ").concat(tasks(k, trayOf(m)).filter((t) => !t.done).slice(0, 3).map((t) => h(t.title)).join(", ")).concat(n > 3 ? ", and more" : "", "</li>"));
     });
     const dec = [["January Bible plan", "2027-01-04"], ["Spring science", "2027-01-04"], ["History after Notgrass", "2027-03-01"]].filter((x) => td < x[1]);
     if (dec.length) out.push("<li>Still to decide: ".concat(dec.map((x) => h(x[0])).join(", "), "</li>"));
@@ -2143,7 +2147,6 @@ onAuthStateChanged(auth,async u=>{
     html += "".concat(lessonsMissing2() ? '<p class="tip">Step-by-step lessons for the '.concat(h(Y().label), " curriculum are not loaded yet, so planning adds the daily items and chores only. Ask Claude to load the new lessons.</p>") : "");
     const side = k !== "mom" && GIRLS.includes(k) ? girlSnap2(k) + myCycleBox2(k) + zoneCard2(k, week) : "";
     const cut = html.length;
-    if (wv === "week" && tasks(k, trayOf(week)).length) html += trayHtml2(k);
     const days = wv === "week" ? [-1, 0, 1, 2, 3, 4, 5].map((i) => addD(week, i)) : wv === "day" ? [wd] : null;
     if (days) {
       if (wl === "cal") {
