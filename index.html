@@ -227,6 +227,10 @@ nav button[aria-selected=true]{padding:11px 24px!important;margin-top:0!importan
 .qg{margin-top:10px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .qgrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.qgrow label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
 .qgrow input{width:90px}.qgrow .qgN{flex:1;min-width:160px}.qgrow .qgN input{width:100%}
+
+.qprev{background:var(--card);border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:14px;white-space:pre-wrap}
+.qans{background:#e6f4ea;color:#1d3b22;border-radius:8px;padding:8px 10px;margin-top:4px;white-space:pre-wrap}
+.qbadge{font:inherit;font-size:11px;white-space:nowrap;padding:2px 8px}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -236,7 +240,7 @@ dialog::backdrop{background:rgba(10,10,30,.45)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
 </style>
 <dialog id="dlg"><form id="tf" method="dialog">
-<h3 id="dlgT">Task</h3>
+<h3 id="dlgT">Task</h3><div id="fQA" style="margin:0 0 12px"></div>
 <div class="form" style="grid-template-columns:1fr 1fr">
 <label style="grid-column:1/-1">Task<input id="fTitle" required></label>
 <label>Who<select id="fKid"><option value="afton">Afton</option><option value="chloe">Chloe</option><option value="hazel">Hazel</option><option value="all">All three girls</option><option value="mom">Mom</option></select></label>
@@ -248,11 +252,11 @@ dialog::backdrop{background:rgba(10,10,30,.45)}
 <label style="grid-column:1/-1;flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="fGrade" style="width:22px;min-height:0">Needs a grade when done</label>
 <label style="grid-column:1/-1">Steps, one per line<textarea id="fSteps" style="min-height:110px"></textarea></label>
 <label style="grid-column:1/-1">Notes<textarea id="fNotes"></textarea></label>
-<div id="fQA" style="grid-column:1/-1"></div>
+
 </div>
 <div class="row" style="margin-top:14px"><button class="pri" id="fSave" type="submit">Save</button><button type="button" id="fCancel">Cancel</button><button type="button" id="fDel" style="margin-inline-start:auto">Delete</button></div>
 </form></dialog>
-<dialog id="qdlg"><form method="dialog" id="qf"><h3 id="qT" style="margin-top:0">Ask Mom</h3><p class="mut" id="qS" style="margin:0 0 8px"></p><label class="mut" style="display:block">What's your question for Mom?<textarea id="qQ" style="min-height:110px" placeholder="Type your question here"></textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="qSend" type="submit">Send to Mom</button><button type="button" id="qCancel">Cancel</button></div></form></dialog>
+<dialog id="qdlg"><form method="dialog" id="qf"><h3 id="qT" style="margin-top:0">Ask Mom</h3><p class="mut" id="qS" style="margin:0 0 8px"></p><div id="qPrev"></div><label class="mut" style="display:block">What's your question for Mom?<textarea id="qQ" style="min-height:110px" placeholder="Type your question here"></textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="qSend" type="submit">Send to Mom</button><button type="button" id="qCancel">Cancel</button></div></form></dialog>
 <div id="toast" role="status"></div>
 
 <script>window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='background:#9b2f2f;color:#fff;padding:10px 16px;font:14px system-ui';document.body.prepend(d)}d.textContent='Something went wrong: '+(e.message||'error')+' (tell Claude this message)';});</script><script>
@@ -325,7 +329,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=63"></script>
+<script src="plan.js?v=64"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -2155,7 +2159,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="cst">Daily jobs: see your zone at the top.</div>'.concat(pt ? '<div class="cst"><b>Pet job:</b> '.concat(h(pt.replace(/^[^:]+: /, "")), "</div>") : "").concat(L.length ? '<ul class="cst">'.concat(L.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ul>") : "");
     })() : "", '<div class="tc2">').concat(isVid(t) ? '<span class="vid">&#9654; Video</span>' : "").concat(t.gradable ? '<span class="vid" style="background:rgba(255,255,255,.85);color:#222">graded</span>' : "").concat(isTogether(t) ? '<span class="lockt">together</span>' : fx ? '<span class="lockt">daily</span>' : "").concat(t.upd ? '<span class="vid" style="background:#fff;color:#222" title="'.concat(h(t.upd.note || ""), '">').concat(t.upd.seen ? "Updated" : "&#9733; Updated by Mom", "</span>") : "", '<span class="dots">').concat(sh.map((x) => '<i title="'.concat(K[x].n, '" style="background:').concat(K[x].c, '"></i>')).join(""), "</span>").concat((() => {
       const q2 = t.qa || [], op = q2.some((x) => !x.a), ans = q2.some((x) => x.a && !x.seen);
-      return ans ? '<span class="vid" style="background:#e6f4ea;color:#1d5b2c">Mom answered</span>' : op ? '<span class="vid" style="background:#fff3cd;color:#6b5200">Asked Mom</span>' : "";
+      return ans ? '<button class="vid qbadge" data-ed="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" style="background:#e6f4ea;color:#1d5b2c;border:0;cursor:pointer">Mom answered</button>') : q2.some((x) => x.a) ? '<button class="vid qbadge" data-ed="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" style="background:#eef1ea;color:#3d5a35;border:0;cursor:pointer">Mom\'s answer</button>') : op ? '<span class="vid" style="background:#fff3cd;color:#6b5200">Asked Mom</span>' : "";
     })()).concat(t.skipAsk ? '<span class="vid" style="background:#fff;color:#222">waiting on Mom</span>' : "", '<button class="arrow" data-ask="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" aria-label="Ask Mom about ').concat(h(t.title), '" title="Ask Mom">?</button><button class="arrow" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" aria-label="Open ').concat(h(t.title), '">&rarr;</button></div></div>');
   }, workView2 = function(k) {
     const td = today();
@@ -2739,7 +2743,7 @@ onAuthStateChanged(auth,async u=>{
     $("#fRep").parentElement.style.display = t ? "none" : "";
     {
       const q2 = t && t.qa || [];
-      $("#fQA").innerHTML = q2.length ? "<b>Questions</b>" + q2.map((x) => '<div class="trow" style="display:block"><div><b>'.concat(K[k] ? K[k].n : "", " asked:</b> ").concat(h(x.q), '</div><div class="mut">').concat(x.a ? "<b>Mom:</b> " + h(x.a) : "Waiting for Mom", "</div></div>")).join("") : "";
+      $("#fQA").innerHTML = q2.length ? "<b>Questions</b>" + q2.map((x) => '<div class="trow" style="display:block"><div><b>'.concat(K[k] ? K[k].n : "", " asked:</b> ").concat(h(x.q), '</div><div class="').concat(x.a ? "qans" : "mut", '">').concat(x.a ? "<b>Mom:</b> " + h(x.a) : "Waiting for Mom", "</div></div>")).join("") : "";
     }
     {
       const ro = !!KIDROLE() && !!t && t.by !== "kid";
@@ -3921,6 +3925,11 @@ onAuthStateChanged(auth,async u=>{
       const t = tasks(k, d).find((x) => x.id === id);
       ASK = { k, d, id };
       $("#qS").textContent = t ? t.title : "";
+      {
+        const q2 = t && t.qa || [];
+        $("#qPrev").innerHTML = q2.length ? q2.map((x) => '<div class="qprev"><div><b>You asked:</b> '.concat(h(x.q), "</div><div>").concat(x.a ? "<b>Mom:</b> " + h(x.a) : '<span class="mut">Waiting for Mom</span>', "</div></div>")).join("") : "";
+        if (view !== "mom" && q2.some((x) => x.a && !x.seen)) setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, qa: (x.qa || []).map((y) => y.a ? { ...y, seen: true } : y) } : x));
+      }
       $("#qQ").value = "";
       qdlg.showModal();
       $("#qQ").focus();
