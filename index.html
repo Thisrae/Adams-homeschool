@@ -6,7 +6,7 @@
 <title>Adams Homeschool</title>
 <meta name="claude:search" content="A homeschool dashboard for a mother teaching three daughters. It has a Mom tab with today's tasks for every child, a to-do list, a grading queue, the academic calendar and quick links, plus a tab per child with a weekly task board, gradebook, report card and course plans. It works like a simple Asana-style board and school planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Fraunces:opsz,wght,SOFT@9..144,500..800,50&family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ok:#5f7a3e;--bg:#fbf7ef;--ink:#2f2219;--mut:#77695a;--line:#e2d7c3;--card:#f3ebdc;--acc:#3b2a20;--acc2:#2f6fa3;--a:#2f74a8;--c:#6f7f52;--h:#7a6788;--brk:#a8402a;--m:#7a4a2e;--chart:#b5ba38;--paper:#f6efdf;--mustard:#d9a441;--ochre:#e39a4a}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
@@ -39,7 +39,7 @@ nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 #status{font-size:14px;padding:8px 0;color:var(--mut)}
 </style>
-<header><div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><div id="bgph" aria-hidden="true"><img alt=""></div><header><div class="wrap">
 <h1>Adams Homeschool</h1>
 <p class="sub" id="sub">Loading your school year</p>
 <nav role="tablist" id="tabs">
@@ -195,6 +195,34 @@ button.pri{background:var(--acc)}
 #phEd .phzoom{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}#phEd .phzoom input{flex:1}
 
 header::after{display:none!important}header{border-bottom:1px solid var(--line)!important}
+
+/* ===== Chunky + DM Sans, granite neutral, family photo header ===== */
+:root{--paper:#e3e2da;--bg:#f6f5f0;--card:#ecebe4;--line:#d3d2c8;--mut:#6a6e68}
+body{background-color:var(--paper)}
+body,button,input,select,textarea{font-family:'DM Sans',Inter,system-ui,sans-serif!important}
+header h1,h3.bh,h2,.khead h1{font-family:'Bowlby One','Arial Black',sans-serif!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.04em!important;filter:url(#rough)}
+header h1{font-size:clamp(34px,6vw,60px)!important}
+h2{font-size:26px!important}h3.bh{font-size:clamp(22px,2.6vw,28px)!important;line-height:1.05}
+.khead h1{font-size:clamp(26px,4vw,38px)!important;letter-spacing:.03em!important}
+h3,.lg,.big,.av{font-family:'DM Sans',Inter,sans-serif!important}
+.card h3:not(.bh){font-weight:700!important;font-size:18px!important;letter-spacing:0!important;text-transform:none!important}
+header .sub,nav button,.mhead .seg button,h3.bh .eyb,.krange,.wrange,.eyb{font-family:'DM Sans',Inter,sans-serif!important;font-style:normal!important}
+header .sub{font-weight:600;letter-spacing:.28em!important;font-size:12px!important}
+nav button{font-weight:700!important;letter-spacing:.2em!important;font-size:13px!important;padding:11px 24px!important;border-radius:999px!important;margin:0 3px}
+.mhead .seg button{font-weight:700!important;letter-spacing:.16em!important;font-size:12px!important}
+h3.bh .eyb{font-weight:600;font-size:12px!important;letter-spacing:.2em!important;text-transform:uppercase!important;color:var(--mut)}
+.krange{font-weight:600;letter-spacing:.18em!important;text-transform:uppercase;font-size:14px!important;color:var(--mut)!important}
+.wrange{font-weight:700}
+#bgph{display:none}
+body.hasbg{background:transparent!important}
+body.hasbg #bgph{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;background:#6c7570}
+#bgph img{width:100%;height:100%;object-fit:cover;object-position:var(--bx,50%) var(--by,35%);transform:scale(var(--bz,1));transform-origin:var(--bx,50%) var(--by,35%);display:block}
+body.hasbg header{background:linear-gradient(rgba(25,20,15,.30),rgba(25,20,15,0) 70%)!important;border-bottom:0!important;padding-bottom:30vh!important}
+body.hasbg header h1,body.hasbg header .sub{color:#fffaf0!important;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+body.hasbg main{background-color:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);min-height:100vh}
+body.bgadj header{cursor:grab;outline:3px dashed rgba(255,255,255,.7);outline-offset:-10px}
+#bgbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--bg);border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px)}
+nav button[aria-selected=true]{padding:11px 24px!important;margin-top:0!important;box-shadow:0 0 0 2px rgba(255,250,240,.95),0 4px 12px -4px rgba(0,0,0,.35)!important}
 </style>
 <main><div class="wrap"><div id="status"></div><div id="view"></div></div></main>
 
@@ -293,7 +321,7 @@ onAuthStateChanged(auth,async u=>{
   if(typeof fromHash==='function')fromHash();
 });
 </script>
-<script src="plan.js?v=59"></script>
+<script src="plan.js?v=60"></script>
 <script>{
   let toast2 = function(t) {
     if (QUIET) return;
@@ -940,7 +968,7 @@ onAuthStateChanged(auth,async u=>{
       const calH = rest.slice(0, _p), printH = rest.slice(_p, _q), quickH = rest.slice(_q);
       const bk = backupCard2(), bkLate = /var\(--brk\)/.test(bk.slice(0, 80));
       const schoolH = '<div class="card"><h3>School days</h3>'.concat(GIRLS.map((k) => '<div class="row" style="justify-content:space-between;padding:4px 0"><span><span class="dot" style="background:'.concat(K[k].c, '"></span> ').concat(K[k].n, "</span><b>").concat(attendance2(k, Y().start, "2099-12-31"), " of 180</b></div>")).join(""), "</div>");
-      const T = [["chg", "Changes from Claude", CHG ? "" : chgCard2()], ["off", "Sick day or day off", offCard2(d)], ["cal", "Pick a day", calH], ["print", "Print a day sheet", printH], ["quick", "Quick checklist", quickH], ["bk", "Backup to Google Drive", bkLate ? "" : bk], ["days", "School days", schoolH]].filter((x) => x[2]);
+      const T = [["chg", "Changes from Claude", CHG ? "" : chgCard2()], ["off", "Sick day or day off", offCard2(d)], ["cal", "Pick a day", calH], ["print", "Print a day sheet", printH], ["quick", "Quick checklist", quickH], ["bk", "Backup to Google Drive", bkLate ? "" : bk], ["days", "School days", schoolH], ["bgp", "Header photo", '<div class="card"><h3>Header photo</h3>'.concat(bgDoc2() && bgDoc2().url ? '<p class="mut" style="margin:0 0 8px">Shows at the top of every page. Only your family can see it.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="sm pri" data-bg="adjust">Adjust the crop</button><button class="sm" data-bg="upload">Choose a different photo</button><button class="sm" data-bg="remove">Remove</button></div>' : '<p class="mut" style="margin:0 0 8px">Add a photo to the top of the site. It\'s saved behind your sign-in, so only your family can see it.</p><button class="sm pri" data-bg="upload">Choose a photo</button>', "</div>")]].filter((x) => x[2]);
       side = needsMe2() + (CHG ? chgCard2() : "") + todoCard + (bkLate ? bk : "");
       {
         const sm2 = supOf(curWeek()).items.filter((x) => !x.done).length;
@@ -1855,6 +1883,140 @@ onAuthStateChanged(auth,async u=>{
         render2(true);
       }
     });
+  }, bgDoc2 = function() {
+    return S.settings && S.settings.bg || null;
+  }, applyBg2 = function() {
+    const b = BGADJ || bgDoc2();
+    const box = document.getElementById("bgph");
+    if (!box) return;
+    const img = box.querySelector("img");
+    if (b && b.url) {
+      document.body.classList.add("hasbg");
+      if (img.getAttribute("src") !== b.url) img.setAttribute("src", b.url);
+      box.style.setProperty("--bx", (b.x == null ? 50 : b.x) + "%");
+      box.style.setProperty("--by", (b.y == null ? 35 : b.y) + "%");
+      box.style.setProperty("--bz", b.z || 1);
+    } else {
+      document.body.classList.remove("hasbg");
+      img.removeAttribute("src");
+    }
+  }, bgUpload2 = function(after) {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          let q2 = 0.74, mx = 2e3, url = "";
+          for (let i = 0; i < 6; i++) {
+            const sc2 = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight));
+            const c = document.createElement("canvas");
+            c.width = Math.round(im.naturalWidth * sc2);
+            c.height = Math.round(im.naturalHeight * sc2);
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            url = c.toDataURL("image/jpeg", q2);
+            if (url.length < 85e4) break;
+            q2 -= 0.08;
+            mx -= 200;
+          }
+          const b = { url, x: 50, y: 35, z: 1 };
+          S.settings.bg = b;
+          save2("settings/bg", b);
+          render2(true);
+          if (after) after();
+        };
+        im.onerror = () => alert("That photo could not be read. Try a JPG or PNG.");
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    };
+    inp.click();
+  }, bgAdjust2 = function() {
+    const b = bgDoc2();
+    if (!b) return;
+    BGADJ = { ...b };
+    window.scrollTo(0, 0);
+    document.body.classList.add("bgadj");
+    const bar = document.createElement("div");
+    bar.id = "bgbar";
+    bar.innerHTML = '<b>Move the header photo</b><span class="mut">Drag the photo. Use the slider to zoom.</span><label class="row" style="gap:8px">Zoom <input type="range" min="1" max="2.5" step="0.01" value="'.concat(BGADJ.z || 1, '"></label><span class="row" style="gap:8px"><button data-bga="reset">Reset</button><button data-bga="cancel">Cancel</button><button class="pri" data-bga="save">Save</button></span>');
+    document.body.appendChild(bar);
+    const zr = bar.querySelector("input");
+    applyBg2();
+    let drag = null;
+    const pt = (e) => {
+      const t = e.touches ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    };
+    const hit = (e) => {
+      const h2 = document.querySelector("header");
+      const p = pt(e);
+      const r = h2.getBoundingClientRect();
+      return p.y <= r.bottom && !(e.target.closest && e.target.closest("button,#bgbar,nav"));
+    };
+    const down = (e) => {
+      if (!hit(e)) return;
+      drag = pt(e);
+      e.preventDefault();
+    };
+    const move = (e) => {
+      if (!drag) return;
+      const p = pt(e);
+      const z = BGADJ.z || 1;
+      BGADJ.x = Math.min(100, Math.max(0, (BGADJ.x == null ? 50 : BGADJ.x) - (p.x - drag.x) / window.innerWidth * 100 / z * 1.6));
+      BGADJ.y = Math.min(100, Math.max(0, (BGADJ.y == null ? 35 : BGADJ.y) - (p.y - drag.y) / window.innerHeight * 100 / z * 1.6));
+      drag = p;
+      applyBg2();
+      e.preventDefault();
+    };
+    const up = () => {
+      drag = null;
+    };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("touchstart", down, { passive: false });
+    document.addEventListener("mousemove", move);
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("mouseup", up);
+    document.addEventListener("touchend", up);
+    zr.addEventListener("input", () => {
+      BGADJ.z = parseFloat(zr.value) || 1;
+      applyBg2();
+    });
+    const done = (keep3) => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("touchstart", down);
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("mouseup", up);
+      document.removeEventListener("touchend", up);
+      if (keep3) {
+        const nb = { url: BGADJ.url, x: Math.round(BGADJ.x * 10) / 10, y: Math.round(BGADJ.y * 10) / 10, z: Math.round((BGADJ.z || 1) * 100) / 100 };
+        S.settings.bg = nb;
+        save2("settings/bg", nb);
+      }
+      BGADJ = null;
+      bar.remove();
+      document.body.classList.remove("bgadj");
+      render2(true);
+    };
+    bar.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-bga]");
+      if (!t) return;
+      const a = t.dataset.bga;
+      if (a === "save") done(true);
+      else if (a === "cancel") done(false);
+      else {
+        BGADJ.x = 50;
+        BGADJ.y = 35;
+        BGADJ.z = 1;
+        zr.value = 1;
+        applyBg2();
+      }
+    });
   }, dinnerOn2 = function(dd) {
     const NO = ["2026-12-23", "2026-12-25", "2026-12-26"];
     if (NO.includes(dd)) return { no: true };
@@ -2246,6 +2408,10 @@ onAuthStateChanged(auth,async u=>{
     return S.settings && S.settings.meals && S.settings.meals.tpl ? S.settings.meals : null;
   }, render2 = function(force) {
     if (HOLD) return;
+    try {
+      applyBg2();
+    } catch (e) {
+    }
     if (window.PLAN && PLAN.setMeals) {
       const ms = mealsState2();
       if (ms) PLAN.setMeals(ms);
@@ -2653,7 +2819,7 @@ onAuthStateChanged(auth,async u=>{
     })).join(""), "</table>");
     return "<html><body>" + o + "</body></html>";
   };
-  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
+  var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, bgDoc = bgDoc2, applyBg = applyBg2, bgUpload = bgUpload2, bgAdjust = bgAdjust2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
   const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
   const GIRLS = ["afton", "chloe", "hazel"];
   const COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#9a7f8a", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
@@ -3053,6 +3219,21 @@ onAuthStateChanged(auth,async u=>{
     const A = att(k);
     if (A.photo) photoEditor2(k, A.photoSrc || A.photo);
     else pickPhoto2((u) => photoEditor2(k, u));
+  });
+  var BGADJ = null;
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-bg]");
+    if (!t) return;
+    const a = t.dataset.bg;
+    if (a === "upload") bgUpload2(() => bgAdjust2());
+    else if (a === "adjust") bgAdjust2();
+    else if (a === "remove") {
+      if (confirm("Remove the header photo?")) {
+        S.settings.bg = null;
+        save2("settings/bg", { url: "" });
+        render2(true);
+      }
+    }
   });
   var TOOLOPEN = /* @__PURE__ */ new Set();
   document.addEventListener("toggle", (e) => {
