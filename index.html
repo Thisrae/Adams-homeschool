@@ -722,7 +722,7 @@ onAuthStateChanged(auth,async u=>{
       html += '<div class="seg">'.concat([["week", "My week"], ["calendar", "Year calendar"], ["courses", "Course plans"], ["reports", "Report cards"], ["links", "Quick links and backup"], ["subjects", "Subject colors"], ["homework", "Edit homework"], ["snap", "Weekly snapshots"], ["rules", "Rules"], ["spelling", "Spelling lists"], ["supplies", "Supply list"], ["templates", "Week templates"], ["shelf", "Curriculum shelf"], ["cycles", "Cycles"]].map(([v, l]) => '<button data-psec="'.concat(v, '" aria-pressed="').concat(planSec === v, '">').concat(l, "</button>")).join(""), "</div>");
       return html + ({ homework: () => hwHtml2() + hwDialog2(), snap: snapMomAll2, rules: rulesHtml2, spelling: spellHtml2, supplies: suppliesHtml2, templates: tplHtml2, shelf: shelfHtml2, cycles: cyclesHtml2, subjects: subjectsHtml2, calendar: yearCal2, courses: courseTable2, reports: reportsMom2, links: calHtml2 }[planSec] || (() => weekBoard2("mom")))();
     }
-    return html + weekTests(md) + cheerMom() + momRings() + momToday2();
+    return html + weekTests(md) + (function() { try { return cheerMom(); } catch (e) { return ""; } })() + momRings() + momToday2();
   }, cyStat2 = function(k) {
     const L = cyc(k), td = today();
     if (!L.length) return null;
@@ -2417,7 +2417,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
-    if (kidSec === "week") html += cheerKid(k) + mathFixCard(k) + kidRings(k) + dinnerStrip2(true) + workView2(k);
+    if (kidSec === "week") html += (function() { try { return cheerKid(k); } catch (e) { return ""; } })() + mathFixCard(k) + kidRings(k) + dinnerStrip2(true) + workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
     if (kidSec === "links") html += '<div class="card"><h2>Logins and links</h2><div class="tiles">'.concat(kidLinks2(k).map((l) => {
       const u = safeUrl(l.url);
@@ -2948,9 +2948,15 @@ onAuthStateChanged(auth,async u=>{
     }).join("")}</div></div>`;
   }
   var CHEER = {};
-  const cheers = (k) => (S.comments["cheer_" + k] || {}).notes || [];
-  const cheerDay = (n) => new Date(n.at).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
-  const cheeredToday = (k) => cheers(k).some((n) => ymd(new Date(n.at)) === today());
+  function cheers(k) {
+    return (S.comments["cheer_" + k] || {}).notes || [];
+  }
+  function cheerDay(n) {
+    return new Date(n.at).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+  }
+  function cheeredToday(k) {
+    return cheers(k).some((n) => ymd(new Date(n.at)) === today());
+  }
   function cheerMom() {
     const need = GIRLS.filter((k) => !cheeredToday(k));
     if (!need.length) return "";
