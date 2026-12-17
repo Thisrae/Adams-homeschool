@@ -339,7 +339,7 @@ onAuthStateChanged(auth,async u=>{
 </script>
 <script src="plan.js?v=65"></script>
 <script>{
-  let toast2 = function(t) {
+  var toast2 = function(t) {
     if (QUIET) return;
     const e = $("#toast");
     e.textContent = t;
@@ -2867,55 +2867,55 @@ onAuthStateChanged(auth,async u=>{
     return "<html><body>" + o + "</body></html>";
   };
   var toast = toast2, status = status2, save = save2, setTasks = setTasks2, isBreak = isBreak2, schoolDays = schoolDays2, attendance = attendance2, setDayType = setDayType2, gradeRows = gradeRows2, avgs = avgs2, qNext = qNext2, buildDay = buildDay2, dedupeDay = dedupeDay2, topOrder = topOrder2, planDay = planDay2, lessonsMissing = lessonsMissing2, planWeek = planWeek2, stackDay = stackDay2, autoFill = autoFill2, setPlan = setPlan2, planTouched = planTouched2, dayLoad = dayLoad2, planBar = planBar2, planCheck = planCheck2, hwHtml = hwHtml2, hwDialog = hwDialog2, hwSave = hwSave2, moveTask = moveTask2, taskLi = taskLi2, renderMom = renderMom2, cyStat = cyStat2, myCycleBox = myCycleBox2, cySide = cySide2, cyclesHtml = cyclesHtml2, cySave = cySave2, momCal = momCal2, needsMe = needsMe2, isInvite = isInvite2, gcat = gcat2, gRange = gRange2, gcalCard = gcalCard2, momToday = momToday2, monthCal = monthCal2, gradeQueue = gradeQueue2, pgScore = pgScore2, photoHtml = photoHtml2, findTask = findTask2, describeChange = describeChange2, parseChanges = parseChanges2, applyChanges = applyChanges2, chgCard = chgCard2, pasteResults = pasteResults2, pgSave = pgSave2, guessType = guessType2, qgForm = qgForm2, gradingHtml = gradingHtml2, fridayHtml = fridayHtml2, carryOver = carryOver2, momGrades = momGrades2, subjectsHtml = subjectsHtml2, subjectsHtmlOld = subjectsHtmlOld2, yearCal = yearCal2, nyDefaults = nyDefaults2, nyPanel = nyPanel2, startYear = startYear2, courseTable = courseTable2, reportsMom = reportsMom2, backupCard = backupCard2, calHtml = calHtml2, evLi = evLi2, trayHtml = trayHtml2, ordOf = ordOf2, orderBlock = orderBlock2, nextSchoolDay = nextSchoolDay2, slideFrom = slideFrom2, dayOff = dayOff2, offCard = offCard2, skipCard = skipCard2, focusDocFor = focusDocFor2, runRules = runRules2, rulesHtml = rulesHtml2, saveSpell = saveSpell2, parseWords = parseWords2, syncSpellFocus = syncSpellFocus2, spellAdvance = spellAdvance2, spellHtml = spellHtml2, openQs = openQs2, qCard = qCard2, qUpdate = qUpdate2, saveSup = saveSup2, suppliesHtml = suppliesHtml2, tplHtml = tplHtml2, tplSave = tplSave2, tplApply = tplApply2, shelfHtml = shelfHtml2, shelfFill = shelfFill2, weekFacts = weekFacts2, aheadFacts = aheadFacts2, snapMom = snapMom2, dadView = dadView2, snapMomAll = snapMomAll2, girlPrompts = girlPrompts2, zoneCard = zoneCard2, pickPhoto = pickPhoto2, photoEditor = photoEditor2, bgDoc = bgDoc2, applyBg = applyBg2, bgUpload = bgUpload2, bgAdjust = bgAdjust2, dinnerOn = dinnerOn2, swapMeals = swapMeals2, choreStrip = choreStrip2, dinnerStrip = dinnerStrip2, dinnersMom = dinnersMom2, zoneMom = zoneMom2, girlSnap = girlSnap2, sharedWith = sharedWith2, kidLinks = kidLinks2, keep = keep2, card = card2, workView = workView2, aheadList = aheadList2, aheadHtml = aheadHtml2, dselHtml = dselHtml2, listView = listView2, weekBoard = weekBoard2, gradesHtml = gradesHtml2, colorRows = colorRows2, setKidColor = setKidColor2, famAll = famAll2, colReset = colReset2, focusHtml = focusHtml2, focusLi = focusLi2, setFocus = setFocus2, printDoc = printDoc2, head = head2, buildPrint = buildPrint2, reportHtml = reportHtml2, renderKid = renderKid2, termSel = termSel2, mealPing = mealPing2, mealsState = mealsState2, render = render2, histOn = histOn2, syncMeals = syncMeals2, fixHist = fixHist2, ensureWeek = ensureWeek2, replanFuture = replanFuture2, ensureYear = ensureYear2, go = go2, fromHash = fromHash2, fillSub = fillSub2, openTask = openTask2, doDrop = doDrop2, colAt = colAt2, endDrag = endDrag2, reportText = reportText2, copyReport = copyReport2, buildBackup = buildBackup2;
-  const K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
-  const GIRLS = ["afton", "chloe", "hazel"];
-  const COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#9a7f8a", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
-  const LIGHT = /* @__PURE__ */ new Set(["Art", "PE/Sports", "Life skills", "Chores", "Electives", "Reading"]);
-  const ALIAS = { "Teacher tasks": "Mom tasks", Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
-  const subj = (s) => ALIAS[s] || s;
-  const SUBJ = Object.keys(COL).filter((x) => x !== "Mom tasks");
-  const MOMCAT = ["Mom tasks", "Personal", "Appointments", "School prep", "Grading", "Printing", "Ordering", "Errands", "Business"];
-  const subSet = () => S.settings.subjects && S.settings.subjects.list || {};
-  const colOf = (n) => subSet()[n] && subSet()[n].color || COL[n];
-  const lum = (c) => {
+  var K = { afton: { n: "Afton", c: "var(--a)" }, chloe: { n: "Chloe", c: "var(--c)" }, hazel: { n: "Hazel", c: "var(--h)" }, mom: { n: "Mom", c: "var(--m)" } };
+  var GIRLS = ["afton", "chloe", "hazel"];
+  var COL = { "Bible": "#7a3f52", "Math": "#2f5f8f", "Language": "#b0532f", "History": "#7a4a2e", "Reading": "#c79a7a", "Science": "#5f7a3e", "Foreign language": "#3f87b5", "Art": "#d4a843", "Music": "#9a7f8a", "PE/Sports": "#d9893f", "Typing": "#4b5d7a", "Life skills": "#a9ad3b", "Electives": "#9aa9a3", "Chores": "#c2a86a", "Mom tasks": "#3b2a20" };
+  var LIGHT = /* @__PURE__ */ new Set(["Art", "PE/Sports", "Life skills", "Chores", "Electives", "Reading"]);
+  var ALIAS = { "Teacher tasks": "Mom tasks", Grammar: "Language", Writing: "Language", Spelling: "Language", Exercise: "PE/Sports" };
+  var subj = (s) => ALIAS[s] || s;
+  var SUBJ = Object.keys(COL).filter((x) => x !== "Mom tasks");
+  var MOMCAT = ["Mom tasks", "Personal", "Appointments", "School prep", "Grading", "Printing", "Ordering", "Errands", "Business"];
+  var subSet = () => S.settings.subjects && S.settings.subjects.list || {};
+  var colOf = (n) => subSet()[n] && subSet()[n].color || COL[n];
+  var lum = (c) => {
     const m = /^#?([0-9a-f]{6})$/i.exec(c || "");
     if (!m) return 0;
     const v = parseInt(m[1], 16);
     return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255;
   };
-  const SWATCH = [["Art, music and electives", "pinks", ["#fbe4ec", "#f7d3df", "#f3bfd1", "#f0afc4", "#ec9cb7", "#e88aa9", "#e0779b", "#d9668e", "#cd5582", "#c24a76", "#a83d65", "#8c3254"]], ["History", "beiges and browns", ["#f1e8d6", "#e5d7bb", "#ddccab", "#d6c29f", "#c9ad7e", "#bc9b6c", "#b08a5c", "#9e7a52", "#8c6b4e", "#765a42", "#5f4636", "#46342a"]], ["Language arts and reading", "oranges", ["#f7e0c8", "#f0d0b0", "#eabd8e", "#e6aa63", "#dd9a42", "#e08a46", "#d67a4a", "#c96a3c", "#b65e38", "#a9552f", "#8e4727"]], ["Math", "reds", ["#f2b8ad", "#e88f80", "#d9644f", "#d64a2a", "#c64b35", "#b33427", "#a52a2a", "#8f3a33", "#7a2a26", "#5e2522", "#451b19"]], ["Science", "greens", ["#d9dcae", "#c7c991", "#b5b57c", "#9e9e5c", "#8a8a3d", "#7a8a48", "#6e7e40", "#5f8a3a", "#4b7b2f", "#4a5a2e", "#3d4d26", "#2f3b1e"]], ["Typing and life skills", "blues", ["#d6e2ee", "#bccfe0", "#a8b0b4", "#8fa7bf", "#7f9fb4", "#6c8fb0", "#5c7b99", "#3f6fb0", "#2d82b5", "#637085", "#2a3f8f", "#23355c", "#333652", "#1c2742"]], ["Bible", "purples", ["#e6dcef", "#d3c3e3", "#bba3e0", "#a897b8", "#9c86c4", "#8e6aa8", "#94687f", "#8a6687", "#7b5ba8", "#8b3c86", "#7f4466", "#625e82", "#55509a", "#644a6c", "#4a3560"]], ["Chores and service", "yellows", ["#f8efc2", "#f2e3a3", "#ead88c", "#e6cf74", "#dcc26e", "#e9b93f", "#e6b34a", "#c8ad62", "#b9a24f", "#b89032"]], ["PE and sports", "green-blues", ["#d3e7e4", "#bcdcd8", "#a6cac6", "#8cbfb2", "#6fa9a2", "#4f8c8a", "#3a7a6a", "#336b6b", "#2e5f5a", "#234a46"]], ["Foreign language", "gray-greens", ["#cbd4c6", "#b9c4b3", "#a8b5a2", "#a9b553", "#8f9a88", "#7f8a76", "#6f7a68", "#646e66", "#4f574f"]], ["Mom tasks and breaks", "grays", ["#e6e6ea", "#d2d2d6", "#b8b8be", "#a0a0a8", "#8a8478", "#727279", "#52525a", "#4a1c1f", "#3a3a40"]], ["Any subject", "rust reds", ["#f0c9b6", "#e3a88c", "#d68a6c", "#c8724f", "#b8603e", "#a5483f", "#9b2f2f", "#8a3b22", "#78331e", "#622a19", "#4c2014"]], ["Any subject", "golds", ["#f6e7b8", "#efd894", "#e8c86f", "#dfb84f", "#d4a637", "#c6952b", "#b38424", "#9f741f", "#8a641b", "#735316"]], ["Any subject", "navies and slates", ["#c9d1de", "#a9b6c9", "#8a9bb3", "#6d809c", "#546886", "#3e5272", "#2e405f", "#22314d", "#1a253b"]], ["Any subject", "mauves and plums", ["#e9d3dc", "#d9b6c4", "#c799ad", "#b37d96", "#9d6480", "#864f6c", "#6f3e59", "#592f47"]]];
-  const FAM = { Art: 0, Music: 0, Electives: 0, History: 1, Language: 2, Reading: 2, Math: 3, Science: 4, Typing: 5, "Life skills": 5, Bible: 6, Chores: 7, "PE/Sports": 8, "Foreign language": 9, "Mom tasks": 10 };
-  const kidCol = (k) => ((S.settings.kidcolors || {}).map || {})[k] || {};
-  const sc = (s, k) => {
+  var SWATCH = [["Art, music and electives", "pinks", ["#fbe4ec", "#f7d3df", "#f3bfd1", "#f0afc4", "#ec9cb7", "#e88aa9", "#e0779b", "#d9668e", "#cd5582", "#c24a76", "#a83d65", "#8c3254"]], ["History", "beiges and browns", ["#f1e8d6", "#e5d7bb", "#ddccab", "#d6c29f", "#c9ad7e", "#bc9b6c", "#b08a5c", "#9e7a52", "#8c6b4e", "#765a42", "#5f4636", "#46342a"]], ["Language arts and reading", "oranges", ["#f7e0c8", "#f0d0b0", "#eabd8e", "#e6aa63", "#dd9a42", "#e08a46", "#d67a4a", "#c96a3c", "#b65e38", "#a9552f", "#8e4727"]], ["Math", "reds", ["#f2b8ad", "#e88f80", "#d9644f", "#d64a2a", "#c64b35", "#b33427", "#a52a2a", "#8f3a33", "#7a2a26", "#5e2522", "#451b19"]], ["Science", "greens", ["#d9dcae", "#c7c991", "#b5b57c", "#9e9e5c", "#8a8a3d", "#7a8a48", "#6e7e40", "#5f8a3a", "#4b7b2f", "#4a5a2e", "#3d4d26", "#2f3b1e"]], ["Typing and life skills", "blues", ["#d6e2ee", "#bccfe0", "#a8b0b4", "#8fa7bf", "#7f9fb4", "#6c8fb0", "#5c7b99", "#3f6fb0", "#2d82b5", "#637085", "#2a3f8f", "#23355c", "#333652", "#1c2742"]], ["Bible", "purples", ["#e6dcef", "#d3c3e3", "#bba3e0", "#a897b8", "#9c86c4", "#8e6aa8", "#94687f", "#8a6687", "#7b5ba8", "#8b3c86", "#7f4466", "#625e82", "#55509a", "#644a6c", "#4a3560"]], ["Chores and service", "yellows", ["#f8efc2", "#f2e3a3", "#ead88c", "#e6cf74", "#dcc26e", "#e9b93f", "#e6b34a", "#c8ad62", "#b9a24f", "#b89032"]], ["PE and sports", "green-blues", ["#d3e7e4", "#bcdcd8", "#a6cac6", "#8cbfb2", "#6fa9a2", "#4f8c8a", "#3a7a6a", "#336b6b", "#2e5f5a", "#234a46"]], ["Foreign language", "gray-greens", ["#cbd4c6", "#b9c4b3", "#a8b5a2", "#a9b553", "#8f9a88", "#7f8a76", "#6f7a68", "#646e66", "#4f574f"]], ["Mom tasks and breaks", "grays", ["#e6e6ea", "#d2d2d6", "#b8b8be", "#a0a0a8", "#8a8478", "#727279", "#52525a", "#4a1c1f", "#3a3a40"]], ["Any subject", "rust reds", ["#f0c9b6", "#e3a88c", "#d68a6c", "#c8724f", "#b8603e", "#a5483f", "#9b2f2f", "#8a3b22", "#78331e", "#622a19", "#4c2014"]], ["Any subject", "golds", ["#f6e7b8", "#efd894", "#e8c86f", "#dfb84f", "#d4a637", "#c6952b", "#b38424", "#9f741f", "#8a641b", "#735316"]], ["Any subject", "navies and slates", ["#c9d1de", "#a9b6c9", "#8a9bb3", "#6d809c", "#546886", "#3e5272", "#2e405f", "#22314d", "#1a253b"]], ["Any subject", "mauves and plums", ["#e9d3dc", "#d9b6c4", "#c799ad", "#b37d96", "#9d6480", "#864f6c", "#6f3e59", "#592f47"]]];
+  var FAM = { Art: 0, Music: 0, Electives: 0, History: 1, Language: 2, Reading: 2, Math: 3, Science: 4, Typing: 5, "Life skills": 5, Bible: 6, Chores: 7, "PE/Sports": 8, "Foreign language": 9, "Mom tasks": 10 };
+  var kidCol = (k) => ((S.settings.kidcolors || {}).map || {})[k] || {};
+  var sc = (s, k) => {
     const n = subj(s);
     return k && k !== "mom" && kidCol(k)[n] || colOf(n) || (k === "mom" ? colOf("Mom tasks") : "#8a8a94");
   };
-  const chip = (s, k) => {
+  var chip = (s, k) => {
     const n = subj(s);
     return '<span class="chip" style="background:'.concat(sc(n, k), ";color:").concat(lum(sc(n, k)) > 0.6 ? "#1a1712" : "#fff", '">').concat(h(n), "</span>");
   };
-  const Y = () => ({ label: "2026-27", start: "2026-08-03", end: "2027-05-14", s1end: "2026-12-31", ...typeof S !== "undefined" && S.settings && S.settings.year || {} });
-  const yrText = () => {
+  var Y = () => ({ label: "2026-27", start: "2026-08-03", end: "2027-05-14", s1end: "2026-12-31", ...typeof S !== "undefined" && S.settings && S.settings.year || {} });
+  var yrText = () => {
     const [a, b] = Y().label.split("-");
     return a + " to " + a.slice(0, 2) + b;
   };
-  const nextLabel = () => {
+  var nextLabel = () => {
     const a = +Y().label.slice(0, 4) + 1;
     return a + "-" + String(a + 1).slice(2);
   };
-  const addDays = (s0, n) => {
+  var addDays = (s0, n) => {
     const [y, m, d] = s0.split("-").map(Number);
     const t = new Date(y, m - 1, d);
     t.setDate(t.getDate() + n);
     return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
   };
-  const TERMS = () => {
+  var TERMS = () => {
     const y = Y(), e2 = addDays(y.end, 47);
     return { s1: [y.start, y.s1end, "Semester 1"], s2: [addDays(y.s1end, 1), e2, "Semester 2"], yr: [y.start, e2, "Full year"] };
   };
-  const S = { private: {}, days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
-  let db = null, mcp = null, loaded = false, pending = false;
-  let mcv = "week", mcd = null;
+  var S = { private: {}, days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
+  var db = null, mcp = null, loaded = false, pending = false;
+  var mcv = "week", mcd = null;
   var GQK = "all", GOPEN = /* @__PURE__ */ new Set(), CALC = { k: "afton", subject: "Math", ref: "", title: "", type: "", n: "", miss: "", miss2: "" };
   function ringSvg(p, k) {
     const C = 2 * Math.PI * 26, f = Math.max(0, Math.min(100, p)) / 100;
@@ -3064,82 +3064,82 @@ onAuthStateChanged(auth,async u=>{
       return false;
     }
   })();
-  let ofk = /* @__PURE__ */ new Set(), ofType = "sick", spk = "afton", spTest = null, shF = "all", qAns = {}, hwk = "afton", HW = null, retNote = {}, PG = { k: "afton", subject: "Math", title: "", type: "Daily work", date: "", key: "", files: [], keys: [], busy: false, err: "", res: null, ref: null, focus: true }, cyEdit = null, cyDel = null, nyOpen = false, wv = "week", wl = "cal", wf = "all", wshow = false, wd = null, wm = null, md = null, cpk = "afton", rpk = "afton", planSec = "week", psk = "afton", momSec = "today", gk = "afton", view = "mom", kidSec = "week", week = null, term = "s1", edit = null, gradeFrom = null;
-  const $ = (s) => document.querySelector(s);
-  const h = (v) => String(v != null ? v : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const pad = (n) => String(n).padStart(2, "0");
-  const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-  const pd = (s) => {
+  var ofk = /* @__PURE__ */ new Set(), ofType = "sick", spk = "afton", spTest = null, shF = "all", qAns = {}, hwk = "afton", HW = null, retNote = {}, PG = { k: "afton", subject: "Math", title: "", type: "Daily work", date: "", key: "", files: [], keys: [], busy: false, err: "", res: null, ref: null, focus: true }, cyEdit = null, cyDel = null, nyOpen = false, wv = "week", wl = "cal", wf = "all", wshow = false, wd = null, wm = null, md = null, cpk = "afton", rpk = "afton", planSec = "week", psk = "afton", momSec = "today", gk = "afton", view = "mom", kidSec = "week", week = null, term = "s1", edit = null, gradeFrom = null;
+  var $ = (s) => document.querySelector(s);
+  var h = (v) => String(v != null ? v : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var pad = (n) => String(n).padStart(2, "0");
+  var ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  var pd = (s) => {
     const [y, m, d] = s.split("-").map(Number);
     return new Date(y, m - 1, d);
   };
-  const today = () => ymd(/* @__PURE__ */ new Date());
-  const addD = (s, n) => {
+  var today = () => ymd(/* @__PURE__ */ new Date());
+  var addD = (s, n) => {
     const d = pd(s);
     d.setDate(d.getDate() + n);
     return ymd(d);
   };
-  const monday = (s) => {
+  var monday = (s) => {
     const d = pd(s);
     d.setDate(d.getDate() - (d.getDay() + 6) % 7);
     return ymd(d);
   };
-  const fmt = (s, o = { weekday: "short", month: "short", day: "numeric" }) => pd(s).toLocaleDateString(void 0, o);
-  const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-  const letter = (p) => p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "F";
-  const safeUrl = (u) => /^https:\/\//i.test(u || "") ? u : "";
+  var fmt = (s, o = { weekday: "short", month: "short", day: "numeric" }) => pd(s).toLocaleDateString(void 0, o);
+  var uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+  var letter = (p) => p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "F";
+  var safeUrl = (u) => /^https:\/\//i.test(u || "") ? u : "";
   week = monday(today());
   if (pd(today()).getDay() === 6 || pd(today()).getDay() === 0) week = addD(week, 7);
-  let QUIET = false;
-  let q = Promise.resolve();
-  const tasks = (k, d) => {
+  var QUIET = false;
+  var q = Promise.resolve();
+  var tasks = (k, d) => {
     var _a;
     return ((_a = S.days[k + "_" + d]) == null ? void 0 : _a.tasks) || [];
   };
-  const evs = () => Object.entries(S.events).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.date < b.date ? -1 : 1);
-  const DAYTYPES = [["", "Not logged"], ["school", "School day"], ["light", "Light day"], ["trip", "Learning trip"], ["sick", "Sick"], ["off", "Day off"]];
-  const COUNTS = { school: 1, light: 1, trip: 1 };
-  const att = (k) => S.attendance[k] || {};
-  const GTYPES = ["Daily work", "Quiz", "Test", "Midterm", "Final exam"];
-  const GW = { "Daily work": 15, Quiz: 20, Test: 35, Midterm: 15, "Final exam": 15 };
-  const UNGRADED = /* @__PURE__ */ new Set(["Bible"]);
-  const GSUBJ = () => SUBJ.filter((x) => !UNGRADED.has(x));
-  const WTS = (s) => {
+  var evs = () => Object.entries(S.events).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.date < b.date ? -1 : 1);
+  var DAYTYPES = [["", "Not logged"], ["school", "School day"], ["light", "Light day"], ["trip", "Learning trip"], ["sick", "Sick"], ["off", "Day off"]];
+  var COUNTS = { school: 1, light: 1, trip: 1 };
+  var att = (k) => S.attendance[k] || {};
+  var GTYPES = ["Daily work", "Quiz", "Test", "Midterm", "Final exam"];
+  var GW = { "Daily work": 15, Quiz: 20, Test: 35, Midterm: 15, "Final exam": 15 };
+  var UNGRADED = /* @__PURE__ */ new Set(["Bible"]);
+  var GSUBJ = () => SUBJ.filter((x) => !UNGRADED.has(x));
+  var WTS = (s) => {
     const W = S.settings.weights || {};
     return { ...GW, ...W.default || {}, ...(W.bySubject || {})[subj(s)] || {} };
   };
-  const gtype = (t, title) => {
+  var gtype = (t, title) => {
     const ti = String(title || "");
     if (t === "Midterm" || t === "Final exam") return t;
     if ((t === "Test" || t === "Exam") && /\bmid-?term\b/i.test(ti)) return "Midterm";
     if ((t === "Test" || t === "Exam") && /\bfinal\b/i.test(ti) && !/review|practice/i.test(ti)) return "Final exam";
     return GTYPES.includes(t) ? t : t === "Exam" ? "Final exam" : "Daily work";
   };
-  const courses = (k) => Object.entries(S.courses).map(([id, v]) => ({ id, ...v })).filter((c) => c.kid === k).sort((a, b) => (a.order || 0) - (b.order || 0));
-  const fmtTime = (t) => {
+  var courses = (k) => Object.entries(S.courses).map(([id, v]) => ({ id, ...v })).filter((c) => c.kid === k).sort((a, b) => (a.order || 0) - (b.order || 0));
+  var fmtTime = (t) => {
     const [H, M] = String(t).split(":").map(Number);
     if (isNaN(H)) return t;
     return (H % 12 || 12) + ":" + String(M || 0).padStart(2, "0") + (H < 12 ? " am" : " pm");
   };
-  const FIXED = /* @__PURE__ */ new Set(["Bible", "History", "Typing", "Music", "PE/Sports"]);
-  const TOGETHER = /* @__PURE__ */ new Set(["Bible", "History"]);
-  const isTogether = (t) => TOGETHER.has(subj(t.subject)) || /^Writing class|^WORLD Watch/i.test(t.title || "");
-  const isFixed = (t) => !!t.fixed || FIXED.has(subj(t.subject)) || ["Chores", "Life skills"].includes(subj(t.subject)) || /^Spelling|^WORLD Watch/i.test(t.title || "");
-  const fixedPlan = (x) => FIXED.has(subj(x.subject)) || /^WORLD Watch/i.test(x.title || "") || ["Chores", "Life skills"].includes(x.subject) || /^Spelling|^Writing class/.test(x.title);
-  const trayOf = (m) => "tray-" + m;
-  const isTray = (d) => String(d).startsWith("tray-");
-  const qs = (k) => S.queues[k] || {};
-  const QC = {};
-  const Qs = (k) => QC[k] || (QC[k] = window.PLAN ? PLAN.queues(k) : {});
-  const toTask = (x) => ({ id: uid(), title: x.title, subject: x.subject, steps: x.steps || [], gradable: !!x.graded, qid: x.id || null, done: false, notes: "", planned: true, ...x.time ? { time: x.time } : {}, ...fixedPlan(x) ? { fixed: true } : {} });
-  const topRank = (t) => {
+  var FIXED = /* @__PURE__ */ new Set(["Bible", "History", "Typing", "Music", "PE/Sports"]);
+  var TOGETHER = /* @__PURE__ */ new Set(["Bible", "History"]);
+  var isTogether = (t) => TOGETHER.has(subj(t.subject)) || /^Writing class|^WORLD Watch/i.test(t.title || "");
+  var isFixed = (t) => !!t.fixed || FIXED.has(subj(t.subject)) || ["Chores", "Life skills"].includes(subj(t.subject)) || /^Spelling|^WORLD Watch/i.test(t.title || "");
+  var fixedPlan = (x) => FIXED.has(subj(x.subject)) || /^WORLD Watch/i.test(x.title || "") || ["Chores", "Life skills"].includes(x.subject) || /^Spelling|^Writing class/.test(x.title);
+  var trayOf = (m) => "tray-" + m;
+  var isTray = (d) => String(d).startsWith("tray-");
+  var qs = (k) => S.queues[k] || {};
+  var QC = {};
+  var Qs = (k) => QC[k] || (QC[k] = window.PLAN ? PLAN.queues(k) : {});
+  var toTask = (x) => ({ id: uid(), title: x.title, subject: x.subject, steps: x.steps || [], gradable: !!x.graded, qid: x.id || null, done: false, notes: "", planned: true, ...x.time ? { time: x.time } : {}, ...fixedPlan(x) ? { fixed: true } : {} });
+  var topRank = (t) => {
     const n = subj(t.subject), ti = t.title || "";
     return n === "Bible" ? 0 : /^WORLD Watch/.test(ti) ? 1 : n === "History" ? 2 : n === "Science" ? 3 : 9;
   };
-  const planId = (k, m) => k + "_" + m;
-  const planOf = (k, m) => S.plans[planId(k, m)] || { status: "draft" };
-  const TEACH = /* @__PURE__ */ new Set(["Bible", "Math", "Language", "History", "Science", "Foreign language", "Art", "Electives"]);
-  const subjBtns = (k, mode, L) => {
+  var planId = (k, m) => k + "_" + m;
+  var planOf = (k, m) => S.plans[planId(k, m)] || { status: "draft" };
+  var TEACH = /* @__PURE__ */ new Set(["Bible", "Math", "Language", "History", "Science", "Foreign language", "Art", "Electives"]);
+  var subjBtns = (k, mode, L) => {
     const c = {};
     L.forEach((t) => {
       const n = subj(t.subject);
@@ -3148,24 +3148,24 @@ onAuthStateChanged(auth,async u=>{
     const ks = Object.keys(c).sort();
     return ks.length > 1 ? '<div class="row" style="gap:6px;margin:6px 0"><span class="mut" style="font-size:13px">Mark done by subject:</span>'.concat(ks.map((n) => '<button class="sm" style="min-height:32px;border-left:4px solid '.concat(sc(n, k), '" data-alldone="').concat(k, "|").concat(mode, "|").concat(h(n), '">').concat(h(n), " (").concat(c[n], ")</button>")).join(""), "</div>") : "";
   };
-  const pill = (k, on, attr) => "<".concat(attr ? "button" : "span", ' class="pill').concat(on ? " on" : "", '" style="--kc:').concat(K[k].c, '" ').concat(attr || "", ">").concat(K[k].n, "</").concat(attr ? "button" : "span", ">");
-  const sq = (s, k) => '<i class="sq" style="background:'.concat(sc(s, k), '"></i>');
-  const taughtMap = () => (S.settings.taught || {}).map || {};
-  const FLOWS = [["", "Not noted"], ["light", "Light"], ["medium", "Medium"], ["heavy", "Heavy"], ["vheavy", "Very heavy (soaking a pad in 1 to 2 hours)"]];
-  const SYMS = ["Cramps", "Headache", "Tired", "Moody", "Bloating", "Acne", "Back pain", "Breast tenderness", "Nausea"];
-  const cyc = (k) => Object.values(S.cycles).filter((c) => c.kid === k).sort((a, b) => a.start < b.start ? -1 : 1);
-  const dBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
-  const sfmt = (d) => fmt(d, { weekday: "short", month: "short", day: "numeric" });
-  const CYCLE_GIRLS = ["afton"];
-  const mct = (x) => {
+  var pill = (k, on, attr) => "<".concat(attr ? "button" : "span", ' class="pill').concat(on ? " on" : "", '" style="--kc:').concat(K[k].c, '" ').concat(attr || "", ">").concat(K[k].n, "</").concat(attr ? "button" : "span", ">");
+  var sq = (s, k) => '<i class="sq" style="background:'.concat(sc(s, k), '"></i>');
+  var taughtMap = () => (S.settings.taught || {}).map || {};
+  var FLOWS = [["", "Not noted"], ["light", "Light"], ["medium", "Medium"], ["heavy", "Heavy"], ["vheavy", "Very heavy (soaking a pad in 1 to 2 hours)"]];
+  var SYMS = ["Cramps", "Headache", "Tired", "Moody", "Bloating", "Acne", "Back pain", "Breast tenderness", "Nausea"];
+  var cyc = (k) => Object.values(S.cycles).filter((c) => c.kid === k).sort((a, b) => a.start < b.start ? -1 : 1);
+  var dBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+  var sfmt = (d) => fmt(d, { weekday: "short", month: "short", day: "numeric" });
+  var CYCLE_GIRLS = ["afton"];
+  var mct = (x) => {
     const m = /^(\d{1,2}):(\d{2})$/.exec(x || "");
     if (!m) return x;
     const H = +m[1];
     return (H % 12 || 12) + ":" + m[2] + (H < 12 ? " am" : " pm");
   };
-  let GCAL = { ev: null, busy: false, err: "", wk: null };
-  const GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&c.getName()!=='Adams School'&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k]){seen[k].dup=true;return}\n    const it={mine:c.getId()===mine,org:(ev.getCreators()[0]||'').toLowerCase(),title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()};seen[k]=it;list.push(it);\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction doPost(e){\n  let b;try{b=JSON.parse(e.postData.contents)}catch(err){return out({error:'Bad request'})}\n  if(b.key!==KEY)return out({error:'Wrong key'});\n  let cal=CalendarApp.getCalendarsByName('Adams School')[0];if(!cal){cal=CalendarApp.createCalendar('Adams School');cal.setColor('#3b6fb6')}\n  const tz=Session.getScriptTimeZone(),from=new Date(b.from+'T00:00:00'),to=new Date(b.to+'T23:59:59');\n  cal.getEvents(from,to).forEach(ev=>ev.deleteEvent());\n  const C={afton:CalendarApp.EventColor.BLUE,chloe:CalendarApp.EventColor.GREEN,hazel:CalendarApp.EventColor.MAUVE};\n  (b.items||[]).forEach(x=>{const d=new Date(x.date+'T00:00:00');const ev=cal.createAllDayEvent(x.title,d,{description:x.desc||''});if(C[x.kid])ev.setColor(C[x.kid])});\n  return out({ok:true,count:(b.items||[]).length});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
-  const GCATS = () => [
+  var GCAL = { ev: null, busy: false, err: "", wk: null };
+  var GSCRIPT = (key) => "const KEY='".concat(key, "';\nfunction doGet(e){\n  if(!e||!e.parameter||e.parameter.key!==KEY)return out({error:'Wrong key'});\n  const from=new Date(e.parameter.from+'T00:00:00'),to=new Date(e.parameter.to+'T23:59:59');\n  const mine=CalendarApp.getDefaultCalendar().getId(),list=[],seen={};\n  const cals=CalendarApp.getAllCalendars().filter(c=>!c.isHidden()&&c.isSelected()&&c.getName()!=='Adams School'&&!/holiday|#contacts|#weather/i.test(c.getId()));\n  cals.sort((a,b)=>(b.getId()===mine)-(a.getId()===mine));\n  cals.forEach(c=>c.getEvents(from,to).forEach(ev=>{\n    const allDay=ev.isAllDayEvent(),st=allDay?Utilities.formatDate(ev.getAllDayStartDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getStartTime().toISOString();\n    const en=allDay?Utilities.formatDate(ev.getAllDayEndDate(),Session.getScriptTimeZone(),'yyyy-MM-dd'):ev.getEndTime().toISOString();\n    const k=ev.getTitle().trim().toLowerCase()+'|'+st;if(seen[k]){seen[k].dup=true;return}\n    const it={mine:c.getId()===mine,org:(ev.getCreators()[0]||'').toLowerCase(),title:ev.getTitle()||'(no title)',allDay,start:st,end:en,where:ev.getLocation()||'',color:c.getColor()||'',cal:c.getName()};seen[k]=it;list.push(it);\n  }));\n  list.sort((a,b)=>a.start<b.start?-1:1);\n  return out({events:list});\n}\nfunction doPost(e){\n  let b;try{b=JSON.parse(e.postData.contents)}catch(err){return out({error:'Bad request'})}\n  if(b.key!==KEY)return out({error:'Wrong key'});\n  let cal=CalendarApp.getCalendarsByName('Adams School')[0];if(!cal){cal=CalendarApp.createCalendar('Adams School');cal.setColor('#3b6fb6')}\n  const tz=Session.getScriptTimeZone(),from=new Date(b.from+'T00:00:00'),to=new Date(b.to+'T23:59:59');\n  cal.getEvents(from,to).forEach(ev=>ev.deleteEvent());\n  const C={afton:CalendarApp.EventColor.BLUE,chloe:CalendarApp.EventColor.GREEN,hazel:CalendarApp.EventColor.MAUVE};\n  (b.items||[]).forEach(x=>{const d=new Date(x.date+'T00:00:00');const ev=cal.createAllDayEvent(x.title,d,{description:x.desc||''});if(C[x.kid])ev.setColor(C[x.kid])});\n  return out({ok:true,count:(b.items||[]).length});\n}\nfunction out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}");
+  var GCATS = () => [
     { n: "Afton", c: K.afton.c, t: /\bafton\b/i },
     { n: "Chloe", c: K.chloe.c, t: /\bchloe\b/i },
     { n: "Hazel", c: K.hazel.c, t: /\bhazel\b/i },
@@ -3175,10 +3175,10 @@ onAuthStateChanged(auth,async u=>{
     { n: "Birth work", c: "#c2477a", t: /client|prenatal|postpartum|birth|doula|\bmbs\b|consult|labor|\bdue\b/i },
     { n: "School", c: "#5b7fa6", t: /school|class|co-?op|lesson|recital|performance|skate|drum|bass|practice|concert/i }
   ];
-  const famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
-  const gAuto = () => S.private && S.private.gcal || null;
-  let gv = "week", ga = null;
-  const GEXP = /* @__PURE__ */ new Set();
+  var famEmails = () => new Set([String(window.MOMEMAIL || "").toLowerCase(), ...Object.keys(S.roles || {}).filter((k) => (S.roles[k] || {}).role === "dad")].filter(Boolean));
+  var gAuto = () => S.private && S.private.gcal || null;
+  var gv = "week", ga = null;
+  var GEXP = /* @__PURE__ */ new Set();
   async function syncSchool(force) {
     const A = gAuto();
     if (!A || !A.url) return;
@@ -3229,7 +3229,7 @@ onAuthStateChanged(auth,async u=>{
     }
     render2(true);
   }
-  let TF = "all", TDONE = false;
+  var TF = "all", TDONE = false;
   async function printDay(k, d) {
     const L = tasks(k, d);
     if (!L.length) {
@@ -3315,8 +3315,8 @@ onAuthStateChanged(auth,async u=>{
     const c = $("#pgCard");
     if (c && P.res) c.scrollIntoView({ block: "start" });
   }
-  let CHG = null;
-  const dayArg = (v, k) => {
+  var CHG = null;
+  var dayArg = (v, k) => {
     if (!v || v === "menu") return trayOf(curWeek());
     if (v === "next menu") return trayOf(addD(curWeek(), 7));
     if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
@@ -3343,13 +3343,13 @@ onAuthStateChanged(auth,async u=>{
       toast2(e && e.code === "declined" ? "Download cancelled." : "Could not download.");
     }
   }
-  const RULES = () => ({ low: true, lowCut: 70, mastery: true, masteryCut: 90, spell: true, ...S.settings.rules || {} });
-  const baseTitle = (t) => String(t || "").replace(/^corrections?:\s*/i, "").trim().toLowerCase();
-  const curWeek = () => {
+  var RULES = () => ({ low: true, lowCut: 70, mastery: true, masteryCut: 90, spell: true, ...S.settings.rules || {} });
+  var baseTitle = (t) => String(t || "").replace(/^corrections?:\s*/i, "").trim().toLowerCase();
+  var curWeek = () => {
     const t = today(), w = pd(t).getDay();
     return w === 0 || w === 6 ? addD(monday(t), 7) : monday(t);
   };
-  const spellOf = (k) => S.spell[k] || { kid: k, lists: [] };
+  var spellOf = (k) => S.spell[k] || { kid: k, lists: [] };
   async function spellAI() {
     const k = spk;
     let sm = null;
@@ -3375,8 +3375,8 @@ onAuthStateChanged(auth,async u=>{
       toast2(e && e.code === "not_granted" ? "Allow Claude to help, then try again." : "Could not draft a list. Try again.");
     }
   }
-  const supOf = (m) => S.supplies[m] || { week: m, items: [] };
-  const SGROUPS = ["Print", "Gather", "Buy", "Borrow or library"];
+  var supOf = (m) => S.supplies[m] || { week: m, items: [] };
+  var SGROUPS = ["Print", "Gather", "Buy", "Borrow or library"];
   async function supAI() {
     const m = week;
     let sm = null;
@@ -3403,10 +3403,10 @@ onAuthStateChanged(auth,async u=>{
       toast2(e && e.code === "not_granted" ? "Allow Claude to help, then try again." : "Could not build the list. Try again.");
     }
   }
-  const SHST = [["using", "Using now"], ["next", "Next up"], ["own", "On the shelf"], ["buy", "Need to buy"], ["done", "Finished or pass down"]];
-  const VERSES = [["Colossians 3:23", "Whatever you do, work heartily, as for the Lord and not for men."], ["Proverbs 16:3", "Commit your work to the LORD, and your plans will be established."], ["Galatians 6:9", "And let us not grow weary of doing good, for in due season we will reap, if we do not give up."], ["Philippians 4:13", "I can do all things through him who strengthens me."], ["Proverbs 3:5", "Trust in the LORD with all your heart, and do not lean on your own understanding."], ["Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom."], ["1 Corinthians 10:31", "So, whether you eat or drink, or whatever you do, do all to the glory of God."]];
-  let dadSec = "snap";
-  const DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var SHST = [["using", "Using now"], ["next", "Next up"], ["own", "On the shelf"], ["buy", "Need to buy"], ["done", "Finished or pass down"]];
+  var VERSES = [["Colossians 3:23", "Whatever you do, work heartily, as for the Lord and not for men."], ["Proverbs 16:3", "Commit your work to the LORD, and your plans will be established."], ["Galatians 6:9", "And let us not grow weary of doing good, for in due season we will reap, if we do not give up."], ["Philippians 4:13", "I can do all things through him who strengthens me."], ["Proverbs 3:5", "Trust in the LORD with all your heart, and do not lean on your own understanding."], ["Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom."], ["1 Corinthians 10:31", "So, whether you eat or drink, or whatever you do, do all to the glory of God."]];
+  var dadSec = "snap";
+  var DOWN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   document.addEventListener("click", (e) => {
     const el = e.target.closest && e.target.closest("[data-photo]");
     if (!el) return;
@@ -3438,17 +3438,17 @@ onAuthStateChanged(auth,async u=>{
     }
     if (t && t.isConnected && t.dataset && t.dataset.gsub) t.open ? GOPEN.add(t.dataset.gsub) : GOPEN.delete(t.dataset.gsub);
   }, true);
-  const KD = (x) => /^Cook/.test(x) ? "c" : /^Freezer/.test(x) ? "t" : "n";
-  const tkey = (t) => subj(t.subject) + "|" + String(t.title).trim().toLowerCase();
-  const isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
-  let wsub = "";
-  const MATHLINK = { chloe: /my ?math ?assistant|saxon/i, afton: /math-?u-?see|demme/i, hazel: /math-?u-?see|demme/i };
-  const exInfo = (t) => /^Exercise/.test(t.title || "") && (t.steps || []).length ? '<ul class="cst" style="font-size:13px;margin:2px 0 0;padding-left:18px">'.concat(t.steps.filter((x) => !/^Do this before math/.test(x)).map((x) => "<li>".concat(h(String(x).replace(/\s*Do this before math\.$/, "")), "</li>")).join(""), "</ul>") : "";
-  let AHEAD = null;
-  const colorsHtml = (k) => colorRows2(k);
-  const FOCUS_ORDER = ["Language", "Math", "Science", "History", "Bible", "Reading", "Foreign language", "Electives", "Other"];
-  const focusDocs = (k) => Object.entries(S.focus).map(([id, v]) => ({ id, ...v })).filter((d) => d.kid === k).sort((a, b) => FOCUS_ORDER.indexOf(subj(a.subject)) - FOCUS_ORDER.indexOf(subj(b.subject)) || (a.kind === "spelling" ? -1 : b.kind === "spelling" ? 1 : 0) || String(a.title).localeCompare(b.title));
-  const KINDS = { term: "Terms", mistake: "Mistakes", fact: "Facts", skill: "Skills", spelling: "Spelling words" };
+  var KD = (x) => /^Cook/.test(x) ? "c" : /^Freezer/.test(x) ? "t" : "n";
+  var tkey = (t) => subj(t.subject) + "|" + String(t.title).trim().toLowerCase();
+  var isVid = (t) => /lecture|DVD|video/i.test(t.title + " " + (t.steps || []).join(" "));
+  var wsub = "";
+  var MATHLINK = { chloe: /my ?math ?assistant|saxon/i, afton: /math-?u-?see|demme/i, hazel: /math-?u-?see|demme/i };
+  var exInfo = (t) => /^Exercise/.test(t.title || "") && (t.steps || []).length ? '<ul class="cst" style="font-size:13px;margin:2px 0 0;padding-left:18px">'.concat(t.steps.filter((x) => !/^Do this before math/.test(x)).map((x) => "<li>".concat(h(String(x).replace(/\s*Do this before math\.$/, "")), "</li>")).join(""), "</ul>") : "";
+  var AHEAD = null;
+  var colorsHtml = (k) => colorRows2(k);
+  var FOCUS_ORDER = ["Language", "Math", "Science", "History", "Bible", "Reading", "Foreign language", "Electives", "Other"];
+  var focusDocs = (k) => Object.entries(S.focus).map(([id, v]) => ({ id, ...v })).filter((d) => d.kid === k).sort((a, b) => FOCUS_ORDER.indexOf(subj(a.subject)) - FOCUS_ORDER.indexOf(subj(b.subject)) || (a.kind === "spelling" ? -1 : b.kind === "spelling" ? 1 : 0) || String(a.title).localeCompare(b.title));
+  var KINDS = { term: "Terms", mistake: "Mistakes", fact: "Facts", skill: "Skills", spelling: "Spelling words" };
   async function doPrint(k, id, mode) {
     const docs = id === "all" ? focusDocs(k).filter((d) => mode !== "cards" || d.kind !== "spelling") : [{ id, ...S.focus[id] }];
     if (!docs.length) {
@@ -3475,8 +3475,8 @@ onAuthStateChanged(auth,async u=>{
       toast2(e && e.code === "declined" ? "Download cancelled." : "Could not download (" + (e && e.code || "error") + ").");
     }
   }
-  let HOLD = false;
-  let MEAL_CBS = [], MEAL_LAST = "";
+  var HOLD = false;
+  var MEAL_CBS = [], MEAL_LAST = "";
   window.mealDb = { doc() {
     return {
       set: async (v) => {
@@ -3509,15 +3509,15 @@ onAuthStateChanged(auth,async u=>{
   document.addEventListener("focusout", () => setTimeout(() => {
     if (pending) render2();
   }, 50));
-  const DAD = () => !!(window.ROLE && window.ROLE.role === "dad");
-  const KIDROLE = () => window.ROLE && window.ROLE.role === "kid" ? window.ROLE.kid : null;
-  const AUTOPLANNED = /* @__PURE__ */ new Set();
-  const HIST_ANCHOR = { date: "2026-12-14", id: "ng-129" };
-  const HIST_PAUSE = { from: "2026-12-17", to: "2027-01-03" };
+  var DAD = () => !!(window.ROLE && window.ROLE.role === "dad");
+  var KIDROLE = () => window.ROLE && window.ROLE.role === "kid" ? window.ROLE.kid : null;
+  var AUTOPLANNED = /* @__PURE__ */ new Set();
+  var HIST_ANCHOR = { date: "2026-12-14", id: "ng-129" };
+  var HIST_PAUSE = { from: "2026-12-17", to: "2027-01-03" };
   function histPaused(d) {
     return d >= HIST_PAUSE.from && d <= HIST_PAUSE.to;
   }
-  let SH_RESYNCED = false;
+  var SH_RESYNCED = false;
   function shResync() {
     if (SH_RESYNCED || !window.PLAN || today() > "2027-01-31") return;
     SH_RESYNCED = true;
@@ -3570,14 +3570,14 @@ onAuthStateChanged(auth,async u=>{
     });
   }
   /* ---------- Math-U-See page picker (Afton, Hazel) ---------- */
-  const MUS_LEVEL = { afton: "Epsilon", hazel: "Delta" };
+  var MUS_LEVEL = { afton: "Epsilon", hazel: "Delta" };
   function musTask(k, t) {
     return !!t && !!MUS_LEVEL[k] && subj(t.subject) === "Math" && (!!t.page || /^Math-U-See/.test(t.title || ""));
   }
   function needsPage(k, t) {
     return musTask(k, t) && !t.page;
   }
-  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
+  var ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
   function pageLabel(p) {
     if (!p) return "";
     const at = +p.att > 1 ? ", attempt " + p.att : "";
@@ -3595,7 +3595,7 @@ onAuthStateChanged(auth,async u=>{
     if (p.kind === "lesson") return (p.letters || []).length > 0;
     return true;
   }
-  let MPP = null;
+  var MPP = null;
   function lastPage(k) {
     let best = null;
     Object.values(S.days).forEach((x) => {
@@ -3662,11 +3662,11 @@ onAuthStateChanged(auth,async u=>{
     return '<div class="card" style="margin-bottom:12px;border-left:6px solid #9b2f2f"><h3 style="margin:0 0 4px">Label your math pages</h3><p class="mut" style="margin:0 0 8px">' + (KIDROLE() ? "These math days are checked off, but Mom can't tell which page you did. Tap each one and pick the page or test." : K[k].n + " checked these off without picking a page.") + "</p>" + L.map(({ d, t }) => '<div class="trow"><div class="tb"><b>' + fmt(d, { weekday: "short", month: "short", day: "numeric" }) + '</b></div><button class="sm pri" data-pgpick="' + h(k) + "|" + h(d) + "|" + h(t.id) + '">Pick the page</button></div>').join("") + "</div>";
   }
   addEventListener("hashchange", fromHash2);
-  const dlg = $("#dlg");
+  var dlg = $("#dlg");
   $("#fKid").addEventListener("change", (e) => fillSub2(e.target.value === "all" ? "afton" : e.target.value));
   $("#fCancel").onclick = () => dlg.close();
-  let ASK = null;
-  const qdlg = $("#qdlg");
+  var ASK = null;
+  var qdlg = $("#qdlg");
   $("#qCancel").onclick = () => qdlg.close();
   $("#pgCancel").onclick = () => {
     $("#pgdlg").close();
@@ -3945,7 +3945,7 @@ onAuthStateChanged(auth,async u=>{
     }, { passive: false });
     document.addEventListener("touchcancel", end);
   })();
-  let PD = null, justDragged = 0;
+  var PD = null, justDragged = 0;
   document.addEventListener("pointerdown", (e) => {
     const el = e.target.closest && e.target.closest("[data-drag]");
     if (!el || e.button > 0) return;
@@ -5287,8 +5287,8 @@ onAuthStateChanged(auth,async u=>{
       return;
     }
   });
-  const ALLC = ["days", "grades", "courses", "events", "links", "comments", "attendance", "queues", "settings", "focus", "cycles", "plans", "spell", "supplies", "templates", "shelf", "digests", "meta", "roles"];
-  const allData = () => {
+  var ALLC = ["days", "grades", "courses", "events", "links", "comments", "attendance", "queues", "settings", "focus", "cycles", "plans", "spell", "supplies", "templates", "shelf", "digests", "meta", "roles"];
+  var allData = () => {
     const o = { exported: (/* @__PURE__ */ new Date()).toISOString() };
     ALLC.forEach((c) => o[c] = S[c] || {});
     return o;
@@ -5399,7 +5399,7 @@ onAuthStateChanged(auth,async u=>{
   }
   fromHash2();
   status2("Connecting to your saved data...");
-  const timer = setTimeout(() => status2("Your saved data can't be reached yet. Changes may not save."), 1e4);
+  var timer = setTimeout(() => status2("Your saved data can't be reached yet. Changes may not save."), 1e4);
   (async () => {
     try {
       db = await claude.use("db");
