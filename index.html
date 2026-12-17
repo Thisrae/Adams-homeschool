@@ -1024,9 +1024,14 @@ onAuthStateChanged(auth,async u=>{
   }, gradeQueue2 = function() {
     const lo = addD(today(), -45), out = [];
     Object.values(S.days).forEach((x) => {
-      if (!GIRLS.includes(x.kid) || isTray(x.date) || x.date < lo || x.date > (md || today())) return;
+      if (!GIRLS.includes(x.kid)) return;
+      const dd = isTray(x.date) ? x.date.slice(5) : x.date;
+      if (dd < lo) return;
+      const fut = dd > (md || today());
       (x.tasks || []).forEach((t) => {
-        if (t.gradable && !t.graded && !UNGRADED.has(subj(t.subject))) out.push({ ...t, kid: x.kid, date: x.date });
+        if (fut && !t.done) return;
+        const pg = t.page && t.page.kind && t.page.kind !== "dvd";
+        if ((t.gradable || pg) && !t.graded && (pg || !UNGRADED.has(subj(t.subject)))) out.push({ ...t, kid: x.kid, date: x.date });
       });
     });
     return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : GIRLS.indexOf(a.kid) - GIRLS.indexOf(b.kid));
@@ -1268,7 +1273,7 @@ onAuthStateChanged(auth,async u=>{
     GIRLS.forEach((k) => tasks(k, d).forEach((x) => {
       if (x.gradable) todayL.push({ ...x, kid: k, date: d });
     }));
-    const earlier = gradeQueue2().filter((x) => x.date < d);
+    const earlier = gradeQueue2().filter((x) => x.date !== d);
     html += toGradeHtml(todayL, earlier, d) + calcHtml();
     const sub = {};
     GIRLS.forEach((k) => Object.values(S.days).forEach((x) => {
