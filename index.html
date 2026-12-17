@@ -2574,7 +2574,7 @@ onAuthStateChanged(auth,async u=>{
     if (AUTOPLANNED.has(key)) return;
     AUTOPLANNED.add(key);
     shResync();
-    try { qResync(); } catch (e) {}
+    try { qResync(); } catch (e) { console.error(e); toast2("Lesson update failed: " + (e && e.message)); }
     const GEN = /^(Bible study|Math-U-See \w+ lesson|Math facts practice|Shurley English \d+ lesson|Writing assignment \(Grandma's class\)|Notgrass history lesson and review|Marine biology: (watch the lecture|notes review and flashcards|exploration activity|terms and re-teach|quiz and term review)|Typing, 15 minutes|Drums, 20 minutes|Exercise|Chore zone|Saxon [\d\/]+ lesson|Math lesson)$/;
     for (let i = 0; i < 5; i++) {
       const d = addD(m, i);
@@ -3527,17 +3527,18 @@ onAuthStateChanged(auth,async u=>{
   var QRESYNCED = false;
   var QRESYNC = [{ k: "chloe", q: "math", from: "sax-l31", on: "2026-12-17", re: /^sax-/ }, { k: "hazel", q: "sh", from: "sh6-13.4", on: "2026-12-17", re: /^sh6-/ }];
   function qResync() {
-    if (QRESYNCED || !window.PLAN || today() > "2027-01-31") return;
+    if (QRESYNCED || !window.PLAN || today() > "2027-01-31" || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
     QRESYNCED = true;
+    const doneIds = ((S.settings.resync || {}).ids || []).slice();
+    const msgs = [];
     QRESYNC.forEach((R) => {
-      const k = R.k;
-      if (KIDROLE() && KIDROLE() !== k) return;
+      const k = R.k, flag = k + ":" + R.from + ":" + R.on;
+      if (doneIds.includes(flag)) return;
       const Q = Qs(k)[R.q] || [];
       const i0 = Q.findIndex((x) => x.id === R.from);
       if (i0 < 0) return;
       const isQ = (t) => R.re.test(t.qid || "");
       const docs = Object.values(S.days).filter((x) => x.kid === k);
-      if (docs.some((x) => (x.tasks || []).some((t) => isQ(t) && t.done && Q.findIndex((y) => y.id === t.qid) >= i0))) return;
       const changed = {};
       const get = (d) => changed[d] || (changed[d] = tasks(k, d).slice());
       const slots = [];
@@ -3568,7 +3569,15 @@ onAuthStateChanged(auth,async u=>{
       Object.keys(changed).forEach((d) => {
         if (JSON.stringify(changed[d]) !== JSON.stringify(tasks(k, d))) setTasks2(k, d, changed[d]);
       });
+      doneIds.push(flag);
+      msgs.push(K[k].n + ": " + Q[i0].title + " is on " + fmt(R.on, { weekday: "long" }));
     });
+    if (msgs.length) {
+      const doc = { ids: doneIds };
+      S.settings.resync = doc;
+      save2("settings/resync", doc);
+      setTimeout(() => toast2("Updated. " + msgs.join(". ") + "."), 600);
+    }
   }
   var SH_RESYNCED = false;
   function shResync() {
