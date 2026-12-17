@@ -259,6 +259,12 @@ dialog::backdrop{background:rgba(10,10,30,.45)}
 <div class="row" style="margin-top:14px"><button class="pri" id="fSave" type="submit">Save</button><button type="button" id="fCancel">Cancel</button><button type="button" id="fDel" style="margin-inline-start:auto">Delete</button></div>
 </form></dialog>
 <dialog id="qdlg"><form method="dialog" id="qf"><h3 id="qT" style="margin-top:0">Ask Mom</h3><p class="mut" id="qS" style="margin:0 0 8px"></p><div id="qPrev"></div><label class="mut" style="display:block">What's your question for Mom?<textarea id="qQ" style="min-height:110px" placeholder="Type your question here"></textarea></label><div class="row" style="margin-top:10px"><button class="pri" id="qSend" type="submit">Send to Mom</button><button type="button" id="qCancel">Cancel</button></div></form></dialog>
+<dialog id="pgdlg"><form method="dialog" id="pgform"><h3 style="margin-top:0">Which math page?</h3><p class="mut" id="pgS" style="margin:0 0 10px"></p><div class="seg" role="group" id="pgKind" style="flex-wrap:wrap"></div>
+<label class="mut" id="pgNW" style="display:block;margin-top:12px"><span id="pgNL">Lesson number</span><input id="pgN" type="number" min="1" max="40" inputmode="numeric" style="font-size:20px;max-width:120px;display:block"></label>
+<div id="pgLetW" style="margin-top:12px"><div class="mut">Page letter (tick every page you did)</div><div id="pgLet" class="row" style="gap:14px;margin-top:6px"></div></div>
+<label class="mut" id="pgAttW" style="display:block;margin-top:12px">Which try is this?<select id="pgAtt" style="display:block"><option value="1">First try</option><option value="2">Attempt 2 (retest)</option><option value="3">Attempt 3</option><option value="4">Attempt 4</option><option value="5">Attempt 5</option></select></label>
+<p style="font-size:20px;margin:14px 0 0"><b id="pgPrev"></b></p>
+<div class="row" style="margin-top:12px"><button class="pri" id="pgSave" type="button">Save</button><button type="button" id="pgCancel">Cancel</button></div></form></dialog>
 <div id="toast" role="status"></div>
 
 <script>window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='background:#9b2f2f;color:#fff;padding:10px 16px;font:14px system-ui';document.body.prepend(d)}d.textContent='Something went wrong: '+(e.message||'error')+' (tell Claude this message)';});</script><script>
@@ -477,7 +483,7 @@ onAuthStateChanged(auth,async u=>{
         const x = take("sh");
         if (x) L.push(x);
       }
-      const n = take("ng");
+      const n = histPaused(d) ? null : take("ng");
       if (n) L.push(n);
       const sc2 = take("sci");
       if (sc2) L.push(sc2);
@@ -702,7 +708,7 @@ onAuthStateChanged(auth,async u=>{
   }, taskLi2 = function(k, d, t, drag) {
     const fx = k !== "mom" && isFixed(t), dr = drag;
     const st = t.steps || [];
-    return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(exInfo(t)).concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
+    return '<div class="task'.concat(t.done ? " done" : "", '"').concat(dr ? ' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"') : "", ' style="border-left:4px solid ').concat(sc(t.subject, k), ';padding-left:8px">').concat(dr ? '<span class="grip" aria-hidden="true" title="Drag to move">\u22EE\u22EE</span>' : "", '<input type="checkbox" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><div class="tb"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title)).concat(t.gradable ? ' <span class="chip" title="Needs a grade">graded</span>' : "", "</button>").concat(mpFlag(k, d, t)).concat(exInfo(t)).concat(t.notes ? '<div class="mut">'.concat(h(t.notes), "</div>") : "").concat(st.length ? '<details class="steps"><summary>Steps ('.concat(st.length, ")</summary><ol>").concat(st.map((x) => "<li>".concat(h(x), "</li>")).join(""), "</ol></details>") : "").concat(drag && fx ? '<div class="lock">Daily, stays on this day</div>' : "", "</div>").concat(chip(t.subject || "", k), "</div>");
   }, renderMom2 = function() {
     if (!md) md = today();
     if (!["today", "mcal", "meals", "grading", "friday", "planning"].includes(momSec)) momSec = "today";
@@ -2153,7 +2159,7 @@ onAuthStateChanged(auth,async u=>{
     return wf === "me" ? !o.length : !!o.length;
   }, card2 = function(k, d, t, cls = "") {
     const fx = isFixed(t), c = sc(t.subject, k), lt = lum(c) > 0.6, sh = sharedWith2(k, d, t);
-    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(exInfo(t)).concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
+    return '<div class="task tcard'.concat(t.done ? " done" : "").concat(cls, '"').concat(' data-drag="'.concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '"'), ' style="background:').concat(c, ";color:").concat(lt ? "#1a1712" : "#fff", '"><div class="tc1">').concat(fx ? "" : '<span class="grip" aria-hidden="true">\u22EE\u22EE</span>', '<input type="checkbox" class="circ" data-tog="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '" ').concat(t.done ? "checked" : "", ' aria-label="Done: ').concat(h(t.title), '"><button class="tt" data-ed="').concat(h(k), "|").concat(h(d), "|").concat(h(t.id), '">').concat(t.time ? "<b>".concat(h(fmtTime(t.time)), "</b> ") : "").concat(h(t.title), "</button></div>").concat(mpFlag(k, d, t, true)).concat(exInfo(t)).concat(/^Chore zone/.test(t.title || "") && (t.steps || []).length ? (() => {
       const st = t.steps, i = st.findIndex((x) => /^Deep clean today/.test(x)), j = st.findIndex((x) => /^The Dump/.test(x));
       const L = i >= 0 ? st.slice(i, j > i ? j : st.length) : [];
       const pt = st.find((x) => /^(Dog|Cats|Birds):/.test(x));
@@ -2411,7 +2417,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
-    if (kidSec === "week") html += cheerKid(k) + kidRings(k) + dinnerStrip2(true) + workView2(k);
+    if (kidSec === "week") html += cheerKid(k) + mathFixCard(k) + kidRings(k) + dinnerStrip2(true) + workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
     if (kidSec === "links") html += '<div class="card"><h2>Logins and links</h2><div class="tiles">'.concat(kidLinks2(k).map((l) => {
       const u = safeUrl(l.url);
@@ -2489,7 +2495,7 @@ onAuthStateChanged(auth,async u=>{
     const dw = pd(d).getDay();
     const school = (x) => {
       const w = pd(x).getDay();
-      return w > 0 && w < 6 && !isBreak2(x) && !(PLAN.HOLI || []).includes(x);
+      return w > 0 && w < 6 && !isBreak2(x) && !(PLAN.HOLI || []).includes(x) && !histPaused(x);
     };
     if (!school(d)) return null;
     const L = PLAN.queues("afton").ng || [];
@@ -2537,6 +2543,12 @@ onAuthStateChanged(auth,async u=>{
       const NGQ = PLAN.queues(k).ng || [];
       for (let i = 0; i < 5; i++) {
         const d = addD(m, i);
+        if (histPaused(d)) {
+          const L0 = tasks(k, d);
+          const bad = L0.filter((t) => subj(t.subject) === "History" && t.planned && !t.done && /^ng-/.test(t.qid || ""));
+          if (bad.length) setTasks2(k, d, L0.filter((t) => !bad.includes(t)));
+          continue;
+        }
         const q2 = histOn2(d);
         if (q2 === null) continue;
         const it = NGQ.find((x) => x.id === q2);
@@ -2556,6 +2568,7 @@ onAuthStateChanged(auth,async u=>{
     const key = k + "|" + m;
     if (AUTOPLANNED.has(key)) return;
     AUTOPLANNED.add(key);
+    shResync();
     const GEN = /^(Bible study|Math-U-See \w+ lesson|Math facts practice|Shurley English \d+ lesson|Writing assignment \(Grandma's class\)|Notgrass history lesson and review|Marine biology: (watch the lecture|notes review and flashcards|exploration activity|terms and re-teach|quiz and term review)|Typing, 15 minutes|Drums, 20 minutes|Exercise|Chore zone|Saxon [\d\/]+ lesson|Math lesson)$/;
     for (let i = 0; i < 5; i++) {
       const d = addD(m, i);
@@ -2955,7 +2968,7 @@ onAuthStateChanged(auth,async u=>{
   }
   function toGradeRow(x, d) {
     const key = x.kid + "|" + x.date + "|" + x.id, old = x.date < d, open = QG === key && !x.graded, hk = h(key);
-    return `<div class="trow${x.graded ? " done" : ""}${old && !x.graded ? " od" : ""}"><input type="checkbox" data-chk="${hk}" ${x.graded ? "checked" : ""} aria-label="Checked: ${h(x.title)}"><div class="tb"><div>${h(x.title)}</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px;flex-wrap:wrap">${old ? `<span class="brk">Due ${fmt(x.date)}</span>` : ""}${x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>'}${x.graded ? "" : `<button class="sm${open ? " pri" : ""}" data-grade="${hk}">Enter grade</button><button class="sm" data-calcfrom="${hk}">Calculate</button>${window.SITE ? "" : `<button class="sm" data-pgfrom="${hk}">Grade by photo</button>`}`}</div>${open ? qgForm2(x) : ""}</div></div>`;
+    return `<div class="trow${x.graded ? " done" : ""}${old && !x.graded ? " od" : ""}"><input type="checkbox" data-chk="${hk}" ${x.graded ? "checked" : ""} aria-label="Checked: ${h(x.title)}"><div class="tb"><div>${h(x.title)}</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px;flex-wrap:wrap">${needsPage(x.kid, x) ? `<button class="sm" data-pgpick="${h(x.kid)}|${h(x.date)}|${h(x.id)}" style="border:2px solid #9b2f2f;color:#9b2f2f;font-weight:700">Page not picked: pick it</button>` : ""}${old ? `<span class="brk">Due ${fmt(x.date)}</span>` : ""}${x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>'}${x.graded ? "" : `<button class="sm${open ? " pri" : ""}" data-grade="${hk}">Enter grade</button><button class="sm" data-calcfrom="${hk}">Calculate</button>${window.SITE ? "" : `<button class="sm" data-pgfrom="${hk}">Grade by photo</button>`}`}</div>${open ? qgForm2(x) : ""}</div></div>`;
   }
   function toGradeHtml(todayL, earlier, d) {
     const left = earlier.concat(todayL.filter((x) => !x.graded)), cnt = (k) => left.filter((x) => x.kid === k).length;
@@ -3494,6 +3507,154 @@ onAuthStateChanged(auth,async u=>{
   const KIDROLE = () => window.ROLE && window.ROLE.role === "kid" ? window.ROLE.kid : null;
   const AUTOPLANNED = /* @__PURE__ */ new Set();
   const HIST_ANCHOR = { date: "2026-12-14", id: "ng-129" };
+  const HIST_PAUSE = { from: "2026-12-17", to: "2027-01-03" };
+  function histPaused(d) {
+    return d >= HIST_PAUSE.from && d <= HIST_PAUSE.to;
+  }
+  let SH_RESYNCED = false;
+  function shResync() {
+    if (SH_RESYNCED || !window.PLAN || today() > "2027-01-31") return;
+    SH_RESYNCED = true;
+    ["afton", "chloe"].forEach((k) => {
+      if (KIDROLE() && KIDROLE() !== k) return;
+      const Q = Qs(k).sh || [];
+      const i0 = Q.findIndex((x) => x.id === "sh-14.1");
+      if (i0 < 0) return;
+      const isSh = (t) => /^sh-\d/.test(t.qid || "");
+      const docs = Object.values(S.days).filter((x) => x.kid === k);
+      let mxDone = i0, has = false;
+      docs.forEach((x) => (x.tasks || []).forEach((t) => {
+        if (!isSh(t) || !t.done) return;
+        const i = Q.findIndex((y) => y.id === t.qid);
+        if (i > mxDone) mxDone = i;
+        if (t.qid === "sh-14.1") has = true;
+      }));
+      const DONE_ON = "2026-12-16";
+      const changed = {};
+      const get = (d) => changed[d] || (changed[d] = tasks(k, d).slice());
+      if (!has) {
+        const old = docs.find((x) => !isTray(x.date) && x.date <= DONE_ON && (x.tasks || []).some((t) => t.qid === "sh-14.1" && !t.done));
+        if (old) changed[old.date] = tasks(k, old.date).map((t) => t.qid === "sh-14.1" && !t.done ? { ...t, done: true } : t);
+        else get(DONE_ON).push({ ...toTask(Q[i0]), done: true, upd: { at: (/* @__PURE__ */ new Date()).toISOString(), note: "Done Dec 16", seen: false } });
+      }
+      const slots = [];
+      docs.forEach((x) => {
+        const tr = isTray(x.date);
+        if (tr ? x.date < "tray-2026-12-14" : x.date < "2026-12-17") return;
+        (x.tasks || []).forEach((t) => {
+          if (isSh(t) && !t.done) slots.push({ d: x.date, id: t.id, key: tr ? t.planDate || x.date.slice(5) + "~" : x.date, qi: Q.findIndex((y) => y.id === t.qid) });
+        });
+      });
+      slots.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : a.qi - b.qi);
+      slots.forEach((sl, j) => {
+        const it = Q[mxDone + 1 + j];
+        const L = get(sl.d);
+        const t = L.find((x) => x.id === sl.id);
+        if (!t) return;
+        if (!it) {
+          changed[sl.d] = L.filter((x) => x.id !== sl.id);
+          return;
+        }
+        if (t.qid === it.id) return;
+        changed[sl.d] = L.map((x) => x.id === sl.id ? { ...x, qid: it.id, title: it.title, steps: it.steps || [], gradable: !!it.graded } : x);
+      });
+      Object.keys(changed).forEach((d) => {
+        if (JSON.stringify(changed[d]) !== JSON.stringify(tasks(k, d))) setTasks2(k, d, changed[d]);
+      });
+    });
+  }
+  /* ---------- Math-U-See page picker (Afton, Hazel) ---------- */
+  const MUS_LEVEL = { afton: "Epsilon", hazel: "Delta" };
+  function musTask(k, t) {
+    return !!t && !!MUS_LEVEL[k] && subj(t.subject) === "Math" && (!!t.page || /^Math-U-See/.test(t.title || ""));
+  }
+  function needsPage(k, t) {
+    return musTask(k, t) && !t.page;
+  }
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
+  function pageLabel(p) {
+    if (!p) return "";
+    const at = +p.att > 1 ? ", attempt " + p.att : "";
+    if (p.kind === "lesson") return "Lesson " + (p.letters || []).map((x) => p.n + x).join(", ");
+    if (p.kind === "test") return "Test " + p.n + at;
+    if (p.kind === "unit") return "Unit Test " + (ROMAN[p.n] || p.n) + at;
+    if (p.kind === "final") return "Final Test" + at;
+    if (p.kind === "dvd") return "Lesson " + p.n + " DVD only (no page)";
+    return "";
+  }
+  function pageOk(p) {
+    if (!p || !p.kind) return false;
+    if (p.kind === "final") return true;
+    if (!(+p.n > 0)) return false;
+    if (p.kind === "lesson") return (p.letters || []).length > 0;
+    return true;
+  }
+  let MPP = null;
+  function lastPage(k) {
+    let best = null;
+    Object.values(S.days).forEach((x) => {
+      if (x.kid !== k || isTray(x.date)) return;
+      (x.tasks || []).forEach((t) => {
+        if (t.page && (!best || x.date > best.d)) best = { d: x.date, p: t.page };
+      });
+    });
+    return best && best.p;
+  }
+  function openPagePick(k, d, id, markDone) {
+    const t = tasks(k, d).find((x) => x.id === id);
+    if (!t) return;
+    const lp = t.page || lastPage(k);
+    const n0 = lp ? lp.n : parseInt(qs(k).mathLesson, 10) || "";
+    MPP = { k, d, id, markDone, p: t.page ? JSON.parse(JSON.stringify(t.page)) : { kind: "lesson", n: n0, letters: [], att: 1 } };
+    $("#pgS").textContent = (KIDROLE() ? "" : K[k].n + ", ") + fmt(d, { weekday: "long", month: "short", day: "numeric" }) + ". Pick the exact page or test, so Mom knows what to grade.";
+    mpDraw();
+    $("#pgdlg").showModal();
+  }
+  function mpDraw() {
+    const p = MPP.p;
+    $("#pgKind").innerHTML = [["lesson", "Lesson page"], ["test", "Lesson test"], ["unit", "Unit test"], ["final", "Final test"], ["dvd", "DVD only"]].map(([v, l]) => '<button type="button" data-pgk2="' + v + '" aria-pressed="' + (p.kind === v) + '">' + l + "</button>").join("");
+    $("#pgNW").style.display = p.kind === "final" ? "none" : "";
+    $("#pgNL").textContent = p.kind === "unit" ? "Unit test number (1 to 4)" : p.kind === "test" ? "Test number" : "Lesson number";
+    $("#pgN").value = p.n || "";
+    $("#pgLetW").style.display = p.kind === "lesson" ? "" : "none";
+    $("#pgLet").innerHTML = ["A", "B", "C", "D", "E", "F"].map((x) => '<label style="display:flex;gap:4px;align-items:center;font-size:18px;font-weight:600"><input type="checkbox" data-pglet="' + x + '" ' + ((p.letters || []).includes(x) ? "checked" : "") + ' style="width:24px;height:24px;min-height:0;margin:0">' + x + "</label>").join("");
+    $("#pgAttW").style.display = ["test", "unit", "final"].includes(p.kind) ? "" : "none";
+    $("#pgAtt").value = String(p.att || 1);
+    const ok = pageOk(p);
+    $("#pgPrev").textContent = ok ? MUS_LEVEL[MPP.k] + " " + pageLabel(p) : p.kind === "lesson" ? "Type the lesson number and tick the page letter." : "Type the number.";
+    $("#pgSave").disabled = !ok;
+    $("#pgSave").textContent = MPP.markDone ? "Save and mark done" : "Save";
+  }
+  function mpSave() {
+    if (!MPP || !pageOk(MPP.p)) return;
+    const { k, d, id, markDone } = MPP;
+    const p = { ...MPP.p, n: MPP.p.kind === "final" ? 0 : +MPP.p.n, att: +MPP.p.att || 1, letters: MPP.p.kind === "lesson" ? MPP.p.letters.slice().sort() : [] };
+    const title = "Math-U-See " + MUS_LEVEL[k] + ": " + pageLabel(p);
+    setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, page: p, title, gradable: p.kind !== "dvd", ...markDone ? { done: true } : {} } : x));
+    $("#pgdlg").close();
+    MPP = null;
+    toast2("Saved: " + title + ".");
+  }
+  function mpFlag(k, d, t, onColor) {
+    if (!needsPage(k, t)) return "";
+    return '<button class="sm" data-pgpick="' + h(k) + "|" + h(d) + "|" + h(t.id) + '" style="margin-top:6px;background:#fff;color:#9b2f2f;border:2px solid #9b2f2f;font-weight:700">' + (t.done ? "Which page was this? Tap to pick" : "Pick your page") + "</button>";
+  }
+  function mathUnlabeled(k) {
+    const lo = addD(today(), -60), out = [];
+    Object.values(S.days).forEach((x) => {
+      if (x.kid !== k || isTray(x.date) || x.date < lo || x.date > today()) return;
+      (x.tasks || []).forEach((t) => {
+        if (t.done && needsPage(k, t)) out.push({ d: x.date, t });
+      });
+    });
+    return out.sort((a, b) => a.d < b.d ? -1 : 1);
+  }
+  function mathFixCard(k) {
+    if (!MUS_LEVEL[k]) return "";
+    const L = mathUnlabeled(k);
+    if (!L.length) return "";
+    return '<div class="card" style="margin-bottom:12px;border-left:6px solid #9b2f2f"><h3 style="margin:0 0 4px">Label your math pages</h3><p class="mut" style="margin:0 0 8px">' + (KIDROLE() ? "These math days are checked off, but Mom can't tell which page you did. Tap each one and pick the page or test." : K[k].n + " checked these off without picking a page.") + "</p>" + L.map(({ d, t }) => '<div class="trow"><div class="tb"><b>' + fmt(d, { weekday: "short", month: "short", day: "numeric" }) + '</b></div><button class="sm pri" data-pgpick="' + h(k) + "|" + h(d) + "|" + h(t.id) + '">Pick the page</button></div>').join("") + "</div>";
+  }
   addEventListener("hashchange", fromHash2);
   const dlg = $("#dlg");
   $("#fKid").addEventListener("change", (e) => fillSub2(e.target.value === "all" ? "afton" : e.target.value));
@@ -3501,6 +3662,42 @@ onAuthStateChanged(auth,async u=>{
   let ASK = null;
   const qdlg = $("#qdlg");
   $("#qCancel").onclick = () => qdlg.close();
+  $("#pgCancel").onclick = () => {
+    $("#pgdlg").close();
+    MPP = null;
+  };
+  $("#pgSave").onclick = (e) => {
+    e.preventDefault();
+    mpSave();
+  };
+  $("#pgform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    mpSave();
+  });
+  $("#pgdlg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pgk2],[data-pglet]");
+    if (!b || !MPP) return;
+    if (b.dataset.pgk2) {
+      MPP.p.kind = b.dataset.pgk2;
+      if (MPP.p.kind !== "lesson") MPP.p.letters = [];
+    } else {
+      const x = b.dataset.pglet, L = MPP.p.letters || [];
+      MPP.p.letters = b.checked ? [...new Set([...L, x])] : L.filter((y) => y !== x);
+    }
+    mpDraw();
+  });
+  $("#pgN").addEventListener("input", (e) => {
+    if (!MPP) return;
+    MPP.p.n = e.target.value.trim();
+    const ok = pageOk(MPP.p);
+    $("#pgPrev").textContent = ok ? MUS_LEVEL[MPP.k] + " " + pageLabel(MPP.p) : MPP.p.kind === "lesson" ? "Type the lesson number and tick the page letter." : "Type the number.";
+    $("#pgSave").disabled = !ok;
+  });
+  $("#pgAtt").addEventListener("change", (e) => {
+    if (!MPP) return;
+    MPP.p.att = +e.target.value;
+    mpDraw();
+  });
   $("#qf").addEventListener("submit", (e) => {
     e.preventDefault();
     const q2 = $("#qQ").value.trim();
@@ -3831,8 +4028,20 @@ onAuthStateChanged(auth,async u=>{
       save2("shelf/" + id, S.shelf[id]);
       return;
     }
+    if (ds.pgpick) {
+      const [k, d, id] = ds.pgpick.split("|");
+      openPagePick(k, d, id, false);
+      return;
+    }
     if (ds.tog) {
       const [k, d, id] = ds.tog.split("|");
+      const t0 = tasks(k, d).find((x) => x.id === id);
+      if (b.checked && needsPage(k, t0)) {
+        e.preventDefault();
+        b.checked = false;
+        openPagePick(k, d, id, true);
+        return;
+      }
       setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, done: b.checked } : x));
       return;
     }
@@ -4562,6 +4771,11 @@ onAuthStateChanged(auth,async u=>{
     }
     if (ds.kt) {
       const [k, d, id] = ds.kt.split("|");
+      const t0 = tasks(k, d).find((x) => x.id === id);
+      if (t0 && !t0.done && needsPage(k, t0)) {
+        openPagePick(k, d, id, true);
+        return;
+      }
       setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, done: !x.done } : x));
       return;
     }
@@ -4658,7 +4872,8 @@ onAuthStateChanged(auth,async u=>{
     }
     if (ds.alldone) {
       const [k, mode, only] = ds.alldone.split("|");
-      const pick = (t) => !t.done && !isFixed(t) && (!only || subj(t.subject) === only);
+      let nSkip = 0;
+      const pick = (t) => !t.done && !isFixed(t) && (!only || subj(t.subject) === only) && (needsPage(k, t) ? (nSkip++, false) : true);
       let dates = [];
       if (mode === "wk") {
         const m = monday(md);
@@ -4674,7 +4889,7 @@ onAuthStateChanged(auth,async u=>{
           setTasks2(k, d, L.map((t) => pick(t) ? (n++, { ...t, done: true }) : t));
         }
       });
-      toast2("Marked ".concat(n, " ").concat(only ? only + " " : "", "task").concat(n === 1 ? "" : "s", " done for ").concat(K[k].n, "."));
+      toast2("Marked ".concat(n, " ").concat(only ? only + " " : "", "task").concat(n === 1 ? "" : "s", " done for ").concat(K[k].n, ".").concat(nSkip ? " Math left open: pick the page first." : ""));
       return;
     }
     if (ds.carry) {
