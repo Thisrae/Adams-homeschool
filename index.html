@@ -716,7 +716,7 @@ onAuthStateChanged(auth,async u=>{
       html += '<div class="seg">'.concat([["week", "My week"], ["calendar", "Year calendar"], ["courses", "Course plans"], ["reports", "Report cards"], ["links", "Quick links and backup"], ["subjects", "Subject colors"], ["homework", "Edit homework"], ["snap", "Weekly snapshots"], ["rules", "Rules"], ["spelling", "Spelling lists"], ["supplies", "Supply list"], ["templates", "Week templates"], ["shelf", "Curriculum shelf"], ["cycles", "Cycles"]].map(([v, l]) => '<button data-psec="'.concat(v, '" aria-pressed="').concat(planSec === v, '">').concat(l, "</button>")).join(""), "</div>");
       return html + ({ homework: () => hwHtml2() + hwDialog2(), snap: snapMomAll2, rules: rulesHtml2, spelling: spellHtml2, supplies: suppliesHtml2, templates: tplHtml2, shelf: shelfHtml2, cycles: cyclesHtml2, subjects: subjectsHtml2, calendar: yearCal2, courses: courseTable2, reports: reportsMom2, links: calHtml2 }[planSec] || (() => weekBoard2("mom")))();
     }
-    return html + weekTests(md) + momRings() + momToday2();
+    return html + weekTests(md) + cheerMom() + momRings() + momToday2();
   }, cyStat2 = function(k) {
     const L = cyc(k), td = today();
     if (!L.length) return null;
@@ -2411,7 +2411,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
-    if (kidSec === "week") html += kidRings(k) + dinnerStrip2(true) + workView2(k);
+    if (kidSec === "week") html += cheerKid(k) + kidRings(k) + dinnerStrip2(true) + workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
     if (kidSec === "links") html += '<div class="card"><h2>Logins and links</h2><div class="tiles">'.concat(kidLinks2(k).map((l) => {
       const u = safeUrl(l.url);
@@ -2933,6 +2933,25 @@ onAuthStateChanged(auth,async u=>{
       const n = attendance2(k, Y().start, "2099-12-31");
       return `<div class="card" style="border-top:5px solid ${K[k].c};padding:10px 12px"><b style="color:${K[k].c}">${K[k].n}</b><div class="prow"><div class="ring yr" role="img" aria-label="${K[k].n}, school year: ${n} of 180 days">${ringSvg(Math.min(100, n / 1.8), k)}<span><b>School year</b><br>${n} of 180</span></div>${ringsHtml(k, "mom")}</div></div>`;
     }).join("")}</div></div>`;
+  }
+  var CHEER = {};
+  const cheers = (k) => (S.comments["cheer_" + k] || {}).notes || [];
+  const cheerDay = (n) => new Date(n.at).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+  function cheerMom() {
+    return `<div class="card" id="cheer" style="margin:0 0 18px"><h2 style="margin:0 0 2px">Encourage one another and build each other up</h2><p class="mut" style="margin:0 0 10px">1 Thessalonians 5:11. Each note shows at the top of her page, and only hers.</p><div class="pgrid">${GIRLS.map((k) => {
+      const n = cheers(k)[0];
+      return `<div style="border-left:5px solid ${K[k].c};padding-left:12px"><label style="display:block;font-weight:700;color:${K[k].c}">To ${K[k].n}<textarea data-cheer="${k}" style="min-height:80px;margin-top:4px;font-weight:400" placeholder="Write her a note">${h(CHEER[k] || "")}</textarea></label><button class="sm pri" data-cheersend="${k}" style="margin-top:6px">Send to ${K[k].n}</button>${n ? `<div class="mut" style="margin-top:8px;font-size:13px;white-space:pre-wrap">On her page now (${cheerDay(n)}): ${h(n.text)}</div><button class="sm" data-cheerdel="${k}|${h(n.id)}" style="margin-top:4px">Take it down</button>` : ""}</div>`;
+    }).join("")}</div></div>`;
+  }
+  function cheerKid(k) {
+    const [n, ...old] = cheers(k);
+    if (!n) return "";
+    return `<div class="card" style="margin:0 0 16px;border-left:6px solid ${K[k].c}"><h3 style="margin:0 0 4px">A note from Mom</h3><p style="margin:0;font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">${h(n.text)}</p><div class="mut" style="font-size:13px;margin-top:4px">${cheerDay(n)}</div>${old.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Earlier notes (${old.length})</summary>${old.map((x) => `<p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${h(x.text)} <span class="mut">${cheerDay(x)}</span></p>`).join("")}</details>` : ""}</div>`;
+  }
+  function saveCheers(k, notes) {
+    const doc = { kid: k, notes };
+    S.comments["cheer_" + k] = doc;
+    save2("comments/cheer_" + k, doc);
   }
   function toGradeRow(x, d) {
     const key = x.kid + "|" + x.date + "|" + x.id, old = x.date < d, open = QG === key && !x.graded, hk = h(key);
@@ -4562,6 +4581,29 @@ onAuthStateChanged(auth,async u=>{
       render2(true);
       return;
     }
+    if (ds.cheersend) {
+      const k = ds.cheersend, text = (CHEER[k] || "").trim();
+      if (!text) {
+        toast2("Write her a note first.");
+        return;
+      }
+      if (!db) {
+        toast2("Still connecting. Try again in a moment.");
+        return;
+      }
+      saveCheers(k, [{ id: uid(), text, at: (/* @__PURE__ */ new Date()).toISOString() }, ...cheers(k)].slice(0, 30));
+      CHEER[k] = "";
+      render2(true);
+      toast2("Sent to " + K[k].n + ".");
+      return;
+    }
+    if (ds.cheerdel) {
+      const [k, id] = ds.cheerdel.split("|");
+      saveCheers(k, cheers(k).filter((x) => x.id !== id));
+      render2(true);
+      toast2("Taken down.");
+      return;
+    }
     if (ds.ringmom) {
       gk = ds.ringmom;
       momSec = "grading";
@@ -4890,6 +4932,7 @@ onAuthStateChanged(auth,async u=>{
   });
   document.addEventListener("input", (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.cheer) CHEER[t.dataset.cheer] = t.value;
     if (t.dataset && t.dataset.calc && t.tagName !== "SELECT") {
       CALC[t.dataset.calc] = t.value;
       const o = $("#calcOut");
