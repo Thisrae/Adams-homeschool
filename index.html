@@ -2574,6 +2574,7 @@ onAuthStateChanged(auth,async u=>{
     if (AUTOPLANNED.has(key)) return;
     AUTOPLANNED.add(key);
     shResync();
+    try { qResync(); } catch (e) {}
     const GEN = /^(Bible study|Math-U-See \w+ lesson|Math facts practice|Shurley English \d+ lesson|Writing assignment \(Grandma's class\)|Notgrass history lesson and review|Marine biology: (watch the lecture|notes review and flashcards|exploration activity|terms and re-teach|quiz and term review)|Typing, 15 minutes|Drums, 20 minutes|Exercise|Chore zone|Saxon [\d\/]+ lesson|Math lesson)$/;
     for (let i = 0; i < 5; i++) {
       const d = addD(m, i);
@@ -3521,6 +3522,53 @@ onAuthStateChanged(auth,async u=>{
   var HIST_PAUSE = { from: "2026-12-17", to: "2027-01-03" };
   function histPaused(d) {
     return d >= HIST_PAUSE.from && d <= HIST_PAUSE.to;
+  }
+
+  var QRESYNCED = false;
+  var QRESYNC = [{ k: "chloe", q: "math", from: "sax-l31", on: "2026-12-17", re: /^sax-/ }, { k: "hazel", q: "sh", from: "sh6-13.4", on: "2026-12-17", re: /^sh6-/ }];
+  function qResync() {
+    if (QRESYNCED || !window.PLAN || today() > "2027-01-31") return;
+    QRESYNCED = true;
+    QRESYNC.forEach((R) => {
+      const k = R.k;
+      if (KIDROLE() && KIDROLE() !== k) return;
+      const Q = Qs(k)[R.q] || [];
+      const i0 = Q.findIndex((x) => x.id === R.from);
+      if (i0 < 0) return;
+      const isQ = (t) => R.re.test(t.qid || "");
+      const docs = Object.values(S.days).filter((x) => x.kid === k);
+      if (docs.some((x) => (x.tasks || []).some((t) => isQ(t) && t.done && Q.findIndex((y) => y.id === t.qid) >= i0))) return;
+      const changed = {};
+      const get = (d) => changed[d] || (changed[d] = tasks(k, d).slice());
+      const slots = [];
+      docs.forEach((x) => {
+        const tr = isTray(x.date);
+        if (tr ? x.date < "tray-" + monday(R.on) : x.date < monday(R.on)) return;
+        (x.tasks || []).forEach((t) => {
+          if (!isQ(t) || t.done) return;
+          if (!tr && x.date < R.on) { if (t.planned) changed[x.date] = get(x.date).filter((y) => y.id !== t.id); return; }
+          slots.push({ d: x.date, id: t.id, key: tr ? (t.planDate || x.date.slice(5)) + "~" : x.date, qi: Q.findIndex((y) => y.id === t.qid) });
+        });
+      });
+      slots.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : a.qi - b.qi);
+      if (!slots.length || slots[0].d !== R.on) {
+        const nt = { ...toTask(Q[i0]), upd: { at: (/* @__PURE__ */ new Date()).toISOString(), note: "Moved here by Mom", seen: false } };
+        get(R.on).push(nt);
+        slots.unshift({ d: R.on, id: nt.id, key: R.on, qi: i0 });
+      }
+      slots.forEach((sl, j) => {
+        const it = Q[i0 + j];
+        const L = get(sl.d);
+        const t = L.find((x) => x.id === sl.id);
+        if (!t) return;
+        if (!it) { changed[sl.d] = L.filter((x) => x.id !== sl.id); return; }
+        if (t.qid === it.id) return;
+        changed[sl.d] = L.map((x) => x.id === sl.id ? { ...x, qid: it.id, title: it.title, steps: it.steps || [], gradable: !!it.graded } : x);
+      });
+      Object.keys(changed).forEach((d) => {
+        if (JSON.stringify(changed[d]) !== JSON.stringify(tasks(k, d))) setTasks2(k, d, changed[d]);
+      });
+    });
   }
   var SH_RESYNCED = false;
   function shResync() {
