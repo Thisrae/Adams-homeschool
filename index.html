@@ -224,6 +224,8 @@ body.bgadj header{cursor:grab;outline:3px dashed rgba(255,255,255,.7);outline-of
 #bgbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--bg);border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 24px)}
 nav button[aria-selected=true]{padding:11px 24px!important;margin-top:0!important;box-shadow:0 0 0 2px rgba(255,250,240,.95),0 4px 12px -4px rgba(0,0,0,.35)!important}
 
+.rings{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px}.ring{background:none!important;border:0!important;padding:0!important;min-height:0;flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--ink);font-size:12px;line-height:1.2;text-align:center}.ring svg{width:60px;height:60px}.ring text{font:700 15px 'DM Sans',Inter,sans-serif;fill:var(--ink)}.ringbar{margin:0 0 14px}.pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.prow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;margin-top:6px}.ring.yr{cursor:default;width:auto;border-right:1px solid var(--line)!important;padding-right:10px!important}
+.tstrip{display:grid;gap:6px;overflow-x:auto}.tstrip>div{border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}.tstrip>.td{border-color:var(--acc);border-width:2px}.tstrip>div>b{display:block;font-size:13px;margin-bottom:6px}.tstrip button{display:block;width:100%;text-align:left;min-height:0;padding:6px 8px;margin-top:5px;border:0;border-left:5px solid var(--kc);border-radius:4px;background:color-mix(in srgb,var(--kc) 14%,var(--bg));color:var(--ink);font-size:13px;line-height:1.25}.tstrip em{display:block;font-style:normal;font-weight:700;color:var(--kc)}.tstrip .dn{opacity:.6}@media(max-width:700px){.tstrip{grid-template-columns:1fr!important}.tstrip>.no{display:none}}
 .qg{margin-top:10px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .qgrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.qgrow label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
 .qgrow input{width:90px}.qgrow .qgN{flex:1;min-width:160px}.qgrow .qgN input{width:100%}
@@ -714,7 +716,7 @@ onAuthStateChanged(auth,async u=>{
       html += '<div class="seg">'.concat([["week", "My week"], ["calendar", "Year calendar"], ["courses", "Course plans"], ["reports", "Report cards"], ["links", "Quick links and backup"], ["subjects", "Subject colors"], ["homework", "Edit homework"], ["snap", "Weekly snapshots"], ["rules", "Rules"], ["spelling", "Spelling lists"], ["supplies", "Supply list"], ["templates", "Week templates"], ["shelf", "Curriculum shelf"], ["cycles", "Cycles"]].map(([v, l]) => '<button data-psec="'.concat(v, '" aria-pressed="').concat(planSec === v, '">').concat(l, "</button>")).join(""), "</div>");
       return html + ({ homework: () => hwHtml2() + hwDialog2(), snap: snapMomAll2, rules: rulesHtml2, spelling: spellHtml2, supplies: suppliesHtml2, templates: tplHtml2, shelf: shelfHtml2, cycles: cyclesHtml2, subjects: subjectsHtml2, calendar: yearCal2, courses: courseTable2, reports: reportsMom2, links: calHtml2 }[planSec] || (() => weekBoard2("mom")))();
     }
-    return html + momToday2();
+    return html + weekTests(md) + momRings() + momToday2();
   }, cyStat2 = function(k) {
     const L = cyc(k), td = today();
     if (!L.length) return null;
@@ -1261,8 +1263,7 @@ onAuthStateChanged(auth,async u=>{
       if (x.gradable) todayL.push({ ...x, kid: k, date: d });
     }));
     const earlier = gradeQueue2().filter((x) => x.date < d);
-    const row = (x, old) => '<div class="trow'.concat(x.graded ? " done" : "").concat(old ? " od" : "", '"><input type="checkbox" data-chk="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '" ').concat(x.graded ? "checked" : "", ' aria-label="Checked: ').concat(h(x.title), '"><div class="tb"><div>').concat(sq(x.subject, x.kid)).concat(h(x.title), '</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px">').concat(pill(x.kid, false)).concat(old ? '<b class="brk">Due '.concat(fmt(x.date), "</b>") : "").concat(x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>').concat(x.graded ? '<b style="color:var(--ok)">&#10003; Checked</b>' : '<button class="sm'.concat(QG === x.kid + "|" + x.date + "|" + x.id ? " pri" : "", '" data-grade="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Enter grade</button><button class="sm" data-pgfrom="').concat(x.kid, "|").concat(h(x.date), "|").concat(h(x.id), '">Grade by photo</button>'), "</div>").concat(!x.graded && QG === x.kid + "|" + x.date + "|" + x.id ? qgForm2(x) : "", "</div></div>");
-    html += '<div class="card sec"><h2 style="margin-bottom:4px">Turning in '.concat(d === today() ? "today" : "on " + fmt(d), '</h2><p class="mut" style="margin:0 0 8px">').concat(todayL.filter((x) => !x.graded).length, " of ").concat(todayL.length, " left to check").concat(earlier.length ? " \xB7 ".concat(earlier.length, " from earlier days") : "", "</p>").concat(todayL.map((x) => row(x, false)).join("") || '<p class="mut">No graded work planned for this day.</p>', "\n  ").concat(earlier.length ? '<div class="row" style="margin:16px 0 4px"><h3 class="brk" style="margin:0">Not checked from earlier days ('.concat(earlier.length, ')</h3><button class="sm" id="chkAll">Mark all as checked</button></div>').concat(earlier.map((x) => row(x, true)).join("")) : "", '<p class="mut" style="margin-top:12px">Check one off once you\'ve looked it over. Enter grade opens the gradebook below with the assignment filled in and checks it off when you save. Earlier items stay here in red until you check them (looks back 45 days).</p></div>');
+    html += toGradeHtml(todayL, earlier, d) + calcHtml();
     const sub = {};
     GIRLS.forEach((k) => Object.values(S.days).forEach((x) => {
       if (x.kid !== k || isTray(x.date) || x.date < f || x.date > t || x.date > today()) return;
@@ -2410,7 +2411,7 @@ onAuthStateChanged(auth,async u=>{
       return '<div class="krange">'.concat(mA, " ").concat(A.getDate(), " to ").concat(mB !== mA ? mB + " " : "").concat(B.getDate(), "</div>");
     })(), '</div><div class="with"><span class="mut">Working with:</span>').concat([...GIRLS.filter((x) => x !== k), "mom"].map((x) => '<span><i class="dot" style="background:'.concat(K[x].c, '"></i> ').concat(K[x].n, "</span>")).join(""), "</div></div>");
     html += '<div class="ktabs" role="tablist">'.concat([["week", "My work"], ["focus", "Needs focus"], ["cal", "School calendar"], ["grades", "My grades"], ["report", "Report card"], ["courses", "Course plans"], ["links", "Logins and links"], ["colors", "My colors"]].map(([v, l]) => '<button data-sec="'.concat(v, '" aria-selected="').concat(kidSec === v, '">').concat(l, "</button>")).join(""), "</div>");
-    if (kidSec === "week") html += dinnerStrip2(true) + workView2(k);
+    if (kidSec === "week") html += kidRings(k) + dinnerStrip2(true) + workView2(k);
     if (kidSec === "cal") html += yearCal2(true);
     if (kidSec === "links") html += '<div class="card"><h2>Logins and links</h2><div class="tiles">'.concat(kidLinks2(k).map((l) => {
       const u = safeUrl(l.url);
@@ -2902,6 +2903,122 @@ onAuthStateChanged(auth,async u=>{
   const S = { private: {}, days: {}, grades: {}, courses: {}, events: {}, links: {}, comments: {}, meta: {}, attendance: {}, queues: {}, settings: {}, focus: {}, cycles: {}, plans: {}, spell: {}, supplies: {}, templates: {}, shelf: {}, digests: {}, roles: {} };
   let db = null, mcp = null, loaded = false, pending = false;
   let mcv = "week", mcd = null;
+  var GQK = "all", GOPEN = /* @__PURE__ */ new Set(), CALC = { k: "afton", subject: "Math", ref: "", title: "", type: "", n: "", miss: "", miss2: "" };
+  function ringSvg(p, k) {
+    const C = 2 * Math.PI * 26, f = Math.max(0, Math.min(100, p)) / 100;
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke-width="7" style="stroke:color-mix(in srgb,${K[k].c} 18%,var(--bg))"></circle>${f ? `<circle cx="32" cy="32" r="26" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)" style="stroke:${K[k].c}"></circle>` : ""}<text x="32" y="37" text-anchor="middle">${p.toFixed(0)}%</text></svg>`;
+  }
+  function ringsHtml(k, go) {
+    const T = Object.values(TERMS()).find((x) => today() >= x[0] && today() <= x[1]) || TERMS().s1, A = avgs2(k, T[0], T[1]);
+    const L = Object.keys(A).filter((s) => A[s].n && Object.values(A[s].cats).some((c) => c.avg != null)).sort();
+    if (!L.length) return '<p class="mut" style="margin:0">No grades yet this semester.</p>';
+    return `<div class="rings">${L.map((s) => {
+      const p = A[s].pct;
+      return `<button class="ring" ${go === "mom" ? `data-ringmom="${k}"` : 'data-sec="grades"'} aria-label="${K[k].n}, ${h(s)}: ${p.toFixed(0)} percent, ${letter(p)}">${ringSvg(p, k)}<span>${h(s)}</span></button>`;
+    }).join("")}</div>`;
+  }
+  function kidRings(k) {
+    return `<div class="ringbar"><h3 class="bh" style="margin:0 0 6px">My <span class="scr">grades</span></h3>${ringsHtml(k, "kid")}</div>`;
+  }
+  function weekTests(d) {
+    const w = pd(d).getDay(), m = w % 6 === 0 ? addD(d, w === 6 ? 2 : 1) : monday(d);
+    const isT = (t) => /\b(test|posttest|quiz|exam)\b/i.test(t) && !/(exam|test) (review|prep)|practice (exam|test|quiz)|(study|review|prep\w*) for/i.test(t);
+    const days = [0, 1, 2, 3, 4].map((i) => addD(m, i)).concat(trayOf(m));
+    const L = days.map((x) => ({ x, L: GIRLS.flatMap((k) => tasks(k, x).filter((t) => isT(t.title)).map((t) => ({ k, t }))) }));
+    const n = L.reduce((a, b) => a + b.L.length, 0), cols = L.filter((c) => !isTray(c.x) || c.L.length);
+    return `<div class="sec" style="margin:0 0 18px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Tests this <span class="scr">week</span></h3><span class="mut" style="font-size:13px">Week of ${fmt(m, { month: "long", day: "numeric" })}: ${n ? `${n} test${n > 1 ? "s" : ""} or quiz${n > 1 ? "zes" : ""}` : "none scheduled"}</span></div><div class="tstrip" style="grid-template-columns:repeat(${cols.length},minmax(120px,1fr))">${cols.map((c) => `<div class="${c.L.length ? "" : "no"} ${c.x === today() ? "td" : ""}"><b>${isTray(c.x) ? "No day yet" : fmt(c.x, { weekday: "short" }) + " " + pd(c.x).getDate()}</b>${c.L.map(({ k, t }) => `<button data-ed="${h(k)}|${h(c.x)}|${h(t.id)}" class="${t.done ? "dn" : ""}" style="--kc:${K[k].c}" aria-label="${K[k].n}: ${h(t.title)}${t.done ? ", done" : ""}"><em>${K[k].n}${t.graded ? " &#10003; graded" : t.done ? " &#10003; done" : ""}</em>${h(t.title)}</button>`).join("") || '<span class="mut" style="font-size:13px">None</span>'}</div>`).join("")}</div></div>`;
+  }
+  function momRings() {
+    return `<div class="sec" style="margin:0 0 18px"><div class="row" style="justify-content:space-between;align-items:baseline;margin:0 0 6px"><h3 class="bh" style="margin:0">Progress at a <span class="scr">glance</span></h3><span class="mut" style="font-size:13px">School year is days logged out of 180. Grades are this semester.</span></div><div class="pgrid">${GIRLS.map((k) => {
+      const n = attendance2(k, Y().start, "2099-12-31");
+      return `<div class="card" style="border-top:5px solid ${K[k].c};padding:10px 12px"><b style="color:${K[k].c}">${K[k].n}</b><div class="prow"><div class="ring yr" role="img" aria-label="${K[k].n}, school year: ${n} of 180 days">${ringSvg(Math.min(100, n / 1.8), k)}<span><b>School year</b><br>${n} of 180</span></div>${ringsHtml(k, "mom")}</div></div>`;
+    }).join("")}</div></div>`;
+  }
+  function toGradeRow(x, d) {
+    const key = x.kid + "|" + x.date + "|" + x.id, old = x.date < d, open = QG === key && !x.graded, hk = h(key);
+    return `<div class="trow${x.graded ? " done" : ""}${old && !x.graded ? " od" : ""}"><input type="checkbox" data-chk="${hk}" ${x.graded ? "checked" : ""} aria-label="Checked: ${h(x.title)}"><div class="tb"><div>${h(x.title)}</div><div class="row" style="gap:8px;margin-top:4px;font-size:13px;flex-wrap:wrap">${old ? `<span class="brk">Due ${fmt(x.date)}</span>` : ""}${x.done ? '<b style="color:var(--ok)">Turned in</b>' : '<span class="mut">Not turned in yet</span>'}${x.graded ? "" : `<button class="sm${open ? " pri" : ""}" data-grade="${hk}">Enter grade</button><button class="sm" data-calcfrom="${hk}">Calculate</button>${window.SITE ? "" : `<button class="sm" data-pgfrom="${hk}">Grade by photo</button>`}`}</div>${open ? qgForm2(x) : ""}</div></div>`;
+  }
+  function toGradeHtml(todayL, earlier, d) {
+    const left = earlier.concat(todayL.filter((x) => !x.graded)), cnt = (k) => left.filter((x) => x.kid === k).length;
+    let out = `<div class="card sec" id="toGrade"><h2 style="margin-bottom:4px">To be graded</h2><p class="mut" style="margin:0 0 10px">${left.length} to grade${d === today() ? "" : " through " + fmt(d)}, sorted by girl and subject. Tap a subject to see the work.</p><div class="seg" role="group">${[["all", "All", left.length]].concat(GIRLS.map((k) => [k, K[k].n, cnt(k)])).map(([v, l, n]) => `<button data-gqk="${v}" aria-pressed="${GQK === v}">${v === "all" ? "" : `<span class="dot" style="background:${K[v].c}"></span> `}${l} (${n})</button>`).join("")}</div>`;
+    out += GIRLS.filter((k) => GQK === "all" || GQK === k).map((k) => {
+      const by = {};
+      left.filter((x) => x.kid === k).forEach((x) => (by[subj(x.subject)] = by[subj(x.subject)] || []).push(x));
+      const dn = todayL.filter((x) => x.kid === k && x.graded);
+      const grp = (id, label, L, info, open) => `<details class="grp" data-gsub="${h(id)}" ${open ? "open" : ""} style="border-top:1px solid var(--line)"><summary class="row" style="padding:10px 0;gap:8px">${label}<span class="mut">${info}</span></summary>${L.map((x) => toGradeRow(x, d)).join("")}</details>`;
+      const body = Object.keys(by).sort().map((s) => {
+        const L = by[s], id = k + "|" + s, ti = L.filter((x) => x.done).length;
+        return grp(id, `<span>${sq(s, k)}<b>${h(s)}</b></span>`, L, `${L.length} to grade${ti ? `, ${ti} turned in` : ""}`, GOPEN.has(id) || L.some((x) => QG === x.kid + "|" + x.date + "|" + x.id));
+      }).join("");
+      return `<section style="margin:18px 0 0;border-left:5px solid ${K[k].c};padding-left:12px"><h3 style="margin:0 0 6px">${K[k].n} <span class="mut" style="font-weight:400">${cnt(k) ? cnt(k) + " to grade" : ""}</span></h3>${body || '<p class="mut" style="margin:0 0 6px">Nothing left to grade.</p>'}${dn.length ? grp(k + "|~done", '<span class="mut">Checked</span>', dn, String(dn.length), GOPEN.has(k + "|~done")) : ""}</section>`;
+    }).join("");
+    return out + `<p class="mut" style="margin:14px 0 0">Check one off once you've looked it over, or save a grade and it checks itself off. Looks back 45 days.</p>${earlier.length ? `<button class="sm" id="chkAll" style="margin-top:8px">Mark all ${earlier.length} from earlier days as checked, all girls</button>` : ""}</div>`;
+  }
+  function calcItems() {
+    return gradeQueue2().filter((x) => x.kid === CALC.k && subj(x.subject) === CALC.subject);
+  }
+  function calcNow() {
+    const num = (v) => String(v).trim() === "" ? null : Number(String(v).trim());
+    const n = num(CALC.n), a = num(CALC.miss), b = num(CALC.miss2);
+    if (n === null || a === null) return { msg: "Enter how many problems there were and how many she missed." };
+    if (!(n > 0) || !(a >= 0) || a > n || b !== null && !(b >= 0 && b <= n)) return { msg: "Check the numbers. She can't miss more than the total." };
+    const p1 = (n - a) / n * 100, p2 = b === null ? null : (n - b) / n * 100;
+    return { n, s1: n - a, s2: b === null ? null : n - b, p1, p2, pct: p2 === null ? p1 : (p1 + p2) / 2 };
+  }
+  function calcGrades(r) {
+    const t = calcItems().find((x) => x.date + "|" + x.id === CALC.ref), title = t ? t.title : CALC.title.trim();
+    const base = { kid: CALC.k, subject: CALC.subject, title, type: CALC.type || guessType2(title), max: r.n, date: t ? t.date : today(), practice: false, note: "" };
+    const prev = gradeRows2(CALC.k).filter((x) => subj(x.subject) === CALC.subject && String(x.title).trim().toLowerCase() === title.toLowerCase()).length;
+    const L = [{ ...base, score: r.s1, attempt: prev + 1 }];
+    if (r.s2 !== null) L.push({ ...base, score: r.s2, attempt: prev + 2, note: "After corrections" });
+    return { t, title, L, prev };
+  }
+  function calcOut() {
+    const r = calcNow(), f1 = (x) => String(Math.round(x * 10) / 10);
+    if (r.msg) return `<p class="mut" style="margin:0">${r.msg}</p>`;
+    const G = calcGrades(r), T = Object.values(TERMS()).find((x) => G.L[0].date >= x[0] && G.L[0].date <= x[1]);
+    let eff = "";
+    if (T && G.title) {
+      const was = avgs2(CALC.k, T[0], T[1])[CALC.subject], ids = G.L.map((g, i) => "~calc" + i);
+      let now;
+      try {
+        G.L.forEach((g, i) => S.grades[ids[i]] = g);
+        now = avgs2(CALC.k, T[0], T[1])[CALC.subject];
+      } finally {
+        ids.forEach((id) => delete S.grades[id]);
+      }
+      if (now) eff = `<p style="margin:6px 0 0">${K[CALC.k].n}'s ${h(CALC.subject)} grade ${was ? `would go from ${f1(was.pct)}% to ` : "would be "}<b>${f1(now.pct)}% (${letter(now.pct)})</b> for ${h(T[2])}.</p>`;
+    }
+    return `<div class="lg">${f1(r.pct)}% ${letter(r.pct)}</div><div class="mut">${r.p2 === null ? `${f1(r.s1)} right out of ${f1(r.n)}` : `First try ${f1(r.p1)}%, after corrections ${f1(r.p2)}%, averaged`}</div>${G.prev ? `<p class="mut" style="margin:6px 0 0">This work already has ${G.prev} saved ${G.prev > 1 ? "tries" : "try"}. Saving averages this in.</p>` : ""}${eff}`;
+  }
+  function calcHtml() {
+    const items = calcItems();
+    if (CALC.ref && !items.some((x) => x.date + "|" + x.id === CALC.ref)) CALC.ref = "";
+    const it = items.find((x) => x.date + "|" + x.id === CALC.ref), ty = CALC.type || guessType2(it ? it.title : CALC.title);
+    const num = (f, l, p) => `<label>${l}<input data-calc="${f}" inputmode="decimal" value="${h(CALC[f])}" placeholder="${p}"></label>`;
+    return `<div class="card sec" id="calc"><h2 style="margin-bottom:4px">Grade calculator</h2><p class="mut" style="margin:0 0 10px">Count what she missed and this figures the grade. Nothing is saved until you press Save grade.</p>
+  <div class="form">${num("n", "How many problems", "20")}${num("miss", "How many missed", "3")}${num("miss2", "Still missed after corrections", "Optional")}</div>
+  <div id="calcOut" aria-live="polite" style="margin:14px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">${calcOut()}</div>
+  <div class="row" style="gap:6px;margin-bottom:10px">${GIRLS.map((x) => pill(x, CALC.k === x, `data-calck="${x}"`)).join("")}</div>
+  <div class="form"><label>Subject<select data-calc="subject">${GSUBJ().map((x) => `<option ${CALC.subject === x ? "selected" : ""}>${h(x)}</option>`).join("")}</select></label><label>Which work<select data-calc="ref"><option value="">Something else</option>${items.map((x) => `<option value="${h(x.date + "|" + x.id)}" ${CALC.ref === x.date + "|" + x.id ? "selected" : ""}>${h(x.title)} (${fmt(x.date)})</option>`).join("")}</select></label>${it ? "" : `<label>Name of the work<input data-calc="title" value="${h(CALC.title)}" placeholder="Saxon Test 5"></label>`}<label>Type<select data-calc="type">${GTYPES.map((y) => `<option ${y === ty ? "selected" : ""}>${y}</option>`).join("")}</select></label></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="calcSave">Save grade</button><button id="calcClear">Clear</button></div></div>`;
+  }
+  function calcSave() {
+    const r = calcNow();
+    if (r.msg) return toast2(r.msg);
+    const G = calcGrades(r);
+    if (!G.title) return toast2("Pick the work, or type a name for it.");
+    G.L.forEach((g) => {
+      const id = uid();
+      S.grades[id] = g;
+      save2("grades/" + id, g);
+    });
+    if (G.t) setTasks2(G.t.kid, G.t.date, tasks(G.t.kid, G.t.date).map((x) => x.id === G.t.id ? { ...x, graded: true } : x));
+    runRules2(G.L[G.L.length - 1], null);
+    CALC = { ...CALC, ref: "", title: "", type: "", n: "", miss: "", miss2: "" };
+    render2(true);
+    toast2(`Saved ${G.title} for ${K[G.L[0].kid].n}: ${Math.round(r.pct * 10) / 10}%.`);
+  }
   var QG = null, QGPCT = (() => {
     try {
       return localStorage.getItem("qgpct") === "1";
@@ -3281,6 +3398,7 @@ onAuthStateChanged(auth,async u=>{
     if (t && t.dataset && t.dataset.tool) {
       t.open ? TOOLOPEN.add(t.dataset.tool) : TOOLOPEN.delete(t.dataset.tool);
     }
+    if (t && t.isConnected && t.dataset && t.dataset.gsub) t.open ? GOPEN.add(t.dataset.gsub) : GOPEN.delete(t.dataset.gsub);
   }, true);
   const KD = (x) => /^Cook/.test(x) ? "c" : /^Freezer/.test(x) ? "t" : "n";
   const tkey = (t) => subj(t.subject) + "|" + String(t.title).trim().toLowerCase();
@@ -4444,6 +4562,42 @@ onAuthStateChanged(auth,async u=>{
       render2(true);
       return;
     }
+    if (ds.ringmom) {
+      gk = ds.ringmom;
+      momSec = "grading";
+      render2(true);
+      const g = $("#gbook");
+      if (g) g.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (ds.gqk) {
+      GQK = ds.gqk;
+      render2(true);
+      return;
+    }
+    if (ds.calck) {
+      CALC = { ...CALC, k: ds.calck, ref: "", type: "" };
+      render2(true);
+      return;
+    }
+    if (ds.calcfrom) {
+      const [k, d, id] = ds.calcfrom.split("|"), t = tasks(k, d).find((x) => x.id === id);
+      if (!t) return;
+      CALC = { k, subject: subj(t.subject), ref: d + "|" + id, title: "", type: "", n: "", miss: "", miss2: "" };
+      render2(true);
+      $("#calc").scrollIntoView({ block: "start" });
+      $('#calc [data-calc="n"]').focus({ preventScroll: true });
+      return;
+    }
+    if (b.id === "calcSave") {
+      calcSave();
+      return;
+    }
+    if (b.id === "calcClear") {
+      CALC = { ...CALC, ref: "", title: "", type: "", n: "", miss: "", miss2: "" };
+      render2(true);
+      return;
+    }
     if (ds.chk) {
       const [k, d, id] = ds.chk.split("|");
       setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, graded: b.checked } : x));
@@ -4736,11 +4890,25 @@ onAuthStateChanged(auth,async u=>{
   });
   document.addEventListener("input", (e) => {
     const t = e.target;
+    if (t.dataset && t.dataset.calc && t.tagName !== "SELECT") {
+      CALC[t.dataset.calc] = t.value;
+      const o = $("#calcOut");
+      if (o) o.innerHTML = calcOut();
+    }
     if (t.dataset && t.dataset.retn) retNote[t.dataset.retn] = t.value;
     if (t.dataset && t.dataset.qans) qAns[t.dataset.qans] = t.value;
     if (t.dataset && t.dataset.pgf && t.tagName !== "SELECT") PG[t.dataset.pgf] = t.value;
   });
   document.addEventListener("change", (e) => {
+    const ct0 = e.target;
+    if (ct0.dataset && ct0.dataset.calc && ct0.tagName === "SELECT") {
+      const f = ct0.dataset.calc;
+      CALC[f] = ct0.value;
+      if (f === "subject") CALC.ref = "";
+      if (f !== "type") CALC.type = "";
+      render2(true);
+      return;
+    }
     if (e.target.dataset && e.target.dataset.wsub) {
       wsub = e.target.value;
       render2(true);
