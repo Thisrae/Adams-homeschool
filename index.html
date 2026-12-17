@@ -2937,16 +2937,16 @@ onAuthStateChanged(auth,async u=>{
   var CHEER = {};
   const cheers = (k) => (S.comments["cheer_" + k] || {}).notes || [];
   const cheerDay = (n) => new Date(n.at).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+  const cheeredToday = (k) => cheers(k).some((n) => ymd(new Date(n.at)) === today());
   function cheerMom() {
-    return `<div class="card" id="cheer" style="margin:0 0 18px"><h2 style="margin:0 0 2px">Encourage one another and build each other up</h2><p class="mut" style="margin:0 0 10px">1 Thessalonians 5:11. Each note shows at the top of her page, and only hers.</p><div class="pgrid">${GIRLS.map((k) => {
-      const n = cheers(k)[0];
-      return `<div style="border-left:5px solid ${K[k].c};padding-left:12px"><label style="display:block;font-weight:700;color:${K[k].c}">To ${K[k].n}<textarea data-cheer="${k}" style="min-height:80px;margin-top:4px;font-weight:400" placeholder="Write her a note">${h(CHEER[k] || "")}</textarea></label><button class="sm pri" data-cheersend="${k}" style="margin-top:6px">Send to ${K[k].n}</button>${n ? `<div class="mut" style="margin-top:8px;font-size:13px;white-space:pre-wrap">On her page now (${cheerDay(n)}): ${h(n.text)}</div><button class="sm" data-cheerdel="${k}|${h(n.id)}" style="margin-top:4px">Take it down</button>` : ""}</div>`;
-    }).join("")}</div></div>`;
+    const need = GIRLS.filter((k) => !cheeredToday(k));
+    if (!need.length) return "";
+    return `<div class="card" id="cheer" style="margin:0 0 18px"><h2 style="margin:0 0 2px">Encourage one another and build each other up</h2><p class="mut" style="margin:0 0 10px">1 Thessalonians 5:11. Each note shows at the top of her page, and only hers. Her box closes for the day once you send it.</p><div class="pgrid">${need.map((k) => `<div style="border-left:5px solid ${K[k].c};padding-left:12px"><label style="display:block;font-weight:700;color:${K[k].c}">To ${K[k].n}<textarea data-cheer="${k}" style="min-height:80px;margin-top:4px;font-weight:400;color:var(--ink)" placeholder="Write her a note">${h(CHEER[k] || "")}</textarea></label><button class="sm pri" data-cheersend="${k}" style="margin-top:6px">Send to ${K[k].n}</button></div>`).join("")}</div></div>`;
   }
   function cheerKid(k) {
     const [n, ...old] = cheers(k);
     if (!n) return "";
-    return `<div class="card" style="margin:0 0 16px;border-left:6px solid ${K[k].c}"><h3 style="margin:0 0 4px">A note from Mom</h3><p style="margin:0;font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">${h(n.text)}</p><div class="mut" style="font-size:13px;margin-top:4px">${cheerDay(n)}</div>${old.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Earlier notes (${old.length})</summary>${old.map((x) => `<p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${h(x.text)} <span class="mut">${cheerDay(x)}</span></p>`).join("")}</details>` : ""}</div>`;
+    return `<div class="card" style="margin:0 0 16px;border-left:6px solid ${K[k].c}"><h3 style="margin:0 0 4px">A note from Mom</h3><p style="margin:0;font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">${h(n.text)}</p><div class="mut" style="font-size:13px;margin-top:4px">${cheerDay(n)}</div>${KIDROLE() ? "" : `<button class="sm" data-cheerdel="${k}|${h(n.id)}" style="margin-top:6px">Take it down</button>`}${old.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Earlier notes (${old.length})</summary>${old.map((x) => `<p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${h(x.text)} <span class="mut">${cheerDay(x)}</span></p>`).join("")}</details>` : ""}</div>`;
   }
   function saveCheers(k, notes) {
     const doc = { kid: k, notes };
