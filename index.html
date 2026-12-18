@@ -1036,7 +1036,7 @@ onAuthStateChanged(auth,async u=>{
       const fut = dd > (md || today());
       (x.tasks || []).forEach((t) => {
         if (fut && !t.done) return;
-        const pg = t.page && t.page.kind && t.page.kind !== "dvd";
+        const pg = t.page && t.page.kind && MP_NOGRADE.indexOf(t.page.kind) < 0;
         if ((t.gradable || pg) && !t.graded && (pg || !UNGRADED.has(subj(t.subject)))) out.push({ ...t, kid: x.kid, date: x.date });
       });
     });
@@ -3646,6 +3646,8 @@ onAuthStateChanged(auth,async u=>{
     return musTask(k, t) && !t.page;
   }
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
+  var MP_NONUM = ["final", "facts", "cards"];
+  var MP_NOGRADE = ["dvd", "facts", "cards"];
   function pageLabel(p) {
     if (!p) return "";
     const at = +p.att > 1 ? ", attempt " + p.att : "";
@@ -3654,11 +3656,13 @@ onAuthStateChanged(auth,async u=>{
     if (p.kind === "unit") return "Unit Test " + (ROMAN[p.n] || p.n) + at;
     if (p.kind === "final") return "Final Test" + at;
     if (p.kind === "dvd") return "Lesson " + p.n + " DVD only (no page)";
+    if (p.kind === "facts") return "Math facts drill day";
+    if (p.kind === "cards") return "Needs Help flashcards";
     return "";
   }
   function pageOk(p) {
     if (!p || !p.kind) return false;
-    if (p.kind === "final") return true;
+    if (MP_NONUM.indexOf(p.kind) >= 0) return true;
     if (!(+p.n > 0)) return false;
     if (p.kind === "lesson") return (p.letters || []).length > 0;
     return true;
@@ -3669,7 +3673,7 @@ onAuthStateChanged(auth,async u=>{
     Object.values(S.days).forEach((x) => {
       if (x.kid !== k || isTray(x.date)) return;
       (x.tasks || []).forEach((t) => {
-        if (t.page && (!best || x.date > best.d)) best = { d: x.date, p: t.page };
+        if (t.page && +t.page.n > 0 && (!best || x.date > best.d)) best = { d: x.date, p: t.page };
       });
     });
     return best && best.p;
@@ -3686,8 +3690,8 @@ onAuthStateChanged(auth,async u=>{
   }
   function mpDraw() {
     const p = MPP.p;
-    $("#pgKind").innerHTML = [["lesson", "Lesson page"], ["test", "Lesson test"], ["unit", "Unit test"], ["final", "Final test"], ["dvd", "DVD only"]].map(([v, l]) => '<button type="button" data-pgk2="' + v + '" aria-pressed="' + (p.kind === v) + '">' + l + "</button>").join("");
-    $("#pgNW").style.display = p.kind === "final" ? "none" : "";
+    $("#pgKind").innerHTML = [["lesson", "Lesson page"], ["test", "Lesson test"], ["unit", "Unit test"], ["final", "Final test"], ["dvd", "DVD only"], ["facts", "Math facts drill day"], ["cards", "Needs Help flashcards"]].map(([v, l]) => '<button type="button" data-pgk2="' + v + '" aria-pressed="' + (p.kind === v) + '">' + l + "</button>").join("");
+    $("#pgNW").style.display = MP_NONUM.indexOf(p.kind) >= 0 ? "none" : "";
     $("#pgNL").textContent = p.kind === "unit" ? "Unit test number (1 to 4)" : p.kind === "test" ? "Test number" : "Lesson number";
     $("#pgN").value = p.n || "";
     $("#pgLetW").style.display = p.kind === "lesson" ? "" : "none";
@@ -3702,9 +3706,9 @@ onAuthStateChanged(auth,async u=>{
   function mpSave() {
     if (!MPP || !pageOk(MPP.p)) return;
     const { k, d, id, markDone } = MPP;
-    const p = { ...MPP.p, n: MPP.p.kind === "final" ? 0 : +MPP.p.n, att: +MPP.p.att || 1, letters: MPP.p.kind === "lesson" ? MPP.p.letters.slice().sort() : [] };
+    const p = { ...MPP.p, n: MP_NONUM.indexOf(MPP.p.kind) >= 0 ? 0 : +MPP.p.n, att: +MPP.p.att || 1, letters: MPP.p.kind === "lesson" ? MPP.p.letters.slice().sort() : [] };
     const title = "Math-U-See " + MUS_LEVEL[k] + ": " + pageLabel(p);
-    setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, page: p, title, gradable: p.kind !== "dvd", ...markDone ? { done: true } : {} } : x));
+    setTasks2(k, d, tasks(k, d).map((x) => x.id === id ? { ...x, page: p, title, gradable: MP_NOGRADE.indexOf(p.kind) < 0, ...markDone ? { done: true } : {} } : x));
     $("#pgdlg").close();
     MPP = null;
     toast2("Saved: " + title + ".");
