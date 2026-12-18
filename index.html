@@ -3590,7 +3590,11 @@ onAuthStateChanged(auth,async u=>{
     if (MEAL_IMPORTED || !window.__loaded || !window.PLAN || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
     MEAL_IMPORTED = true;
     var rs = S.settings.resync || {}, ids = (rs.ids || []).slice();
-    if (ids.indexOf("meals:" + MEAL_IMPORT.id) >= 0) return;
+    if (ids.indexOf("meals:" + MEAL_IMPORT.id) >= 0) {
+      var mm = monday(today());
+      GIRLS.forEach(function(k) { [mm, addD(mm, 7)].forEach(function(m) { try { syncMeals2(k, m); } catch (e) { } }); });
+      return;
+    }
     ids.push("meals:" + MEAL_IMPORT.id);
     S.settings.resync = { ...rs, ids: ids };
     save2("settings/resync", S.settings.resync);
