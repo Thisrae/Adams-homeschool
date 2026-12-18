@@ -2108,7 +2108,7 @@ onAuthStateChanged(auth,async u=>{
     const name = PLAN.dinnerName(dd);
     const wd2 = pd(dd).getDay();
     const cook = GIRLS.find((k) => PLAN.COOK[k] === wd2);
-    const who = cook && id !== "out" && !(isBreak2(dd) && !tasks(cook, dd).some((x) => /^Cook dinner/.test(x.title || ""))) ? cook : null;
+    const who = cook && id !== "out" ? cook : null;
     return { id, name, who };
   }, swapMeals2 = function(a, b) {
     if (a === b || !PLAN.mealSlot) return;
@@ -2166,7 +2166,7 @@ onAuthStateChanged(auth,async u=>{
         if (t) name = t.title.replace(/^Cook dinner:?\s*/, "") || null;
       }
       if (!name && !NO.includes(dd)) name = PLAN.dinnerName(dd);
-      const who = cook && !NO.includes(dd) && !(isBreak2(dd) && !tasks(cook, dd).some((x) => /^Cook dinner/.test(x.title || ""))) ? cook : null;
+      const who = cook && !NO.includes(dd) && PLAN.mealIdOn(dd) !== "out" ? cook : null;
       return '<div class="row" style="justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line);gap:8px;flex-wrap:nowrap"><b style="width:38px;flex:none">'.concat(fmt(dd, { weekday: "short" }), '</b><span style="flex:1">').concat(NO.includes(dd) ? '<span class="mut">No assigned dinner</span>' : name ? h(name) : '<span class="mut">Her pick</span>', '</span><span style="flex:none">').concat(who ? '<span class="dot" style="background:'.concat(K[who].c, '"></span> ').concat(K[who].n) : '<span class="mut">Family</span>', "</span></div>");
     }).join("");
     return '<div class="card sec"><h3 style="margin-top:0">Dinners, week of '.concat(fmt(m, { month: "short", day: "numeric" }), "</h3>").concat(rows, '<p class="mut" style="margin:6px 0 0;font-size:13px">From the Winter Meal Board. Change a girl\'s dinner in Edit homework.</p></div>');
@@ -2542,6 +2542,7 @@ onAuthStateChanged(auth,async u=>{
     }
     if (window.__loaded && GIRLS.includes(view) && kidSec === "week") {
       const ws = /* @__PURE__ */ new Set([week]);
+      if (wv === "week" && [0, 1, 2, 3, 4].every((i) => isBreak2(addD(week, 7 + i)))) ws.add(addD(week, 7));
       if (wv === "day" && wd) ws.add(monday(wd));
       if (wv === "month" && wm) {
         for (let x = monday(wm); x <= addD(wm, 35); x = addD(x, 7)) ws.add(x);
