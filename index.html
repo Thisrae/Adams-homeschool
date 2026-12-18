@@ -38,6 +38,38 @@ nav button{background:transparent;border:0;color:#fff;border-radius:10px 10px 0 
 nav{gap:6px}nav button{background:var(--tc);color:#fff;border-radius:10px 10px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}nav button:hover{filter:brightness(1.12)}nav button[aria-selected=true]{background:var(--tc);color:#fff;box-shadow:inset 0 -5px 0 #fff;padding-bottom:13px;margin-top:-3px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 #status{font-size:14px;padding:8px 0;color:var(--mut)}
+
+/* Phone and iPad layout (Dec 18, 2026) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,label,summary,[data-drag]{touch-action:manipulation}
+@media(max-width:1100px){
+.wcal{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;overflow-x:visible}
+.wcal>.wcol{border-bottom:1px solid var(--line);min-height:120px}
+.board{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+@media(max-width:700px){
+.wrap{padding:0 10px}
+header{padding-top:14px}header h1{font-size:30px}header .sub{margin:4px 0 10px;font-size:14px}
+nav button{padding:8px 12px}
+main{padding:12px 0 40px}
+h2{font-size:22px}
+.card{padding:12px}
+.wcal{grid-template-columns:1fr!important;border-radius:10px}
+.wcal>.wcol{border-right:0;min-height:0;padding:10px}
+.wcal>.wcol:empty{display:none}
+.whd b{font-size:18px}
+.wbar{gap:8px}.wbar .sgm button{padding:6px 10px}.wbar select{max-width:100%!important;flex:1 1 100%}
+.wrange{font-size:17px}
+.board{grid-template-columns:1fr}
+.two,.wk2{grid-template-columns:1fr!important}
+.khead{gap:10px}.av{width:48px;height:48px;font-size:22px}.with{margin-inline-start:0}
+.ktabs button{padding:8px 10px;font-size:15px}
+.mcell{min-height:64px}.mchip{font-size:10px}
+.cbody{padding:4px 12px 12px}
+table{display:block;overflow-x:auto;max-width:100%}
+dialog{width:calc(100vw - 20px);max-width:none;margin:auto;padding:14px}
+.tcard .tt{font-size:16px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg><div id="bgph" aria-hidden="true"><img alt=""></div><header><div class="wrap">
 <h1>Adams Homeschool</h1>
@@ -2491,7 +2523,22 @@ onAuthStateChanged(auth,async u=>{
       mealPing2();
       return;
     }
+    var keepY = window.scrollY, keepX = [], sameView = LASTVIEW === view;
+    if (sameView) document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el) { keepX.push(el.scrollLeft); });
     $("#view").innerHTML = view === "mom" ? renderMom2() : renderKid2(view);
+    if (sameView) {
+      document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el, i) { if (keepX[i]) el.scrollLeft = keepX[i]; });
+      if (Math.abs(window.scrollY - keepY) > 2) window.scrollTo(0, keepY);
+    }
+    LASTVIEW = view;
+    try {
+      TODAYJUMP = TODAYJUMP || {};
+      if (GIRLS.includes(view) && !TODAYJUMP[view] && window.innerWidth <= 700) {
+        var tc = document.querySelector("#view .wcal .wcol.today");
+        if (tc) { TODAYJUMP[view] = true; setTimeout(function() { tc.scrollIntoView({ block: "start" }); }, 0); }
+      }
+    } catch (e) {
+    }
     if (window.__loaded && GIRLS.includes(view) && kidSec === "week") {
       const ws = /* @__PURE__ */ new Set([week]);
       if (wv === "day" && wd) ws.add(monday(wd));
@@ -3638,6 +3685,7 @@ onAuthStateChanged(auth,async u=>{
     });
   }
   /* ---------- Math-U-See page picker (Afton, Hazel) ---------- */
+  var LASTVIEW, TODAYJUMP;
   var MUS_LEVEL = { afton: "Epsilon", hazel: "Delta" };
   function musTask(k, t) {
     return !!t && !!MUS_LEVEL[k] && subj(t.subject) === "Math" && (!!t.page || /^Math-U-See/.test(t.title || ""));
