@@ -2526,6 +2526,7 @@ onAuthStateChanged(auth,async u=>{
     var keepY = window.scrollY, keepX = [], sameView = LASTVIEW === view;
     if (sameView) document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el) { keepX.push(el.scrollLeft); });
     if (window.__loaded && !MEAL_IMPORTED) { try { mealImport(); } catch (e) { console.error(e); } }
+    if (window.__loaded && !SH_FIXED) { try { shFriFix(); } catch (e) { console.error(e); } }
     $("#view").innerHTML = view === "mom" ? renderMom2() : renderKid2(view);
     if (sameView) {
       document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el, i) { if (keepX[i]) el.scrollLeft = keepX[i]; });
@@ -3606,6 +3607,30 @@ onAuthStateChanged(auth,async u=>{
     var m0 = monday(today());
     GIRLS.forEach(function(k) { [addD(m0, -7), m0, addD(m0, 7), addD(m0, 14)].forEach(function(m) { try { syncMeals2(k, m); } catch (e) { } }); });
     toast2("Dinner plan updated from your Meal Board changes.");
+  }
+  /* Dec 18, 2026: Shurley was missing from the girls' Friday. Put the next lesson back on Dec 18 if the week has no unfinished Shurley card. */
+  var SH_FIX_DAY = "2026-12-18", SH_FIXED;
+  function shFriFix() {
+    if (SH_FIXED || !window.__loaded || !window.PLAN || today() !== SH_FIX_DAY || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
+    SH_FIXED = true;
+    var rs = S.settings.resync || {}, ids = (rs.ids || []).slice();
+    if (ids.indexOf("shfri:" + SH_FIX_DAY) >= 0) return;
+    var m = monday(SH_FIX_DAY), added = [];
+    GIRLS.forEach(function(k) {
+      var isSh = function(t) { return /^sh6?-\d/.test(t.qid || "") || /^Shurley English/.test(t.title || ""); };
+      var wk = [0, 1, 2, 3, 4].map(function(i) { return addD(m, i); }).concat([trayOf(m)]);
+      var open = wk.some(function(d) { return tasks(k, d).some(function(t) { return isSh(t) && !t.done; }); });
+      var today0 = tasks(k, SH_FIX_DAY).some(isSh);
+      if (open || today0) return;
+      var Q = Qs(k).sh || [], i = qNext2(k, "sh");
+      if (i < 0 || i >= Q.length) return;
+      setTasks2(k, SH_FIX_DAY, topOrder2(tasks(k, SH_FIX_DAY).concat({ ...toTask(Q[i]), srt: 1 })));
+      added.push(K[k].n + ": " + Q[i].title.replace(/^Shurley English \d, /, ""));
+    });
+    ids.push("shfri:" + SH_FIX_DAY);
+    S.settings.resync = { ...rs, ids: ids };
+    save2("settings/resync", S.settings.resync);
+    if (added.length) setTimeout(function() { toast2("Shurley added to today. " + added.join(". ") + "."); }, 900);
   }
   function qResync() {
     if (QRESYNCED || !window.PLAN || today() > "2027-01-31" || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
