@@ -2525,6 +2525,7 @@ onAuthStateChanged(auth,async u=>{
     }
     var keepY = window.scrollY, keepX = [], sameView = LASTVIEW === view;
     if (sameView) document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el) { keepX.push(el.scrollLeft); });
+    if (window.__loaded && !MEAL_IMPORTED) { try { mealImport(); } catch (e) { console.error(e); } }
     $("#view").innerHTML = view === "mom" ? renderMom2() : renderKid2(view);
     if (sameView) {
       document.querySelectorAll("#view .wcal,#view .board,#view .dstrip,#view .scroll,#view .ktabs,#view .tstrip,#view .mgrid").forEach(function(el, i) { if (keepX[i]) el.scrollLeft = keepX[i]; });
@@ -2628,6 +2629,7 @@ onAuthStateChanged(auth,async u=>{
     AUTOPLANNED.add(key);
     shResync();
     try { qResync(); } catch (e) { console.error(e); toast2("Lesson update failed: " + (e && e.message)); }
+    try { mealImport(); } catch (e) { console.error(e); }
     const GEN = /^(Bible study|Math-U-See \w+ lesson|Math facts practice|Shurley English \d+ lesson|Writing assignment \(Grandma's class\)|Notgrass history lesson and review|Marine biology: (watch the lecture|notes review and flashcards|exploration activity|terms and re-teach|quiz and term review)|Typing, 15 minutes|Drums, 20 minutes|Exercise|Chore zone|Saxon [\d\/]+ lesson|Math lesson)$/;
     for (let i = 0; i < 5; i++) {
       const d = addD(m, i);
@@ -3579,6 +3581,26 @@ onAuthStateChanged(auth,async u=>{
 
   var QRESYNCED = false;
   var QRESYNC = [{ k: "chloe", q: "math", from: "sax-l31", on: "2026-12-17", re: /^sax-/ }, { k: "hazel", q: "sh", from: "sh6-13.4", on: "2026-12-17", re: /^sh6-/ }];
+  /* One-time copy of Rae's Dec 18 swaps from the old Winter Meal Board artifact into the site's meal plan. */
+  var MEAL_IMPORT = { id: "artifact-2026-12-18-v18", state: {"chk":{},"ov":{"0":{"0":"out","3":"out","4":"spag","5":"burg"},"1":{"0":"chix","2":"out","4":"out","5":"out"}},"st":{},"start":"2026-12-14","store":"Costco","tpl":[["lemon","carn","chili","spag","frice","burg","left"],["greek","asada","chix","bourg","bibim","pizza","left"],["saus","tinga","zuppa","ziti","left","steak","left"],["pork","beef","tts","alf","ramen","lasag","left"]],"was":{"0-0":"lemon","0-3":"frice","1-2":"greek","1-4":"bibim","1-5":"pizza"}} };
+  var MEAL_IMPORTED;
+  function mealImport() {
+    if (MEAL_IMPORTED || !window.__loaded || !window.PLAN || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
+    MEAL_IMPORTED = true;
+    var rs = S.settings.resync || {}, ids = (rs.ids || []).slice();
+    if (ids.indexOf("meals:" + MEAL_IMPORT.id) >= 0) return;
+    ids.push("meals:" + MEAL_IMPORT.id);
+    S.settings.resync = { ...rs, ids: ids };
+    save2("settings/resync", S.settings.resync);
+    var st = JSON.parse(JSON.stringify(MEAL_IMPORT.state));
+    S.settings.meals = st;
+    MEAL_LAST = JSON.stringify(st);
+    save2("settings/meals", st);
+    if (PLAN.setMeals) PLAN.setMeals(st);
+    var m0 = monday(today());
+    GIRLS.forEach(function(k) { [addD(m0, -7), m0, addD(m0, 7), addD(m0, 14)].forEach(function(m) { try { syncMeals2(k, m); } catch (e) { } }); });
+    toast2("Dinner plan updated from your Meal Board changes.");
+  }
   function qResync() {
     if (QRESYNCED || !window.PLAN || today() > "2027-01-31" || KIDROLE() || (window.ROLE && window.ROLE.role === "dad")) return;
     QRESYNCED = true;
