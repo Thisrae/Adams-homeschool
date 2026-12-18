@@ -1241,6 +1241,10 @@ onAuthStateChanged(auth,async u=>{
       var _a, _b, _c, _d;
       return { n: String((_a = x.n) != null ? _a : ""), student: String((_b = x.student) != null ? _b : ""), correct: String((_c = x.correct) != null ? _c : ""), mark: x.mark === "wrong" || x.right === false ? "wrong" : x.mark === "skip" ? "skip" : "right", question: String((_d = x.question) != null ? _d : "") };
     }) : [];
+    if (!dupOK(k, v.subject || "Math", String(v.title))) {
+      toast2("Not saved. That grade is already in.");
+      return;
+    }
     const g = { kid: k, subject: subj(v.subject || "Math"), title: String(v.title), type: GTYPES.includes(v.type) ? v.type : "Daily work", score: +v.score, max: +v.max, date: /^\d{4}-\d{2}-\d{2}$/.test(v.date || "") ? v.date : today(), practice: false, note: String(v.note || ""), byPhoto: true, items };
     g.attempt = 1 + gradeRows2(k).filter((x) => subj(x.subject) === subj(g.subject) && String(x.title).trim().toLowerCase() === g.title.trim().toLowerCase()).length;
     const id = uid();
@@ -1266,6 +1270,10 @@ onAuthStateChanged(auth,async u=>{
     }
     if (!sc2.max) {
       toast2("Nothing is marked to count.");
+      return;
+    }
+    if (!dupOK(P.k, P.subject, title)) {
+      toast2("Not saved. That grade is already in.");
       return;
     }
     const g = { kid: P.k, subject: P.subject, title, type: P.type, score: sc2.right, max: sc2.max, date: P.date || today(), practice: false, note: (_b = (_a = P.note) != null ? _a : P.res.summary) != null ? _b : "", byPhoto: true, items: P.res.items.map((x) => ({ n: x.n, student: x.student, correct: x.correct, mark: x.mark })) };
@@ -3067,6 +3075,15 @@ onAuthStateChanged(auth,async u=>{
     const p1 = (n - a) / n * 100, p2 = b === null ? null : (n - b) / n * 100;
     return { n, s1: n - a, s2: b === null ? null : n - b, p1, p2, pct: p2 === null ? p1 : (p1 + p2) / 2 };
   }
+  /* Duplicate grade guard (Dec 18, 2026): same girl, subject and assignment name already graded. OK saves it as a retake (attempts are averaged); Cancel saves nothing. */
+  function gNorm(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function dupOK(k, subject, title) {
+    var L = gradeRows2(k).filter(function(x) { return subj(x.subject) === subj(subject) && gNorm(x.title) === gNorm(title); });
+    if (!L.length) return true;
+    var last = L.slice().sort(function(a, b) { return String(a.date) < String(b.date) ? 1 : -1; })[0];
+    var pct = last.max > 0 ? Math.round(last.score / last.max * 1000) / 10 : "";
+    return confirm(K[k].n + " already has a " + subj(subject) + " grade for \"" + last.title + "\" (" + pct + "%, " + fmt(last.date, { month: "short", day: "numeric" }) + (L.length > 1 ? ", " + L.length + " grades saved" : "") + ").\n\nIs this a retake? Press OK to save it as another attempt (the attempts are averaged). Press Cancel if it's a duplicate, and nothing will be saved.");
+  }
   function calcGrades(r) {
     const t = calcItems().find((x) => x.date + "|" + x.id === CALC.ref), title = t ? t.title : CALC.title.trim();
     const base = { kid: CALC.k, subject: CALC.subject, title, type: CALC.type || guessType2(title), max: r.n, date: t ? t.date : today(), practice: false, note: "" };
@@ -3110,6 +3127,7 @@ onAuthStateChanged(auth,async u=>{
     if (r.msg) return toast2(r.msg);
     const G = calcGrades(r);
     if (!G.title) return toast2("Pick the work, or type a name for it.");
+    if (!dupOK(CALC.k, CALC.subject, G.title)) return toast2("Not saved. That grade is already in.");
     G.L.forEach((g) => {
       const id = uid();
       S.grades[id] = g;
@@ -5158,6 +5176,10 @@ onAuthStateChanged(auth,async u=>{
         toast2(QGPCT ? "Enter the percent." : "Enter the score and what it was out of.");
         return;
       }
+      if (!dupOK(k, t.subject, t.title)) {
+        toast2("Not saved. That grade is already in.");
+        return;
+      }
       const g = { kid: k, subject: subj(t.subject), title: t.title, type: box.querySelector(".qgY").value, score, max, date: d, practice: false, note: box.querySelector(".qgNote").value, pct: QGPCT || void 0 };
       if (!QGPCT) delete g.pct;
       g.attempt = 1 + gradeRows2(k).filter((x) => subj(x.subject) === subj(g.subject) && String(x.title).trim().toLowerCase() === g.title.trim().toLowerCase()).length;
@@ -5196,6 +5218,10 @@ onAuthStateChanged(auth,async u=>{
       const score = parseFloat($("#gP").value), max = $("#gM").value.trim() === "" ? 100 : parseFloat($("#gM").value), title = $("#gT").value.trim();
       if (!title || isNaN(score) || isNaN(max) || max <= 0) {
         toast2("Enter the assignment name, the score and what it was out of.");
+        return;
+      }
+      if (!dupOK(gk, $("#gS").value, title)) {
+        toast2("Not saved. That grade is already in.");
         return;
       }
       const g = { kid: gk, subject: $("#gS").value, title, type: $("#gY").value, score, max, date: $("#gD").value || today(), practice: $("#gX").checked, note: $("#gN").value };
