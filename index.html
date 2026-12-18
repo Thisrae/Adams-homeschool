@@ -2572,7 +2572,8 @@ onAuthStateChanged(auth,async u=>{
       const fresh = (PLAN.chores(k, d) || []).filter((x) => x.subject === "Life skills");
       let ch = false;
       const L2 = L.map((t) => {
-        if (t.done || !/^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "")) return t;
+        if (t.done && !(d >= today() && /^(Next week's dinner|Pick next week's dinner)/.test(t.title || ""))) return t;
+        if (!/^(Cook dinner|Next week's dinner|Pick next week's dinner|Freezer to fridge)/.test(t.title || "")) return t;
         const f = fresh.find((x) => KD(x.title) === KD(t.title));
         if (f && (f.title !== t.title || JSON.stringify(f.steps) !== JSON.stringify(t.steps))) {
           ch = true;
