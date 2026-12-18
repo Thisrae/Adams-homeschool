@@ -354,8 +354,14 @@ onAuthStateChanged(auth,async u=>{
       toast2("Still connecting. Try again in a moment.");
       return;
     }
-    q = q.then(() => data === null ? db.doc(path).delete() : db.doc(path).set(data)).catch((e) => {
-      toast2(e.code === "quota_exceeded" ? "Storage is full." : "Could not save (" + (e.code || "error") + ").");
+    let pr;
+    try {
+      pr = data === null ? db.doc(path).delete() : db.doc(path).set(data);
+    } catch (e) {
+      pr = Promise.reject(e);
+    }
+    Promise.resolve(pr).catch((e) => {
+      toast2(e.code === "quota_exceeded" ? "Storage is full." : "Could not save (" + (e.code || "error") + "). Reload the page and try again.");
     });
   }, setTasks2 = function(k, d, list) {
     const id = k + "_" + d;
